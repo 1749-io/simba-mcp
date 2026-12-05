@@ -1,6 +1,8 @@
 <a id="simply-bayesian-ai-mcp-server"></a>
 
-# MCP server for marketing mix modelling
+<a id="mcp-server-for-marketing-mix-modelling"></a>
+
+# Simba MCP server
 
 ![SIM·BA · Simply Bayesian AI. An illustrative forecast compares baseline sales with lower paid search spend and shows an uncertainty band.](https://raw.githubusercontent.com/1749-io/simba-mcp/eaf05c435d62c03607c3395fae2736cec80c673d/docs/images/mcp-scenario-overview.png)
 
