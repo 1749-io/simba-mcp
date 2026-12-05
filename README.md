@@ -8,9 +8,8 @@
 
 ![SIM·BA. An illustrative forecast compares baseline sales with lower paid search spend and shows an uncertainty band.](https://raw.githubusercontent.com/1749-io/simba-mcp/0157812788f26348a58f1be51a3392e3f0333dd7/docs/images/mcp-scenario-overview.png)
 
-Connect a compatible AI assistant to [your measurement platform](https://getsimba.ai).
-Use the [MCP server](https://modelcontextprotocol.io/) to see what drove sales, compare
-spending scenarios and review shared studies.
+Connect to [Simba](https://getsimba.ai) via [MCP](https://modelcontextprotocol.io/) from a compatible AI assistant.
+See what drove sales, compare spending scenarios and review shared studies.
 
 | If you want to | Start here |
 | --- | --- |
@@ -198,7 +197,7 @@ descriptions for model creation, results and optimisation. Names, schemas and
 execution stay the same. See [configuration, rollback and comparison evidence](https://github.com/1749-io/simba-mcp/blob/main/docs/compact-descriptions.md).
 
 Optional [tool profiles](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-profiles.md) provide marketer and reviewer views.
-If your measurement platform supports hosted tool profiles, the account's choice
+If your Simba deployment supports hosted tool profiles, the account's choice
 under Profile > Connected apps
 also narrows hosted tool discovery and dispatch within the operator's catalogue.
 Use `simba-mcp --profile marketer` or `SIMBA_TOOL_PROFILE=reviewer` at startup.
@@ -226,7 +225,7 @@ isn't sending the token (check the `authorization_token` / headers setting
 in its config).
 
 **OAuth (optional, from 0.12.0).** A deployment can also run in OAuth resource-server mode
-(`MCP_OAUTH_ENABLED=1`). Claude and ChatGPT can use OAuth to connect to your measurement platform. Sign in
+(`MCP_OAUTH_ENABLED=1`). Claude and ChatGPT can use OAuth to connect to Simba via MCP. Sign in
 when your connector prompts you. The MCP server verifies the token with the
 platform and forwards it unchanged. API keys still work with all supported clients
 and are the method for Claude Code, Cursor and the Claude API connector. See the
