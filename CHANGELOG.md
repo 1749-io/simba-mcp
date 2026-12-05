@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Changed
 
 - Updated the package description, publisher credit, search keywords, and
-  repository link for the Simply Bayesian AI MCP server from 1749 Ltd.
+  repository link for the Simba MCP server from 1749 Ltd.
 - Updated installation documentation and example prompts with clearer names
   for the platform and corrected punctuation.
 
