@@ -33,7 +33,7 @@ the relevant section. For a named topic the default section is entrypoint.
 It names detailed sections and when they are needed. Arguments are
 identifiers, never paths. Returns a complete section within a 24,000-byte structured-payload
 limit or a refusal, never truncated instructions. This local read makes no
-backend request. Guidance does not authorise writes or replace validation.
+backend request. Guidance does not authorize writes or replace validation.
 Lookup is optional when the caller already has the relevant versioned guidance.
 
 | Parameter | Type | Required | Default |
@@ -395,7 +395,7 @@ mean/sd or half_saturation_*. Check get_model model_config.priors_resolved and
 overridden_fields after creation. Read priors/conventions guidance before advanced
 overrides; read mmm/tool-reference for the complete parameter contract.
 
-link=log selects multiplicative modelling; non-removal_lift attribution requires
+link=log selects multiplicative modeling; non-removal_lift attribution requires
 log. Overlap under removal_lift is a reconciliation term, not a channel. For profit,
 operating_margin (fraction) or operating_margin_column belongs at the request root,
 not inside config. multiplier_column converts KPI units to revenue.
@@ -658,7 +658,7 @@ into a project). The name is HTML-sanitized server-side and must be
 non-empty.
 
 The currency labels the model's spend and money outcomes everywhere
-(results, optimiser and scenario runs, PDFs). It changes nothing fitted,
+(results, optimizer and scenario runs, PDFs). It changes nothing fitted,
 so there is no refit. Only the model's owner may set it, and only on a
 completed model. Refused (409) for a model that is study evidence (change
 it in a revision of the recipe), for one whose campaign curves were built
@@ -805,7 +805,7 @@ start/end are inclusive ISO dates. granularity windows per-period sections and
 recomputes channel_summary: ROI is summed revenue / summed spend, not averaged ROI.
 Never sum mROI; read meta.aggregation. Contribution/coefficient dates are epoch
 milliseconds. Overlap only occurs for log + removal_lift: it is reconciliation,
-never a channel to rank, share or optimise. Its absence does not imply additive form.
+never a channel to rank, share or optimize. Its absence does not imply additive form.
 
 sections_available is authoritative. response_curves/decay_curves/marginal_curves
 describe fitted responses; mroi_summary is marginal ROI at current spend, with
@@ -998,7 +998,7 @@ Args:
 
 Run Optimizer · **writes**
 
-Queue budget optimisation on a completed model and return run_id. This writes
+Queue budget optimization on a completed model and return run_id. This writes
 state; confirm the objective and constraints first. Poll get_optimizer_results
 with that run_id and backoff, not the mutable model-level latest result. Reconcile
 uncertain writes through run history before resubmitting.
@@ -1009,7 +1009,7 @@ that total, not money. Leave currency out to use the model's declared one; a
 different code is refused, and nothing converts between currencies.
 bounds, laydown_weights and period_cpm must name the same channels. bounds maps each channel to {"lower": 20, "upper": 100}, not an array.
 Each laydown/CPM value is an array of length num_periods; CPMs are positive.
-gamma controls uncertainty aversion: zero maximises expected return.
+gamma controls uncertainty aversion: zero maximizes expected return.
 objective=revenue is default; profit needs a stored operating margin or
 forward_margin (scalar fraction). period_multiplier is a num_periods
 array converting KPI to revenue. Preserve requested objective/settings on refusal.
@@ -2071,9 +2071,9 @@ Args:
     currency: Explicit currency matching the model and facts, for example GBP.
     channel_daily_budgets: Exact channel keys mapped to daily totals in that currency.
         Supply exactly one of this or optimizer_run_id. Preserve currency minor precision.
-    optimizer_run_id: Existing owned optimiser run for the same model, with verified
+    optimizer_run_id: Existing owned optimizer run for the same model, with verified
         planning dates and currency. Its totals become flat daily equivalents, not a
-        daily schedule. The tool does not create or rerun an optimiser.
+        daily schedule. The tool does not create or rerun an optimizer.
     level: campaign or adset.
     max_step_fraction: Maximum change from observed average daily spend; default 0.2.
     bounds: Optional rows keyed by full identity {platform, account_id, campaign_id,

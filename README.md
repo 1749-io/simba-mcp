@@ -18,7 +18,7 @@ See what drove sales, compare spending scenarios and review shared studies.
 | See what you can ask | [Try an example prompt](#example-prompts) |
 | Find a tool or parameter | [Browse the tool reference](https://github.com/1749-io/simba-mcp/blob/main/docs/tools.md) |
 
-[`simba-mcp` on PyPI](https://pypi.org/project/simba-mcp/) · [MIT licence](https://github.com/1749-io/simba-mcp/blob/main/LICENSE) · [Python 3.11+](https://www.python.org/downloads/)
+[`simba-mcp` on PyPI](https://pypi.org/project/simba-mcp/) · [MIT license](https://github.com/1749-io/simba-mcp/blob/main/LICENSE) · [Python 3.11+](https://www.python.org/downloads/)
 
 ## Installation
 
@@ -37,7 +37,7 @@ pip install simba-mcp
 Use the [client examples below](#quick-start) for a local connection. For a hosted
 connection, follow the [MCP setup guide](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html).
 
-For job-specific startup catalogues, see [tool profiles](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-profiles.md).
+For job-specific startup catalogs, see [tool profiles](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-profiles.md).
 For instructions that help your AI assistant choose tools and interpret results, see
 [AI workflow instructions](https://github.com/1749-io/simba-mcp/blob/main/docs/workflow-guidance.md). Read them through MCP or
 install them as Skills in a compatible client. Connecting MCP does not install
@@ -191,21 +191,21 @@ the MCP endpoint does **not** install Skills; installing Skills does not connect
 See [how to choose, load, and install the instructions](https://github.com/1749-io/simba-mcp/blob/main/docs/workflow-guidance.md).
 Contributors can use the separate [maintenance guide](https://github.com/1749-io/simba-mcp/blob/main/docs/workflow-guidance-maintenance.md).
 
-Tool descriptions default to the full legacy catalogue. Set
+Tool descriptions default to the full legacy catalog. Set
 `SIMBA_TOOL_DESCRIPTIONS=compact` before starting the server to opt into shorter
-descriptions for model creation, results and optimisation. Names, schemas and
+descriptions for model creation, results and optimization. Names, schemas and
 execution stay the same. See [configuration, rollback and comparison evidence](https://github.com/1749-io/simba-mcp/blob/main/docs/compact-descriptions.md).
 
 Optional [tool profiles](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-profiles.md) provide marketer and reviewer views.
 If your Simba deployment supports hosted tool profiles, the account's choice
 under Profile > Connected apps
-also narrows hosted tool discovery and dispatch within the operator's catalogue.
+also narrows hosted tool discovery and dispatch within the operator's catalog.
 Use `simba-mcp --profile marketer` or `SIMBA_TOOL_PROFILE=reviewer` at startup.
 `full` remains the default; `data_scientist` includes every tool and the entire Studies
 lifecycle. Profiles are starting views, not backend permissions.
 
 An experimental [native-discovery host example](https://github.com/1749-io/simba-mcp/blob/main/docs/native-discovery.md) compares
-provider tool search against the compact eager catalogue using synthetic backends.
+provider tool search against the compact eager catalog using synthetic backends.
 It is a paid, explicitly invoked evaluation command and does not enable discovery
 in your connected MCP client. Its evidence includes task failures and fallback limits.
 Existing-result questions can start with selected result sections directly; capability,

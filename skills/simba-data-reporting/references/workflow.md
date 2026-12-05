@@ -12,7 +12,7 @@ particular dataset's columns. Retain stored roles or explicit user declarations.
 
 Call get_data_report with inclusive start/end, native/week/month/quarter, the requested
 group_by/hierarchy/metrics and declared roles overrides. Exact schema conventions
-recognise date, channel_spend and channel_activity. Unknown columns stay unknown and
+recognize date, channel_spend and channel_activity. Unknown columns stay unknown and
 unaggregated until declared. Do not silently guess units or KPI from the name.
 Preserve dataset id/name/source/version/sha256/data_through and meta.aggregation.
 Sum KPI/spend where declared; multiplier/control means and stock rules differ.

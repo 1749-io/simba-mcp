@@ -15,7 +15,7 @@ async def get_workflow_guidance(
     It names detailed sections and when they are needed. Arguments are
     identifiers, never paths. Returns a complete section within a 24,000-byte structured-payload
     limit or a refusal, never truncated instructions. This local read makes no
-    backend request. Guidance does not authorise writes or replace validation.
+    backend request. Guidance does not authorize writes or replace validation.
     Lookup is optional when the caller already has the relevant versioned guidance.
     """
     return read_guidance(topic, section)

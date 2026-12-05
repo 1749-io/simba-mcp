@@ -13,7 +13,7 @@ A supporting Simba backend lets an authenticated user choose the hosted tool
 profile under Profile > Connected apps. Connection credentials stay in the MCP
 host configuration. Operator ceilings stay in the server process
 environment or launch arguments. Agents choose documented per-call tool arguments
-and cannot raise server ceilings, change the shared catalogue or expand permissions.
+and cannot raise server ceilings, change the shared catalog or expand permissions.
 Concise-versus-detailed preferences remain
 unimplemented proposals, not settings.
 
@@ -39,7 +39,7 @@ not prove a hosted deployment.
 3. HTTP/SSE ignores `SIMBA_API_KEY` and uses the request bearer.
 4. Per-call arguments can select evidence or impose a tighter content cap.
    They cannot raise byte ceilings, disable admission or enable server filesystem reads.
-5. Backend authorisation remains definitive.
+5. Backend authorization remains definitive.
 
 ## Examples, not measured production defaults
 
@@ -62,8 +62,8 @@ policy from this document; none is recommended here.
 | `SIMBA_API_REQUEST_POLICY_JSON` | environment | `simba_mcp.request_budget` | operator | process | disabled unless set; JSON false also disables it |
 | `SIMBA_API_MAX_ENCODED_BYTES` | environment | `simba_mcp.runtime` | operator | process | unset inherits the decoded ceiling; neither set means no local ceiling |
 | `SIMBA_API_MAX_DECODED_BYTES` | environment | `simba_mcp.runtime` | operator | process | unset inherits the encoded ceiling; neither set means no local ceiling |
-| `SIMBA_TOOL_DESCRIPTIONS` | environment | `simba_mcp.server` | operator | process catalogue | default legacy; compact is opt-in |
-| `SIMBA_TOOL_PROFILE` | environment | `simba_mcp.server` | operator | process catalogue | default full |
+| `SIMBA_TOOL_DESCRIPTIONS` | environment | `simba_mcp.server` | operator | process catalog | default legacy; compact is opt-in |
+| `SIMBA_TOOL_PROFILE` | environment | `simba_mcp.server` | operator | process catalog | default full |
 | `GET /api/v1/mcp/preferences` | account preference | `simba_mcp.user_profiles` | authenticated user; backend owns persistence | hosted caller | default full; requires a supporting backend |
 | `--profile` | argument | `simba_mcp.__main__` | operator | process | optional; absence leaves the environment or default |
 | `--transport` | argument | `simba_mcp.__main__` | operator | process | default stdio |
@@ -127,7 +127,7 @@ policy from this document; none is recommended here.
 
 ### `SIMBA_TOOL_PROFILE`
 
-- Purpose: Fixed tool view. full and data_scientist expose the canonical catalogue.
+- Purpose: Fixed tool view. full and data_scientist expose the canonical catalog.
 - Lifecycle: Read at server construction unless --profile is passed. Reconnect after changing it.
 - Resolution: --profile overrides a valid environment value. Invalid or empty environment values fail server import before the override.
 - Authority: A profile hides tools. It does not grant backend permissions.
@@ -137,8 +137,8 @@ policy from this document; none is recommended here.
 
 - Purpose: Read the authenticated account's hosted tool profile from the Simba backend.
 - Lifecycle: Successful lookups are cached for 30 seconds per backend and bearer hash. Wait up to a minute after saving, then reconnect the assistant to refresh its tools.
-- Resolution: Operator catalogue first, account profile second; intersection only. Failed or invalid lookups retain the operator catalogue and are not cached. A 401 flows to existing tool authentication refusal. Stdio makes no lookup.
-- Authority: Hides tools; grants no backend permissions. The operator catalogue remains the upper bound.
+- Resolution: Operator catalog first, account profile second; intersection only. Failed or invalid lookups retain the operator catalog and are not cached. A 401 flows to existing tool authentication refusal. Stdio makes no lookup.
+- Authority: Hides tools; grants no backend permissions. The operator catalog remains the upper bound.
 - Evidence: Change under Profile > Connected apps on a supporting backend. Package installation alone does not prove deployment or client acceptance.
 
 ### `--profile`
@@ -227,7 +227,7 @@ policy from this document; none is recommended here.
 - Lifecycle: Code change and release. Not selected as a new production policy.
 - Resolution: Used only while SIMBA_API_REQUEST_POLICY_JSON is disabled.
 - Authority: Server-enforced. Writes are not retried.
-- Evidence: Existing client behaviour, retained by leaving policy unset.
+- Evidence: Existing client behavior, retained by leaving policy unset.
 
 ## Per-call result arguments
 

@@ -10,6 +10,6 @@ For performance epic #38, apply this as an acceptance gate on every child issue.
 Use the PR template's architecture section even when the answer is no structural
 change. Preserve released contracts and verify behaviour after moving code.
 
-Use British English and no em dash in new prose. Public changes must contain only
+Use American English and no em dash in user-facing copy. Preserve exact names, protocol identifiers, and quotes. Public changes must contain only
 publishable code, public contracts and synthetic evidence. Keep local plans and
 scratch outputs out of commits and public artifacts.

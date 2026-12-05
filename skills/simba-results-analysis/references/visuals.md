@@ -9,7 +9,7 @@ disclosures. Current spend is not a recommendation. Missing values stay gaps.
 Decomposition is in KPI units; keep Overlap separate as a reconciliation residual,
 and preserve the fitted attribution convention and exact channel_map identity.
 
-Clients without MCP Apps support receive the same structured JSON and serialised text.
+Clients without MCP Apps support receive the same structured JSON and serialized text.
 Quote returned values and missingness from that JSON; never infer scientific acceptance
 from a displayed chart. Native host rendering requires separate client verification.
 If the backend refuses, preserve the structured error. If a section is absent,

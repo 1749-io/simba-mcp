@@ -223,7 +223,7 @@ _SERVER_OPTIONS = {
     "name": "Simba MMM",
     "version": runtime._own_version(),
     "instructions": (
-        "The platform supports Bayesian marketing mix modelling (MMM). "
+        "The platform supports Bayesian marketing mix modeling (MMM). "
         "Use these tools to upload marketing data, build MMM models, "
         "check fitting progress, retrieve results (channel ROI, contributions, "
         "model diagnostics), and run budget optimizations. "

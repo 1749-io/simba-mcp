@@ -10,7 +10,7 @@ Retain method, basis, score_unit, currency, budget, spend_basis, period,
 approximation_warnings, components, reason_codes and excluded channels. The score
 is a local normal-approximation binary perfect-information value, not expected test
 benefit, portfolio value, lift forecast or experiment design. Cross-channel dependence
-is not modelled. Mean-active-period weights need not describe one shared calendar period.
+is not modeled. Mean-active-period weights need not describe one shared calendar period.
 An unavailable design_hint or test history remains unavailable; registry history alone
 does not establish compatible geography/model coverage. Variance contraction or expansion
 does not prove prior domination. Missing posterior evidence is excluded, not scored as zero.

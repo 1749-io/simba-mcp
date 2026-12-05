@@ -3576,7 +3576,7 @@
       },
       "record": {
         "additionalProperties": true,
-        "description": "One incrementality test as analysed in its own tool (Simba fits nothing here). type picks the design block: geo, owned_media_ab or platform_lift. Dates are YYYY-MM-DD; measured_through is the end of the carryover window (default end_date). result.lift_abs is the total lift in KPI units over the window; give its interval (two-sided, level e.g. 0.9) and/or sd. Null and negative lifts are valid. spend.incremental is the extra spend the test caused (signed). The time_holdout type and block appear on records the server builds from a test-design calculation (save_incrementality_test_design); they are read and listed here but not accepted on create or import, and a status planned record carries no result.",
+        "description": "One incrementality test as analyzed in its own tool (Simba fits nothing here). type picks the design block: geo, owned_media_ab or platform_lift. Dates are YYYY-MM-DD; measured_through is the end of the carryover window (default end_date). result.lift_abs is the total lift in KPI units over the window; give its interval (two-sided, level e.g. 0.9) and/or sd. Null and negative lifts are valid. spend.incremental is the extra spend the test caused (signed). The time_holdout type and block appear on records the server builds from a test-design calculation (save_incrementality_test_design); they are read and listed here but not accepted on create or import, and a status planned record carries no result.",
         "properties": {
           "type": {
             "enum": [

@@ -19,7 +19,7 @@ from .server import MAX_REQUEST_BODY_BYTES, TOOL_DESCRIPTION_MODE, create_server
 
 
 def main():
-    parser = argparse.ArgumentParser(description="MCP server for Bayesian marketing mix modelling")
+    parser = argparse.ArgumentParser(description="MCP server for Bayesian marketing mix modeling")
     parser.add_argument(
         "--transport",
         default="stdio",

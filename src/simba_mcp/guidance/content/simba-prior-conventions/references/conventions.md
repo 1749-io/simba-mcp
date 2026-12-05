@@ -63,7 +63,7 @@ continue to select a channel via `channel`.
 ```
 
 These are illustrative coefficients, not fitted estimates or recommended priors.
-Native transforms: N = x; DM = x/mean(x); STA = x/sample_sd(x) without centring;
+Native transforms: N = x; DM = x/mean(x); STA = x/sample_sd(x) without centering;
 DDM = x/mean(KPI); LOG = log(x/mean(x)), requiring positive x.
 Under a log link, a LOG coefficient is an elasticity; N is a semi-elasticity.
 Changing a transform does not convert prior units: explicitly choose suitable
@@ -83,7 +83,7 @@ option. Direct REST clients must perform the same capability check and put
 `overridden_fields` after creation. Prediction uses existing fit-time constants;
 this feature does not change preprocessing split order or fit a model for you.
 
-## Generalised-log coefficient and anchor pairing
+## Generalized-log coefficient and anchor pairing
 
 For generalized_log, half_marginal_mean/half_marginal_sd require sat_shape_mean
 in the same override. effect_at_avg_mean/effect_at_avg_sd also require

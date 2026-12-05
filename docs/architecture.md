@@ -56,7 +56,7 @@ tool discovery and dispatch. It shares bearer parsing with `auth.py`, uses the
 task-local credential override only during its bounded lookup, and filters against
 canonical `profiles.py` membership without mutating server registrations. Successful
 preferences have a bounded 30-second cache keyed by backend identity and bearer
-hash. Lookup failure retains the operator's catalogue; backend authorisation remains
+hash. Lookup failure retains the operator's catalog; backend authorization remains
 definitive. Local stdio controls and server-wide instructions remain unchanged.
 
 The server never issues credentials. It authenticates each HTTP request with the caller's own bearer and forwards that bearer to the backend unchanged.

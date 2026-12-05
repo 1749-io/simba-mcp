@@ -136,7 +136,7 @@ def _filter_results(payload: dict, channels: list | None, max_grid_points: int |
             "max_grid_points below 2 does not sample; first and last points are preserved."
         )
     if channels == []:
-        warnings.append("Empty channels retains all channels, matching existing behaviour.")
+        warnings.append("Empty channels retains all channels, matching existing behavior.")
     if ambiguous:
         warnings.append(
             "Ambiguous channel aliases retain all matching exact identifiers; do not combine them."
@@ -370,7 +370,7 @@ async def get_model_results(
     sampling. Backend metadata and warnings remain unchanged. Alias collisions
     retain every matching exact identifier and are disclosed; never combine them.
     Unmatched aliases refer only to filterable sections. Empty channels and grid
-    limits below 2 retain existing no-op behaviour with a warning. Unfiltered and
+    limits below 2 retain existing no-op behavior with a warning. Unfiltered and
     CSV results are unchanged. Local filtering does not bound backend downloads.
 
     Args:
