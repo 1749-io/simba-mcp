@@ -4,6 +4,13 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.18.3 (2026-12-05)
+
+### Changed
+
+- Align the PyPI project artwork with the Simba website wordmark.
+- Clarify the MCP connection instructions and workflow guidance.
+
 ## 0.18.2 (2026-12-05)
 
 ### Changed
