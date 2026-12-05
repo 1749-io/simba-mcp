@@ -28,7 +28,7 @@ supports; you do not need to install both.
 | Supports Agent Skills, such as Claude Code | Install the relevant Skill folders. A Skill is a folder containing `SKILL.md` instructions and supporting reference files. |
 | Connected to Simba via MCP without installed Skills | Ask the assistant to use `get_workflow_guidance` to read the relevant instructions. No separate Skill installation is needed. |
 
-**Connect to Simba via MCP first.** Follow the [README](../README.md) to set up the connection. Install Skills separately if your client supports them. Guidance
+**Connect to Simba via MCP first.** Follow the [Simba connection guide](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html#connect-a-client) or the [developer setup guide](setup.md). Install Skills separately if your client supports them. Guidance
 does not add tools to your selected profile or grant extra permissions.
 
 Already have the relevant instructions loaded? The assistant can use them without
@@ -52,6 +52,8 @@ accepted by `get_workflow_guidance`, including the spelling `optimiser`.
 
 For the tools available to each role, see [tool profiles](tool-profiles.md) and the
 [role decision matrix](role-coverage.md).
+For further reference, see [tool usage](tool-usage.md) and
+[Studies workflows and validation](studies-workflows.md).
 
 ## Use the instructions through MCP
 
