@@ -131,7 +131,7 @@ Try these with any connected AI assistant:
 > "List my Simba models and show me the channel ROI summary for the most recent complete model."
 
 **Build a model:**
-> "Upload this CSV data to Simba and create a new MMM model with TV, Search, and Social as media channels. Use 'revenue' as the KPI and 'date' as the date column."
+> "Upload this CSV and create a marketing mix model with TV, Search, and Social as media channels. Use 'revenue' as the KPI and 'date' as the date column."
 
 **Check progress:**
 > "What's the fitting status of model a1b2c3d4?"

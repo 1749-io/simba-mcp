@@ -253,7 +253,7 @@ Replace the refresh schedule of one owned pipeline. cadence is "daily" or "weekl
 
 Upload Data · **writes**
 
-Upload a CSV dataset to Simba for use in model building.
+Upload a CSV dataset to the platform for use in model building.
 
 Provide EXACTLY ONE of csv_content (raw CSV text) or csv_path (a file path
 on the machine running this MCP server). Prefer csv_path for anything

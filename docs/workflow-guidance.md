@@ -1,7 +1,8 @@
-# AI workflow instructions for Simba
+<a id="ai-workflow-instructions-for-simba"></a>
 
-Workflow guidance is a set of instructions that helps an AI assistant use Simba's
-MCP tools for a particular task. It explains where to start, which checks to make,
+# AI workflow instructions for the platform
+
+Workflow guidance is a set of instructions that helps an AI assistant use the MCP tools for a particular task. It explains where to start, which checks to make,
 how to interpret the results, and what to do when information is missing or a
 request fails.
 
@@ -12,7 +13,7 @@ instructions for building a new model to answer that question.
 
 The **MCP connection gives the assistant access to tools**. The **workflow
 instructions explain how to use those tools together**. Reading instructions does
-not itself fetch results, fit a model, or change anything in Simba. The assistant
+not itself fetch results, fit a model, or change anything in the platform. The assistant
 makes separate tool calls to carry out your task, within your permissions and intent.
 
 ## Choose how your assistant gets the instructions
@@ -23,10 +24,9 @@ supports; you do not need to install both.
 | Your client | How to use the guidance |
 | --- | --- |
 | Supports Agent Skills, such as Claude Code | Install the relevant Skill folders. A Skill is a folder containing `SKILL.md` instructions and supporting reference files. |
-| Connected to Simba MCP, without installed Skills | Ask the assistant to use `get_workflow_guidance` to read the relevant instructions. No separate Skill installation is needed. |
+| Connected to your measurement platform through MCP, without installed Skills | Ask the assistant to use `get_workflow_guidance` to read the relevant instructions. No separate Skill installation is needed. |
 
-**Connecting Simba MCP does not install Skills. Installing a Skill does not connect
-Simba MCP.** Set up the connection using the [README](../README.md) first. Guidance
+**Connecting your assistant to your measurement platform and installing Skills are separate steps.** Set up the connection using the [README](../README.md) first. Guidance
 does not add tools to your selected profile or grant extra permissions.
 
 Already have the relevant instructions loaded? The assistant can use them without
@@ -53,9 +53,9 @@ For the tools available to each role, see [tool profiles](tool-profiles.md) and 
 
 ## Use the instructions through MCP
 
-With Simba MCP connected, you can ask your assistant:
+Once your assistant is connected, try asking:
 
-> Use Simba's results workflow guidance to explain the channel ROI for my saved
+> Use the results workflow guidance to explain the channel ROI for my saved
 > model. Keep the units and uncertainty clear, and tell me if evidence is missing.
 
 This is an example request, not a guarantee that every client will select the tool
