@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-Use this [MCP server](https://modelcontextprotocol.io/) to connect Claude, Cursor or Claude Code to your Bayesian marketing mix models in [Simply Bayesian AI](https://simba-mmm.com). You can upload data, build models, review results, run scenarios and optimise budgets.
+Ask your AI assistant what drove sales or how shifting spend between channels could affect results. The [MCP server](https://modelcontextprotocol.io/) gives it access to your models and studies in [Simply Bayesian AI](https://simba-mmm.com).
 
 ## Installation
 
