@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-Use this [MCP server](https://modelcontextprotocol.io/) to connect an AI assistant to your marketing mix models on [the platform](https://simba-mmm.com). From Claude, Cursor or Claude Code, you can upload data, build models, check results and run budget optimisations.
+Use this [MCP server](https://modelcontextprotocol.io/) to connect Claude, Cursor or Claude Code to your Bayesian marketing mix models in [Simply Bayesian AI](https://simba-mmm.com). You can upload data, build models, review results, run scenarios and optimise budgets.
 
 ## Installation
 
@@ -199,7 +199,7 @@ Things that commonly trip up both AI agents and humans:
 ### Hosted server: your bearer token IS your login
 
 On HTTP deployments each request is authenticated with the caller's own
-`Authorization: Bearer simba_sk_...` token â€” there is no server-side shared
+`Authorization: Bearer simba_sk_...` token. There is no server-side shared
 key. If tool calls return `"No API key on this request"`, your MCP client
 isn't sending the token (check the `authorization_token` / headers setting
 in its config).
@@ -213,14 +213,14 @@ client are in the [product documentation](https://docs.simba-mmm.com/docs/integr
 
 ### Channel names are exact-match
 
-Model results are keyed by the channel's **activity column** name (e.g. `"search_activity"`, `"TV_impressions"`), **not** by the `channels[].name` you passed to `create_model`. Keys can contain spaces and matching is **case-sensitive and space-sensitive** â€” the optimizer and scenario tools use them as dictionary keys.
+Model results are keyed by the channel's **activity column** name (e.g. `"search_activity"`, `"TV_impressions"`), **not** by the `channels[].name` you passed to `create_model`. Keys can contain spaces and matching is **case-sensitive and space-sensitive**. The optimizer and scenario tools use them as dictionary keys.
 
 **Always** call `get_model_results` with `sections="channel_summary"` first to see exact channel keys, then use those verbatim in optimizer/scenario payloads.
 
 ### Results sections
 
 `get_model_results` serves these sections (request only what you need via `sections=`):
-`channel_summary`, `contributions` (KPI/unit space â€” multiplier **not** applied), `coefficients` (per-period per-channel **revenue** table), `params`, `decay_curves`, `response_curves`, `marginal_curves`, `saturation`, `mroi_summary` (marginal ROI at current spend with 94% HDI; post-#591 fits add the `allperiods_unweighted` / `spendweighted_active` convention scalars, and post-#629 fits add a `*_mean` beside every `*_median` â€” the median is displayed, the mean is what reconciles with the marginal-revenue curve), `mroi_periods` (**opt-in only** â€” the per-period marginal ROI series; never in the default payload, request it by name), `model_stats`, `actual_vs_model`, `long_run_rollup`, `optimizer`, `predictions`, `posterior`, `financials`, `model_config`. The response's `sections_available` field is authoritative if the server is newer than these docs.
+`channel_summary`, `contributions` (KPI/unit space, with no multiplier applied), `coefficients` (per-period per-channel **revenue** table), `params`, `decay_curves`, `response_curves`, `marginal_curves`, `saturation`, `mroi_summary` (marginal ROI at current spend with 94% HDI; post-#591 fits add the `allperiods_unweighted` / `spendweighted_active` convention scalars, and post-#629 fits add a `*_mean` beside every `*_median`. The median is displayed and the mean reconciles with the marginal-revenue curve), `mroi_periods` (**opt-in only**. The per-period marginal ROI series; never in the default payload, request it by name), `model_stats`, `actual_vs_model`, `long_run_rollup`, `optimizer`, `predictions`, `posterior`, `financials`, `model_config`. The response's `sections_available` field is authoritative if the server is newer than these docs.
 
 ### Models are identified by `model_hash`
 
@@ -274,7 +274,7 @@ Poll every 5-10 seconds. Check the `status` field for `"complete"` or `"failed"`
 - Row minimum: check `get_data_schema` â†’ `x-simba-constraints.min_rows`; the upload response's `warnings` field is authoritative. More rows = tighter posteriors (104+ weekly rows recommended).
 - Media columns: `{channel}_activity` and `{channel}_spend` per channel.
 - Use `0` for inactive periods, not blank or NA.
-- Large file? Pass `csv_path` (a local file path) instead of `csv_content` â€” the server reads it directly instead of the CSV going through the conversation. Local (stdio) servers only; disabled on HTTP/SSE deployments unless `SIMBA_MCP_ALLOW_LOCAL_FILES=1`.
+- Large file? Pass `csv_path` (a local file path) instead of `csv_content`. The server reads it directly instead of the CSV going through the conversation. Local (stdio) servers only; disabled on HTTP/SSE deployments unless `SIMBA_MCP_ALLOW_LOCAL_FILES=1`.
 
 ## Common Errors
 
@@ -388,10 +388,10 @@ The MCP server authenticates with the same API keys used by the Simba REST API. 
 
 How the key is supplied depends on where the server runs:
 
-- **Local (stdio â€” Cursor, Claude Code):** set it as the `SIMBA_API_KEY`
+- **Local (stdio for Cursor and Claude Code):** set it as the `SIMBA_API_KEY`
   environment variable in your MCP config (the examples above).
 - **Hosted (`https://demo.simba-mmm.com/mcp`):** send it as the HTTP
-  `Authorization: Bearer` header â€” the `authorization_token` field in the
+  `Authorization: Bearer` header. The `authorization_token` field in the
   Claude MCP connector config. **Every caller uses their own key** (v0.2.2+):
   the server never shares an identity between callers, a request without a
   key gets a structured 401 with guidance, and you only ever see your own
@@ -418,13 +418,13 @@ separate later cap on selected output.
 The server supports all MCP transport modes:
 
 ```bash
-# stdio (default) â€” for Cursor, Claude Code
+# stdio (default) for Cursor and Claude Code
 simba-mcp
 
-# Streamable HTTP â€” for remote deployment
+# Streamable HTTP for remote deployment
 simba-mcp --transport streamable-http --port 8100
 
-# SSE â€” legacy transport
+# SSE (legacy transport)
 simba-mcp --transport sse --port 8100
 
 # Or via uvicorn directly
