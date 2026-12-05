@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-Use this [MCP server](https://modelcontextprotocol.io/) to connect an AI assistant to your [Simba](https://simba-mmm.com) marketing mix models. From Claude, Cursor or Claude Code, you can upload data, build models, check results and run budget optimisations.
+Use this [MCP server](https://modelcontextprotocol.io/) to connect an AI assistant to your marketing mix models on [the platform](https://simba-mmm.com). From Claude, Cursor or Claude Code, you can upload data, build models, check results and run budget optimisations.
 
 ## Installation
 
