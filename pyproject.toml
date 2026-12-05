@@ -29,7 +29,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://getsimba.ai"
 Repository = "https://github.com/1749-io/simba-mcp"
-Documentation = "https://docs.simba-mmm.com"
+Documentation = "https://docs.simba-mmm.com/docs/integrations/simba-mcp.html"
 
 [project.scripts]
 simba-mcp = "simba_mcp.__main__:main"

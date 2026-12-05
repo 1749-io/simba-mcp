@@ -24,7 +24,8 @@ For more ways to use Simba with an assistant, see the [Simba MCP guides](https:/
 
 ## For developers
 
-Run the MCP server locally with `uvx simba-mcp` (Python 3.11+).
+Run the MCP server with `uvx simba-mcp` (Python 3.11+). For a persistent local
+installation, use `pip install simba-mcp`, then run `simba-mcp`.
 
 - [Developer setup and troubleshooting](https://github.com/1749-io/simba-mcp/blob/main/docs/setup.md) · [Claude API example](https://github.com/1749-io/simba-mcp/blob/main/docs/setup.md#claude-api-mcp-connector)
 - [Tool reference](https://github.com/1749-io/simba-mcp/blob/main/docs/tools.md) · [Tool usage examples](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-usage.md) · [Agent guidance and Skills](https://github.com/1749-io/simba-mcp/blob/main/docs/workflow-guidance.md)
