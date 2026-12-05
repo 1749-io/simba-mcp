@@ -294,6 +294,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Human independence sign-off, resolution revocation and champion promotion remain signed-in owner actions; agents can inspect their status but cannot provide those sign-offs.
 - This version is prepared for release, not yet published. After required review and merge, publish a GitHub release tagged `v0.5.0`; the existing publish workflow tests, builds and uploads to PyPI. Only then update hosted consumers to `simba-mcp==0.5.0`.
 
+<a id="041-&#226;-2026-09-19"></a>
+
 ## 0.4.1 (2026-09-19)
 
 ### Added
@@ -313,6 +315,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Existing tool names, required inputs and default payloads remain. Missing backend capability advertisements mean unknown.
 - Result-byte bounds apply after download; study histories remain backend-unpaginated. Installing this release does not upgrade backend services.
 
+<a id="040-&#226;-2026-09-19"></a>
+
 ## 0.4.0 (2026-09-19)
 
 ### Added
@@ -330,6 +334,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Study tools require the workflow API on the configured Simba backend. Control-prior overrides require the corresponding backend capability. Updating this package does not deploy those backend features.
 - Existing model and optimisation tools remain available. No automatic fitting or model promotion is introduced.
 
+<a id="032-&#226;-2026-08-26"></a>
+
 ## 0.3.2 (2026-08-26)
 
 ### Changed
@@ -338,6 +344,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `Homepage` metadata points at <https://getsimba.ai>, matching the repository's own homepage.
 - `SECURITY.md`'s supported-versions table tracks the 0.3.x line instead of the long-superseded 0.1.x.
 - Internal implementation paths removed from a source comment, a test docstring and a changelog line; each now describes the behaviour by its public API surface instead.
+
+<a id="031-&#226;-2026-08-26"></a>
 
 ## 0.3.1 (2026-08-26)
 
@@ -348,6 +356,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Changed
 
 - `get_model_results` docstring: `long_run_rollup` now documents the map-aware join - per-row `var_group` + allocated elasticity, group truth in `metadata.groups`, and the new `reason: "no_channel_overlap"` carried on an `available: true` rollup where nothing joined (the coverage block says why; the bridge constants stay published).
+
+<a id="030-&#226;-2026-08-26"></a>
 
 ## 0.3.0 (2026-08-26)
 
@@ -362,12 +372,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `get_model_results` docstring documents `priors_resolved`'s `overridden_fields` / `accepted_not_used` semantics (#643): a correctly spelled prior field can still be inert for the model's configuration, and the folded coordinates are never called inert.
 - Contract test pins the four new endpoints; tool schema snapshot regenerated (29 tools).
 
+<a id="022-&#226;-2026-08-25"></a>
+
 ## 0.2.2 (2026-08-25)
 
 ### Security
 
 - **Bring-your-own-key on HTTP transports (issue #51).** Hosted deployments previously authenticated every caller's requests with the server's single env-configured key - the caller's `Authorization: Bearer` token (which the README told clients to send) was ignored, so anyone who could reach the URL acted as the shared internal account. Now, in HTTP/SSE mode each request uses **the caller's own bearer token** as the Simba API key: no token (or a malformed one) â†’ a structured 401 telling the caller to send `Authorization: Bearer simba_sk_...`, and there is deliberately **no fallback** to the env key. The credential rides a task-local ContextVar, so concurrent callers can never observe each other's keys - pinned by a concurrency test and a wire-level ASGI test asserting the env key never reaches the backend. stdio behavior is unchanged (`SIMBA_API_KEY` remains the local user's own key). In HTTP mode the shared client is additionally constructed **without** any default credential, so even a hypothetical code path that skipped the per-request gate fails closed with a 401 rather than authenticating as a shared identity. Deployment note - order matters: `MCP_INTERNAL_API_KEY` is still **required** by every simba-mcp release before 0.2.2; remove it only **after** the deployment's pin is on `simba-mcp>=0.2.2`, at which point it is unused.
 - Streamable HTTP request-body limit raised from the SDK's 4 MiB default to 12 MiB so hosted `csv_content` uploads can actually carry the API's documented 10 MB CSV maximum (front proxies must allow the same - the hosted nginx `/mcp` location needs `client_max_body_size` â‰¥ 12m).
+
+<a id="021-&#226;-2026-08-25"></a>
 
 ## 0.2.1 (2026-08-25)
 
@@ -385,6 +399,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Docstrings mislabeled the dashboard's default attribution convention: it is **aumann_shapley** for multiplicative models (since #509), not proportional_normalized. Three sites corrected; 0.2.0's changelog restated the error in passing. An agent picking a convention "to match the dashboard" now gets the right one - the wrong pick produces a channel table that silently fails to reconcile with a dashboard-built model.
 - Unknown-artifact errors from `update_run` / `set_run_pinned` / `list_runs` now return the structured `{"error", "_status_code": 400}` payload instead of raising - SDK v2 masks raised exceptions to an info-free "Error executing tool ..." at the client, so a typo like `artifact="optimiser"` was a dead end with zero recovery guidance.
 - New client wirings gained real HTTP-path tests (mock transport pinning URL/method/query) - the tool-level tests alone fully mocked the client, so a wrong route would have passed the whole suite.
+
+<a id="020-&#226;-2026-08-25"></a>
 
 ## 0.2.0 (2026-08-25)
 
@@ -404,6 +420,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - The `Overlap` emission gate is stated correctly in both docstrings that carry it (issue #32): Overlap requires `link="log"` AND `attribution="removal_lift"` (the API default). The 0.1.2 text claimed all multiplicative models add it and that absence means additive/pre-feature - false for aumann_shapley/shapley/proportional_normalized (the dashboard default), which allocate the interaction and close exactly without an Overlap column. A docstring guard test pins the corrected gate.
 - `get_model_results` documents the four remaining undocumented sections (issue #27): `posterior_transforms` (importable transform-parameter posterior grid, keyed by activity column), `r_hat` (per-parameter R-hat over all posterior RVs, transform RVs included), `channel_map` (canonical name â†” activity/spend column mapping - the join key), and `cohort_ledger` (per-(channel, source-period) forward-allocation ledger with PV-discounted financials; `{available: false}` on pre-artifact models). All four re-verified against the live results route. Also documents that `financials.operating_margin_series` is a date-string-keyed dict, not a list. The section-list guard test now pins all 22 sections.
 - README API host regression fixed (issue #25): all five example sites read `app.simba-mmm.com`, which does not serve the API (verified live: connection failure, while `demo.simba-mmm.com` answers). Swept back to `demo.simba-mmm.com` - the same regression 0.1.1 fixed - and a test now fails if a stale host reappears in the README.
+
+<a id="012-&#226;-2026-08-25"></a>
 
 ## 0.1.2 (2026-08-25)
 
@@ -448,11 +466,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Upload size limit corrected: the API enforces **10 MB**, not the previously documented 50 MB. Docstring and README updated; oversized `csv_path` uploads fail fast with a clear message (issue #14).
 - Row-minimum guidance no longer hardcodes "52 rows" - it defers to `get_data_schema` â†’ `x-simba-constraints.min_rows` and notes that the upload response's `warnings` field is authoritative (issue #14).
 
+<a id="011-&#226;-2026-04-06"></a>
+
 ## 0.1.1 (2026-04-06)
 
 ### Fixed
 
 - Updated API URL in README examples from `app.getsimba.ai` to `demo.simba-mmm.com` (Cursor IDE, Claude Code, and Claude API connector configs).
+
+<a id="010-&#226;-2026-04-05"></a>
 
 ## 0.1.0 (2026-04-05)
 
