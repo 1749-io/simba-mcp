@@ -452,11 +452,6 @@ simba-mcp --transport sse --port 8100
 uvicorn simba_mcp.server:app --host 0.0.0.0 --port 8100
 ```
 
-## License
-
-MIT
-
-
 ### Fit heartbeat visibility
 
 On backends that support it, `get_model_status` also returns `fit_liveness`.
@@ -638,3 +633,9 @@ Release note: these tools require the corresponding MCP package release and upda
 ### Experiment priorities
 
 See [What to test next](https://github.com/1749-io/simba-mcp/blob/main/docs/experiment-priorities.md) for the read-only experiment screening tool, its inputs, approximation and limitations. Requires compatible backend support.
+
+## License
+
+MIT
+
+Simba is operated by [1749 Ltd](https://getsimba.ai/company-details/).
