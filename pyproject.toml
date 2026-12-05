@@ -1,7 +1,7 @@
 [project]
 name = "simba-mcp"
 version = "0.18.0"
-description = "MCP server for Simba Marketing Mix Modeling — connect AI assistants to your MMM models"
+description = "MCP server for Bayesian marketing mix modelling"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

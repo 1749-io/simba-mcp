@@ -1,10 +1,10 @@
-# Simba MCP Server
+# MCP server for marketing mix modelling
 
 [![PyPI](https://img.shields.io/pypi/v/simba-mcp)](https://pypi.org/project/simba-mcp/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-[Simba](https://simba-mmm.com) is a Bayesian Marketing Mix Modeling (MMM) platform. This Marketing Mix Modeling [MCP server](https://modelcontextprotocol.io/) lets AI assistants interact with your models directly â€” upload data, build models, check results, and run budget optimizations through natural language in Claude, Cursor, or Claude Code.
+Use this [MCP server](https://modelcontextprotocol.io/) to connect an AI assistant to your [Simba](https://simba-mmm.com) marketing mix models. From Claude, Cursor or Claude Code, you can upload data, build models, check results and run budget optimisations.
 
 ## Installation
 
