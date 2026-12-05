@@ -4,7 +4,7 @@
 
 # Simba MCP server
 
-![SIM·BA · Simply Bayesian AI. An illustrative forecast compares baseline sales with lower paid search spend and shows an uncertainty band.](https://raw.githubusercontent.com/1749-io/simba-mcp/eaf05c435d62c03607c3395fae2736cec80c673d/docs/images/mcp-scenario-overview.png)
+![SIM·BA. An illustrative forecast compares baseline sales with lower paid search spend and shows an uncertainty band.](https://raw.githubusercontent.com/1749-io/simba-mcp/e3e5bbf78c44d93951f1c81dfafe848c56f138d0/docs/images/mcp-scenario-overview.png)
 
 Connect a compatible AI assistant to [your measurement platform](https://getsimba.ai).
 Use the [MCP server](https://modelcontextprotocol.io/) to see what drove sales, compare
