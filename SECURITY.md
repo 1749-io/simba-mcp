@@ -8,7 +8,7 @@ If you discover a security vulnerability in the MCP server, please report it res
 2. Email **info@1749.io** with a description of the vulnerability, steps to reproduce, and any potential impact.
 3. We will acknowledge your report within 3 business days and provide a timeline for a fix.
 
-See the [platform security policy](https://github.com/1749-io/simba-mmm/blob/main/SECURITY.md).
+For the Simba security policy, see [1749-io/simba-mmm SECURITY.md](https://github.com/1749-io/simba-mmm/blob/main/SECURITY.md).
 
 ## Supported Versions
 

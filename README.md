@@ -17,9 +17,9 @@ spending scenarios and review shared studies.
 | Connect Claude or ChatGPT | [Connect via MCP](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html) |
 | Run the server yourself | [Install locally](#installation) |
 | See what you can ask | [Try an example prompt](#example-prompts) |
-| Find a tool or parameter | [Browse the tool reference](docs/tools.md) |
+| Find a tool or parameter | [Browse the tool reference](https://github.com/1749-io/simba-mcp/blob/main/docs/tools.md) |
 
-[`simba-mcp` on PyPI](https://pypi.org/project/simba-mcp/) · [MIT licence](LICENSE) · [Python 3.11+](https://www.python.org/downloads/)
+[`simba-mcp` on PyPI](https://pypi.org/project/simba-mcp/) · [MIT licence](https://github.com/1749-io/simba-mcp/blob/main/LICENSE) · [Python 3.11+](https://www.python.org/downloads/)
 
 ## Installation
 
@@ -38,11 +38,11 @@ pip install simba-mcp
 Use the [client examples below](#quick-start) for a local connection. For a hosted
 connection, follow the [MCP setup guide](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html).
 
-For job-specific startup catalogues, see [tool profiles](docs/tool-profiles.md).
+For job-specific startup catalogues, see [tool profiles](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-profiles.md).
 For instructions that help your AI assistant choose tools and interpret results, see
-[AI workflow instructions](docs/workflow-guidance.md). Read them through MCP or
+[AI workflow instructions](https://github.com/1749-io/simba-mcp/blob/main/docs/workflow-guidance.md). Read them through MCP or
 install them as Skills in a compatible client. Connecting MCP does not install
-Skills. [Candidate acceptance](docs/role-candidate-acceptance.md)
+Skills. [Candidate acceptance](https://github.com/1749-io/simba-mcp/blob/main/docs/role-candidate-acceptance.md)
 records tested configurations and remaining rollout checks.
 
 ## Quick Start
@@ -114,7 +114,7 @@ response = client.beta.messages.create(
 ## Configuration
 
 Operator settings, defaults and the non-sensitive effective check are in
-[docs/configuration.md](docs/configuration.md). Inspect the current process without
+[docs/configuration.md](https://github.com/1749-io/simba-mcp/blob/main/docs/configuration.md). Inspect the current process without
 printing credentials:
 
 ```bash
@@ -126,12 +126,12 @@ a remote server or every MCP host. This release does not add an application sett
 
 ## Native result charts
 
-Three read-only [native chart tools](docs/native-charts.md) present response curves, decomposition and saved allocations through MCP Apps. Structured and text results remain available without visual support. The compatibility page distinguishes fixture tests from actual client acceptance.
+Three read-only [native chart tools](https://github.com/1749-io/simba-mcp/blob/main/docs/native-charts.md) present response curves, decomposition and saved allocations through MCP Apps. Structured and text results remain available without visual support. The compatibility page distinguishes fixture tests from actual client acceptance.
 
 ## Available Tools
 
 The full, generated reference — every tool, whether it reads or writes, its description and its
-parameters — is [docs/tools.md](docs/tools.md). It is rendered from the running server
+parameters — is [docs/tools.md](https://github.com/1749-io/simba-mcp/blob/main/docs/tools.md). It is rendered from the running server
 (`python -m simba_mcp.reference`) and a test keeps it current, so it never drifts from what the
 server serves. The tools cover:
 
@@ -174,30 +174,30 @@ Try these with any connected AI assistant:
 ## Agent Skills
 
 Skills give your assistant task-specific instructions for using the MCP tools.
-Install the relevant [Skill folders](skills/) in a compatible client, or have the
+Install the relevant [Skill folders](https://github.com/1749-io/simba-mcp/tree/main/skills) in a compatible client, or have the
 assistant read the same instructions through `get_workflow_guidance`. Connecting
 the MCP endpoint does **not** install Skills; installing Skills does not connect MCP.
 
 | Skill | Task |
 | --- | --- |
-| [simba-mmm-workflow](skills/simba-mmm-workflow/SKILL.md) | Upload, create and recover a fit |
-| [simba-results-analysis](skills/simba-results-analysis/SKILL.md) | Saved results, channel identity, units, intervals and windows |
-| [simba-prior-conventions](skills/simba-prior-conventions/SKILL.md) | Media/control priors, anchor pairing and resolved settings |
-| [simba-optimizer-runs](skills/simba-optimizer-runs/SKILL.md) | Budget constraints, objectives and saved runs |
-| [simba-studies-workflow](skills/simba-studies-workflow/SKILL.md) | Drafts, immutable revisions, launch recovery and review |
-| [simba-var-workflow](skills/simba-var-workflow/SKILL.md) | VAR creation, linking and long-run rollups |
-| [simba-campaign-workflow](skills/simba-campaign-workflow/SKILL.md) | Campaign facts, mappings, incremental attribution and experiment priorities |
-| [simba-data-reporting](skills/simba-data-reporting/SKILL.md) | Existing dataset discovery and actual KPI/spend reporting |
+| [simba-mmm-workflow](https://github.com/1749-io/simba-mcp/blob/main/skills/simba-mmm-workflow/SKILL.md) | Upload, create and recover a fit |
+| [simba-results-analysis](https://github.com/1749-io/simba-mcp/blob/main/skills/simba-results-analysis/SKILL.md) | Saved results, channel identity, units, intervals and windows |
+| [simba-prior-conventions](https://github.com/1749-io/simba-mcp/blob/main/skills/simba-prior-conventions/SKILL.md) | Media/control priors, anchor pairing and resolved settings |
+| [simba-optimizer-runs](https://github.com/1749-io/simba-mcp/blob/main/skills/simba-optimizer-runs/SKILL.md) | Budget constraints, objectives and saved runs |
+| [simba-studies-workflow](https://github.com/1749-io/simba-mcp/blob/main/skills/simba-studies-workflow/SKILL.md) | Drafts, immutable revisions, launch recovery and review |
+| [simba-var-workflow](https://github.com/1749-io/simba-mcp/blob/main/skills/simba-var-workflow/SKILL.md) | VAR creation, linking and long-run rollups |
+| [simba-campaign-workflow](https://github.com/1749-io/simba-mcp/blob/main/skills/simba-campaign-workflow/SKILL.md) | Campaign facts, mappings, incremental attribution and experiment priorities |
+| [simba-data-reporting](https://github.com/1749-io/simba-mcp/blob/main/skills/simba-data-reporting/SKILL.md) | Existing dataset discovery and actual KPI/spend reporting |
 
-See [how to choose, load, and install the instructions](docs/workflow-guidance.md).
-Contributors can use the separate [maintenance guide](docs/workflow-guidance-maintenance.md).
+See [how to choose, load, and install the instructions](https://github.com/1749-io/simba-mcp/blob/main/docs/workflow-guidance.md).
+Contributors can use the separate [maintenance guide](https://github.com/1749-io/simba-mcp/blob/main/docs/workflow-guidance-maintenance.md).
 
 Tool descriptions default to the full legacy catalogue. Set
 `SIMBA_TOOL_DESCRIPTIONS=compact` before starting the server to opt into shorter
 descriptions for model creation, results and optimisation. Names, schemas and
-execution stay the same. See [configuration, rollback and comparison evidence](docs/compact-descriptions.md).
+execution stay the same. See [configuration, rollback and comparison evidence](https://github.com/1749-io/simba-mcp/blob/main/docs/compact-descriptions.md).
 
-Optional [tool profiles](docs/tool-profiles.md) provide marketer and reviewer views.
+Optional [tool profiles](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-profiles.md) provide marketer and reviewer views.
 If your measurement platform supports hosted tool profiles, the account's choice
 under Profile > Connected apps
 also narrows hosted tool discovery and dispatch within the operator's catalogue.
@@ -205,7 +205,7 @@ Use `simba-mcp --profile marketer` or `SIMBA_TOOL_PROFILE=reviewer` at startup.
 `full` remains the default; `data_scientist` includes every tool and the entire Studies
 lifecycle. Profiles are starting views, not backend permissions.
 
-An experimental [native-discovery host example](docs/native-discovery.md) compares
+An experimental [native-discovery host example](https://github.com/1749-io/simba-mcp/blob/main/docs/native-discovery.md) compares
 provider tool search against the compact eager catalogue using synthetic backends.
 It is a paid, explicitly invoked evaluation command and does not enable discovery
 in your connected MCP client. Its evidence includes task failures and fallback limits.
@@ -424,7 +424,7 @@ How the key is supplied depends on where the server runs:
 | Environment Variable | Description | Default |
 |---------------------|-------------|---------|
 | `SIMBA_API_URL` | Base URL for the platform API | `http://localhost:5005` |
-| `SIMBA_API_REQUEST_POLICY_JSON` | Total/phase timeouts and process/caller admission policy. Unset disables it; a complete JSON object enables one deployment's values. See [request budgets](docs/performance-design.md#request-budgets-and-admission-issue-48) | Disabled |
+| `SIMBA_API_REQUEST_POLICY_JSON` | Total/phase timeouts and process/caller admission policy. Unset disables it; a complete JSON object enables one deployment's values. See [request budgets](https://github.com/1749-io/simba-mcp/blob/main/docs/performance-design.md#request-budgets-and-admission-issue-48) | Disabled |
 | `SIMBA_API_MAX_ENCODED_BYTES` | Optional maximum response entity bytes before decompression | Unset (uncapped for compatibility) |
 | `SIMBA_API_MAX_DECODED_BYTES` | Optional maximum response bytes supplied to JSON/CSV parsing | Unset (uncapped for compatibility) |
 | `SIMBA_API_KEY` | Your platform API key for stdio. HTTP callers send their own key as the bearer token. | (required for stdio) |
@@ -563,10 +563,10 @@ returns an actionable 413 instead of partial evidence when the filtered JSON
 payload is too large. It bounds payload serialization, not backend download or MCP
 envelope overhead. Existing defaults remain unchanged.
 
-Every tool, its parameters and whether it reads or writes: [docs/tools.md](docs/tools.md) (generated from the
+Every tool, its parameters and whether it reads or writes: [docs/tools.md](https://github.com/1749-io/simba-mcp/blob/main/docs/tools.md) (generated from the
 running server — `python -m simba_mcp.reference`).
 
-See [architecture and compatibility](docs/architecture.md) for ownership,
+See [architecture and compatibility](https://github.com/1749-io/simba-mcp/blob/main/docs/architecture.md) for ownership,
 transport/authentication boundaries, known limits and validation.
 
 Draft authoring discovery: `get_recipe_draft_template(family="mmm" | "var")` returns complete defaults generated by the shared wizard, a template hash and the draft envelope schema. Start new drafts from this snapshot and preserve unedited fields. Defaults are not validated models; check publication capabilities before publishing. Requires the corresponding backend capability and `read:models`.
@@ -638,4 +638,4 @@ Release note: these tools require the corresponding MCP package release and upda
 
 ### Experiment priorities
 
-See [What to test next](docs/experiment-priorities.md) for the read-only experiment screening tool, its inputs, approximation and limitations. Requires compatible backend support.
+See [What to test next](https://github.com/1749-io/simba-mcp/blob/main/docs/experiment-priorities.md) for the read-only experiment screening tool, its inputs, approximation and limitations. Requires compatible backend support.

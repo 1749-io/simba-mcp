@@ -1,6 +1,6 @@
 # Code of Conduct
 
-This project follows the Code of Conduct for the Simply Bayesian platform.
+This project follows the Code of Conduct for Simba.
 
 Please see the [platform Code of Conduct](https://github.com/1749-io/simba-mmm/blob/main/CODE_OF_CONDUCT.md) for the full text.
 
