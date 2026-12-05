@@ -9,7 +9,7 @@ and every child issue and implementation PR.
 2. Record the owning package, intended files and dependency direction in the work
    plan. Inspect existing implementations before adding another helper or runner.
 3. Reuse a canonical implementation where responsibilities match. Introduce shared
-   code only for actual shared behaviour with a clear owner, not speculative reuse.
+   code only for actual shared behavior with a clear owner, not speculative reuse.
 4. Keep public changes self-contained and grounded in public contracts and synthetic
    fixtures. Publish only material suitable for the public repository.
 
@@ -17,7 +17,7 @@ and every child issue and implementation PR.
 
 - Group related features into cohesive packages as responsibilities grow. Separate
   contracts, execution, fixtures, presentation and CLI entry points.
-- Dependencies point towards contracts and focused common primitives. Contracts
+- Dependencies point toward contracts and focused common primitives. Contracts
   and report renderers must not import execution, CLI or benchmark orchestration.
 - Commands may reuse common primitives; one command must not import another command
   merely to obtain a helper. Shared names describe their responsibility, such as
@@ -55,7 +55,7 @@ tests/
 `evaluation.runner` and `benchmark` reuse `measurements`; neither imports the other.
 `evaluation.contracts` depends on data-validation primitives only. `evaluation.reporting`
 accepts report data and does not execute tools. This describes module ownership;
-it does not change the existing top-level package initialisation contract.
+it does not change the existing top-level package initialization contract.
 
 ## Every PR and issue handover
 
@@ -69,7 +69,7 @@ Reference this objective and state:
 
 Reviewers should reject unexplained duplication, circular dependencies, misplaced
 responsibilities and avoidable folder sprawl. Apply this gate before merge, alongside
-behavioural tests. A performance improvement does not waive maintainability.
+behavioral tests. A performance improvement does not waive maintainability.
 
 ## Secret protection
 

@@ -2,7 +2,7 @@
 
 <!-- Generated from evaluation.role_workflows by guidance.coverage. -->
 
-These examples execute through registered selected profiles with HTTPX MockTransport. Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites before using real objects. Refusals and uncertain writes never authorise a retry.
+These examples execute through registered selected profiles with HTTPX MockTransport. Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites before using real objects. Refusals and uncertain writes never authorize a retry.
 
 ## role_experiment_priorities
 
@@ -57,7 +57,7 @@ Stop experiment screening when the backend endpoint is unsupported.
 
 Profiles: marketer, reviewer, data_scientist, full.
 
-Prerequisites: Saved model is known; no experiment creation is authorised.
+Prerequisites: Saved model is known; no experiment creation is authorized.
 
 Interpretation and recovery: A missing route is an unavailable capability. Preserve refusal and hand off; do not fit or fabricate a score.
 

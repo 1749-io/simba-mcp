@@ -31,7 +31,7 @@ the relevant section. For a named topic the default section is entrypoint.
 It names detailed sections and when they are needed. Arguments are
 identifiers, never paths. Returns a complete section within a 24,000-byte structured-payload
 limit or a refusal, never truncated instructions. This local read makes no
-backend request. Guidance does not authorise writes or replace validation.
+backend request. Guidance does not authorize writes or replace validation.
 Lookup is optional when the caller already has the relevant versioned guidance.
 
 | Parameter | Type | Required | Default |
@@ -785,7 +785,7 @@ into a project). The name is HTML-sanitized server-side and must be
 non-empty.
 
 The currency labels the model's spend and money outcomes everywhere
-(results, optimiser and scenario runs, PDFs). It changes nothing fitted,
+(results, optimizer and scenario runs, PDFs). It changes nothing fitted,
 so there is no refit. Only the model's owner may set it, and only on a
 completed model. Refused (409) for a model that is study evidence (change
 it in a revision of the recipe), for one whose campaign curves were built
@@ -1057,7 +1057,7 @@ requested selection, changed sections, original and returned row counts and grid
 sampling. Backend metadata and warnings remain unchanged. Alias collisions
 retain every matching exact identifier and are disclosed; never combine them.
 Unmatched aliases refer only to filterable sections. Empty channels and grid
-limits below 2 retain existing no-op behaviour with a warning. Unfiltered and
+limits below 2 retain existing no-op behavior with a warning. Unfiltered and
 CSV results are unchanged. Local filtering does not bound backend downloads.
 
 Args:
@@ -2266,9 +2266,9 @@ Args:
     currency: Explicit currency matching the model and facts, for example GBP.
     channel_daily_budgets: Exact channel keys mapped to daily totals in that currency.
         Supply exactly one of this or optimizer_run_id. Preserve currency minor precision.
-    optimizer_run_id: Existing owned optimiser run for the same model, with verified
+    optimizer_run_id: Existing owned optimizer run for the same model, with verified
         planning dates and currency. Its totals become flat daily equivalents, not a
-        daily schedule. The tool does not create or rerun an optimiser.
+        daily schedule. The tool does not create or rerun an optimizer.
     level: campaign or adset.
     max_step_fraction: Maximum change from observed average daily spend; default 0.2.
     bounds: Optional rows keyed by full identity {platform, account_id, campaign_id,

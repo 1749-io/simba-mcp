@@ -14,7 +14,7 @@ Example prompts:
 - "Show the contribution decomposition for model SYNTHETIC_MODEL. Keep reconciliation terms separate."
 - "Show allocation run SYNTHETIC_RUN for model SYNTHETIC_MODEL. Distinguish decision revenue from accounting comparison."
 
-Replace these placeholders with authorised identifiers returned by `list_models` and `list_runs`. The tools do not create models, fit results or change budgets. Supplying a run ID selects that saved run; omitting it reads the model's latest allocation result.
+Replace these placeholders with authorized identifiers returned by `list_models` and `list_runs`. The tools do not create models, fit results or change budgets. Supplying a run ID selects that saved run; omitting it reads the model's latest allocation result.
 
 The view uses only returned values. Missing observations remain gaps. Legacy response grids with fewer than three finite points are disclosed rather than repaired or interpolated. Exact-value tables expose the supplied numbers. A current-spend marker is not an allocation recommendation. Response-curve reference levels and headline mROI can differ, so the view does not substitute one for the other.
 

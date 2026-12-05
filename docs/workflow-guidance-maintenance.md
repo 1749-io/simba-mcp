@@ -70,7 +70,7 @@ existing strict runner, through selected profiles and mocked backend exchanges.
 | Marginal evidence and conditional daily budgets | campaigns / budgets | budgets-examples | All profiles; read-only calculation, no platform changes |
 | Experiment priorities and unsupported-backend recovery | campaigns / experiments | experiments-examples | All profiles; screening only |
 | Response curves/decomposition and JSON-only clients | results / visuals | visuals-examples | All profiles; no prediction access or fit |
-| Compare exact saved optimizer runs | optimiser / saved | saved-examples | All profiles; no new planning run |
+| Compare exact saved optimizer runs | optimizer / saved | saved-examples | All profiles; no new planning run |
 | Missing Studies evidence | studies / review | review-examples | All profiles; missing diagnostics never pass |
 | Authorized model build prerequisites/full fallback | mmm / building | building-examples | Full/data_scientist; synthetic fixture starts no real fit |
 

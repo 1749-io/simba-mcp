@@ -33,7 +33,7 @@
     },
     "optimiser": {
       "skill": "simba-optimizer-runs",
-      "description": "Set up Simba budget optimisation and inspect saved optimiser or scenario runs. Use for channel bounds, laydown, margins and decision-versus-comparison interpretation.",
+      "description": "Set up Simba budget optimization and inspect saved optimizer or scenario runs. Use for channel bounds, laydown, margins and decision-versus-comparison interpretation.",
       "sections": {
         "entrypoint": "simba-optimizer-runs/SKILL.md",
         "runs": "simba-optimizer-runs/references/runs.md",

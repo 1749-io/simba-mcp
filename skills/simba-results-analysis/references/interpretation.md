@@ -1,6 +1,6 @@
 # Interpret saved evidence
 
-- Support every claim with returned evidence or supplied context. Honour explicit
+- Support every claim with returned evidence or supplied context. Honor explicit
   definitions; do not later call them unknown. Response omission proves neither
   storage history nor unread contents. Discuss uncertainty only when relevant to
   the question, naming the exact quantity. Calculate it first when the supplied
@@ -29,10 +29,10 @@
   interval probability and availability. HDI endpoints are not necessarily
   equal-tailed quantiles, even when field names contain percentile numbers.
   Do not invent missing bands. Differences between summary statistics alone do
-  not establish distribution shape, tail behaviour or causes.
+  not establish distribution shape, tail behavior or causes.
 - Apply the requested diagnostic rule. The r_hat section covers all posterior
   variables by contract, including transforms; coefficient-only summaries do not.
-  A contrast between those artefacts requires both sections: request posterior
+  A contrast between those artifacts requires both sections: request posterior
   as well as r_hat, and do not describe the summary from r_hat names. Missing
   diagnostics prove neither convergence nor failure; completion is not scientific
   acceptance.
@@ -42,12 +42,12 @@
   reconciliation residual; aumann_shapley, shapley and proportional_normalized
   allocate the interaction across components and close exactly with no Overlap
   column. Retain controls; signed effects do not reveal
-  raw inputs or unique causes. Do not favour a raw-input direction from the sign
+  raw inputs or unique causes. Do not favor a raw-input direction from the sign
   without the necessary coefficient/reference evidence.
 - In model_config.priors_resolved, overridden_fields lists fields that took
-  effect; accepted_not_used lists accepted but inert fields and reasons. Honour
+  effect; accepted_not_used lists accepted but inert fields and reasons. Honor
   these contract meanings instead of guessing or treating them as unknown.
-- Honour available/reason and _mcp_selection warnings. sections_available is
-  metadata, not a selector or proof of populated artefacts.
+- Honor available/reason and _mcp_selection warnings. sections_available is
+  metadata, not a selector or proof of populated artifacts.
 - Narrow oversize reads; never fit/mutate to repair one. Read prediction_window
-  only when authorised and needed; access may be audited, not proof of a holdout.
+  only when authorized and needed; access may be audited, not proof of a holdout.

@@ -41,7 +41,7 @@ mean/sd or half_saturation_*. Check get_model model_config.priors_resolved and
 overridden_fields after creation. Read priors/conventions guidance before advanced
 overrides; read mmm/tool-reference for the complete parameter contract.
 
-link=log selects multiplicative modelling; non-removal_lift attribution requires
+link=log selects multiplicative modeling; non-removal_lift attribution requires
 log. Overlap under removal_lift is a reconciliation term, not a channel. For profit,
 operating_margin (fraction) or operating_margin_column belongs at the request root,
 not inside config. multiplier_column converts KPI units to revenue.
@@ -78,7 +78,7 @@ start/end are inclusive ISO dates. granularity windows per-period sections and
 recomputes channel_summary: ROI is summed revenue / summed spend, not averaged ROI.
 Never sum mROI; read meta.aggregation. Contribution/coefficient dates are epoch
 milliseconds. Overlap only occurs for log + removal_lift: it is reconciliation,
-never a channel to rank, share or optimise. Its absence does not imply additive form.
+never a channel to rank, share or optimize. Its absence does not imply additive form.
 
 sections_available is authoritative. response_curves/decay_curves/marginal_curves
 describe fitted responses; mroi_summary is marginal ROI at current spend, with
@@ -96,7 +96,7 @@ get_workflow_guidance(topic=results, section=tool-reference).""",
         "results",
     ),
     "run_optimizer": Description(
-        """Queue budget optimisation on a completed model and return run_id. This writes
+        """Queue budget optimization on a completed model and return run_id. This writes
 state; confirm the objective and constraints first. Poll get_optimizer_results
 with that run_id and backoff, not the mutable model-level latest result. Reconcile
 uncertain writes through run history before resubmitting.
@@ -107,7 +107,7 @@ that total, not money. Leave currency out to use the model's declared one; a
 different code is refused, and nothing converts between currencies.
 bounds, laydown_weights and period_cpm must name the same channels. bounds maps each channel to {"lower": 20, "upper": 100}, not an array.
 Each laydown/CPM value is an array of length num_periods; CPMs are positive.
-gamma controls uncertainty aversion: zero maximises expected return.
+gamma controls uncertainty aversion: zero maximizes expected return.
 objective=revenue is default; profit needs a stored operating margin or
 forward_margin (scalar fraction). period_multiplier is a num_periods
 array converting KPI to revenue. Preserve requested objective/settings on refusal.

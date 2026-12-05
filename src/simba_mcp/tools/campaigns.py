@@ -75,9 +75,9 @@ async def recommend_campaign_budgets(
         currency: Explicit currency matching the model and facts, for example GBP.
         channel_daily_budgets: Exact channel keys mapped to daily totals in that currency.
             Supply exactly one of this or optimizer_run_id. Preserve currency minor precision.
-        optimizer_run_id: Existing owned optimiser run for the same model, with verified
+        optimizer_run_id: Existing owned optimizer run for the same model, with verified
             planning dates and currency. Its totals become flat daily equivalents, not a
-            daily schedule. The tool does not create or rerun an optimiser.
+            daily schedule. The tool does not create or rerun an optimizer.
         level: campaign or adset.
         max_step_fraction: Maximum change from observed average daily spend; default 0.2.
         bounds: Optional rows keyed by full identity {platform, account_id, campaign_id,

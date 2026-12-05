@@ -10,7 +10,7 @@ metadata:
 1. For new data, call get_data_schema and validate exact columns, roles and row requirements. Read [building](references/building.md) before upload or creation.
 2. Discover backend capabilities only for the operation being planned, such as a new model family or publication. Do not add discovery to simple existing-result questions.
 3. Before overriding priors, read [priors](references/priors.md), including anchor pairing and effective-configuration checks.
-4. Preserve requested settings. Stop on unsupported capabilities rather than removing them. Model fitting requires user authorisation and an agreed scope.
+4. Preserve requested settings. Stop on unsupported capabilities rather than removing them. Model fitting requires user authorization and an agreed scope.
 5. Poll with backoff. On uncertain writes reconcile existing state; never create another fit just because the response or heartbeat is late.
 6. Check the returned configuration, diagnostics and limitations before interpreting output. A completed fit is not scientific acceptance.
 

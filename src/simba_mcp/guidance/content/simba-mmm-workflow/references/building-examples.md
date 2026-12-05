@@ -2,11 +2,11 @@
 
 <!-- Generated from evaluation.role_workflows by guidance.coverage. -->
 
-These examples execute through registered selected profiles with HTTPX MockTransport. Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites before using real objects. Refusals and uncertain writes never authorise a retry.
+These examples execute through registered selected profiles with HTTPX MockTransport. Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites before using real objects. Refusals and uncertain writes never authorize a retry.
 
 ## create_mmm
 
-Create one explicitly authorised synthetic MMM and inspect status.
+Create one explicitly authorized synthetic MMM and inspect status.
 
 Profiles: data_scientist, full.
 

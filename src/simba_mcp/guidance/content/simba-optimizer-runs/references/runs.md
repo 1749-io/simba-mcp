@@ -1,4 +1,4 @@
-# Simba optimiser runs
+# Simba optimizer runs
 
 ## Payload rules (the four that reject or mislead)
 
@@ -11,7 +11,7 @@
    the same channel keys must appear in `bounds`, `laydown_weights`, AND
    `period_cpm`.
 4. `gamma` is uncertainty aversion (objective = mean − gamma·spread):
-   0 = maximise expected return; higher = more conservative. Typical
+   0 = maximize expected return; higher = more conservative. Typical
    dashboard range 0–0.1.
 
 ## Objectives and margin
@@ -33,8 +33,8 @@
     counterfactual).
   - `OptimizedEvalRevenue/ROI`, `HistoricalRevenue/ROI` = fitted-convention
     comparison columns (match the Contributions panel).
-  - `ObjectiveMarginal` (solver's equalised marginal) ≠ `MroiAtOptimized`
-    (posterior mROI at the optimised spend, with 94% HDI); they can differ
+  - `ObjectiveMarginal` (solver's equalized marginal) ≠ `MroiAtOptimized`
+    (posterior mROI at the optimized spend, with 94% HDI); they can differ
     by several times; quote the one matching the question.
 
 ## Run history and curation

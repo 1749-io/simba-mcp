@@ -36,7 +36,7 @@ opt out of (see `_create_app`).
 
 ## Running Tests
 
-For catalogue and synthetic request measurements, see
+For catalog and synthetic request measurements, see
 [Measuring MCP performance](docs/performance.md). Metrics are opt-in and the
 offline commands run without a platform account or model-provider credentials.
 

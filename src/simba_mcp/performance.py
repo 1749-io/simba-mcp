@@ -73,7 +73,7 @@ def surface_report(encoding: str = "none", description_mode: str | None = None) 
     capture_seconds = perf_counter() - started
     initial, listing = json.loads(initial_bytes)["result"], json.loads(list_bytes)["result"]
     if listing.get("nextCursor"):
-        raise ValueError("Catalogue is paginated; report would be incomplete.")
+        raise ValueError("Catalog is paginated; report would be incomplete.")
 
     def measure_text(text: str) -> dict:
         raw = text.encode("utf-8")

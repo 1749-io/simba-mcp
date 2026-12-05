@@ -15,7 +15,7 @@
    use `get_data_report`, not model results. Declare column roles; at
    upload (`upload_data(roles=...)`) or per call; for the KPI, hierarchy and
    any outcome, media or control column; only `date`, `{channel}_spend` and
-   `{channel}_activity` are recognised without a declaration, and roles are
+   `{channel}_activity` are recognized without a declaration, and roles are
    never guessed.
 
 ## 2. Create
@@ -27,14 +27,14 @@
   `operating_margin` (scalar fraction) or `operating_margin_column`. These
   are TOP-LEVEL parameters; a margin placed inside a config dict is
   silently ignored and the model fits marginless. Without a stored margin,
-  `financials` never appears and every profit optimisation must re-supply
+  `financials` never appears and every profit optimization must re-supply
   `forward_margin`.
 - Multiplicative form: `link="log"`; attribution conventions other than
   `removal_lift` require it. Priors: read the bundled prior reference before overriding anything.
 - The response is a `model_hash` immediately; fitting is async.
 - **Calibrate with recorded incrementality tests.** `list_incrementality_tests`
   shows the project's geo, owned-media and platform-lift results (Simba records
-  tests analysed elsewhere; it fits nothing). Check a test against a saved model
+  tests analyzed elsewhere; it fits nothing). Check a test against a saved model
   on the same data with `get_incrementality_test(test_id, model_hash=...)`: its
   `calibration` is the likelihood row, or a refusal reason (e.g.
   `channel_not_in_model`: pass `channel`; `kpi_mismatch`: pass `confirm_kpi`
