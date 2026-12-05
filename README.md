@@ -1,6 +1,8 @@
 <a id="simply-bayesian-ai-mcp-server"></a>
 
-# Simba MCP server
+<a id="simba-mcp-server"></a>
+
+# Simba MCP for marketing measurement
 
 [![PyPI](https://img.shields.io/pypi/v/simba-mcp)](https://pypi.org/project/simba-mcp/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
