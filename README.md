@@ -1,13 +1,16 @@
-# Simply Bayesian AI MCP server
+<a id="simply-bayesian-ai-mcp-server"></a>
+
+<a id="simba-mcp-server"></a>
+
+# Simba MCP for marketing measurement
 
 [![PyPI](https://img.shields.io/pypi/v/simba-mcp)](https://pypi.org/project/simba-mcp/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-[Simply Bayesian AI](https://getsimba.ai) is a Bayesian marketing mix modelling platform
-from 1749 Ltd. The [MCP server](https://modelcontextprotocol.io/) connects your AI
-assistant to the models and studies in your measurement platform. Ask what drove
-sales or how shifting spend between channels could affect results.
+Connect an AI assistant to the models and studies in [your measurement platform](https://getsimba.ai)
+using the [MCP server](https://modelcontextprotocol.io/). Ask what drove sales or
+how shifting spend between channels could affect results.
 
 ## Installation
 

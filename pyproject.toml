@@ -1,12 +1,12 @@
 [project]
 name = "simba-mcp"
 version = "0.18.1"
-description = "MCP server for Simply Bayesian AI, the Bayesian marketing mix modelling platform from 1749 Ltd."
+description = "Connect AI assistants and AI agents to Simba, the Bayesian marketing measurement platform from 1749 Ltd."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [{ name = "1749 Ltd", email = "info@1749.io" }]
-keywords = ["mcp", "marketing-mix-model", "mmm", "bayesian", "simply-bayesian-ai"]
+keywords = ["mcp", "marketing-mix-model", "mmm", "bayesian"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
