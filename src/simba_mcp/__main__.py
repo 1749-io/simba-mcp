@@ -1,5 +1,5 @@
 """
-Entry point for running the Simba MCP server.
+Command-line entry point for the MCP server.
 
 Usage:
     # stdio mode (for Cursor, Claude Code local config):
@@ -19,7 +19,7 @@ from .server import MAX_REQUEST_BODY_BYTES, TOOL_DESCRIPTION_MODE, create_server
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SIMBA MCP Server")
+    parser = argparse.ArgumentParser(description="MCP server for Bayesian marketing mix modelling")
     parser.add_argument(
         "--transport",
         default="stdio",

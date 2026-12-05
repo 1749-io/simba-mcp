@@ -2,17 +2,41 @@
 
 <a id="simba-mcp-server"></a>
 
+<a id="mcp-server-for-marketing-mix-modelling"></a>
+
 # Simba MCP for marketing measurement
 
-[![PyPI](https://img.shields.io/pypi/v/simba-mcp)](https://pypi.org/project/simba-mcp/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/1749-io/simba-mcp/blob/main/LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+![SIM·BA. An illustrative forecast compares baseline sales with lower paid search spend and shows an uncertainty band.](https://raw.githubusercontent.com/1749-io/simba-mcp/e3e5bbf78c44d93951f1c81dfafe848c56f138d0/docs/images/mcp-scenario-overview.png)
 
-Connect an AI assistant to the models and studies in [your measurement platform](https://getsimba.ai)
-using the [MCP server](https://modelcontextprotocol.io/). Ask what drove sales or
-how shifting spend between channels could affect results.
+Connect a compatible AI assistant to [your measurement platform](https://getsimba.ai).
+Use the [MCP server](https://modelcontextprotocol.io/) to see what drove sales, compare
+spending scenarios and review shared studies.
+
+| If you want to | Start here |
+| --- | --- |
+| Connect Claude or ChatGPT | [Connect via MCP](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html) |
+| Run the server yourself | [Install locally](#installation) |
+| See what you can ask | [Try an example prompt](#example-prompts) |
+| Find a tool or parameter | [Browse the tool reference](https://github.com/1749-io/simba-mcp/blob/main/docs/tools.md) |
+
+[`simba-mcp` on PyPI](https://pypi.org/project/simba-mcp/) · [MIT licence](https://github.com/1749-io/simba-mcp/blob/main/LICENSE) · [Python 3.11+](https://www.python.org/downloads/)
 
 ## Installation
+
+Run on demand with [uv](https://docs.astral.sh/uv/):
+
+```bash
+uvx simba-mcp
+```
+
+Or install it with pip:
+
+```bash
+pip install simba-mcp
+```
+
+Use the [client examples below](#quick-start) for a local connection. For a hosted
+connection, follow the [MCP setup guide](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html).
 
 For job-specific startup catalogues, see [tool profiles](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-profiles.md).
 For instructions that help your AI assistant choose tools and interpret results, see
@@ -20,16 +44,6 @@ For instructions that help your AI assistant choose tools and interpret results,
 install them as Skills in a compatible client. Connecting MCP does not install
 Skills. [Candidate acceptance](https://github.com/1749-io/simba-mcp/blob/main/docs/role-candidate-acceptance.md)
 records tested configurations and remaining rollout checks.
-
-```bash
-pip install simba-mcp
-```
-
-Or run directly without installing:
-
-```bash
-uvx simba-mcp
-```
 
 ## Quick Start
 

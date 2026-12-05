@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in the SIMBA MCP Server, please report it responsibly:
+If you discover a security vulnerability in the MCP server, please report it responsibly:
 
 1. **Do not** open a public GitHub issue.
 2. Email **info@1749.io** with a description of the vulnerability, steps to reproduce, and any potential impact.
