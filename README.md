@@ -1,10 +1,13 @@
-# MCP server for marketing mix modelling
+# Simply Bayesian AI MCP server
 
 [![PyPI](https://img.shields.io/pypi/v/simba-mcp)](https://pypi.org/project/simba-mcp/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-Ask your AI assistant what drove sales or how shifting spend between channels could affect results. The [MCP server](https://modelcontextprotocol.io/) connects it to the models and studies in [your measurement platform](https://simba-mmm.com).
+[Simply Bayesian AI](https://getsimba.ai) is a Bayesian marketing mix modelling platform
+from 1749 Ltd. The [MCP server](https://modelcontextprotocol.io/) connects your AI
+assistant to the models and studies in your measurement platform. Ask what drove
+sales or how shifting spend between channels could affect results.
 
 ## Installation
 
@@ -77,7 +80,7 @@ client = anthropic.Anthropic()
 response = client.beta.messages.create(
     model="claude-sonnet-4-6",
     max_tokens=4096,
-    messages=[{"role": "user", "content": "List my Simba models"}],
+    messages=[{"role": "user", "content": "List my models"}],
     mcp_servers=[
         {
             "type": "url",
@@ -128,7 +131,7 @@ server serves. The tools cover:
 Try these with any connected AI assistant:
 
 **Explore your models:**
-> "List my Simba models and show me the channel ROI summary for the most recent complete model."
+> "List my models and show me the channel ROI summary for the most recent complete model."
 
 **Build a model:**
 > "Upload this CSV and create a marketing mix model with TV, Search, and Social as media channels. Use 'revenue' as the KPI and 'date' as the date column."
@@ -153,7 +156,7 @@ Try these with any connected AI assistant:
 
 ## Agent Skills
 
-Skills give your assistant task-specific instructions for using Simba's MCP tools.
+Skills give your assistant task-specific instructions for using the MCP tools.
 Install the relevant [Skill folders](skills/) in a compatible client, or have the
 assistant read the same instructions through `get_workflow_guidance`. Connecting
 the MCP endpoint does **not** install Skills; installing Skills does not connect MCP.
@@ -178,7 +181,8 @@ descriptions for model creation, results and optimisation. Names, schemas and
 execution stay the same. See [configuration, rollback and comparison evidence](docs/compact-descriptions.md).
 
 Optional [tool profiles](docs/tool-profiles.md) provide marketer and reviewer views.
-On a supporting Simba backend, the account's choice under Profile > Connected apps
+If your measurement platform supports hosted tool profiles, the account's choice
+under Profile > Connected apps
 also narrows hosted tool discovery and dispatch within the operator's catalogue.
 Use `simba-mcp --profile marketer` or `SIMBA_TOOL_PROFILE=reviewer` at startup.
 `full` remains the default; `data_scientist` includes every tool and the entire Studies
@@ -205,11 +209,12 @@ isn't sending the token (check the `authorization_token` / headers setting
 in its config).
 
 **OAuth (optional, from 0.12.0).** A deployment can also run in OAuth resource-server mode
-(`MCP_OAUTH_ENABLED=1`). Clients whose connector UI expects OAuth — claude.ai custom connectors and
-ChatGPT connectors — then sign in through the Simba backend and get a token; the server verifies it
-against the backend and forwards it unchanged. An API key still works everywhere, and it is the
-method for Claude Code, Cursor and the Claude API connector. Step-by-step connection guides per
-client are in the [product documentation](https://docs.simba-mmm.com/docs/integrations/simba-mcp).
+(`MCP_OAUTH_ENABLED=1`). Claude and ChatGPT can use OAuth to connect to your measurement platform. Sign in
+when your connector prompts you. The MCP server verifies the token with the
+platform and forwards it unchanged. API keys still work with all supported clients
+and are the method for Claude Code, Cursor and the Claude API connector. See the
+[product documentation](https://docs.simba-mmm.com/docs/integrations/simba-mcp)
+for connection instructions for each client.
 
 ### Channel names are exact-match
 
@@ -228,7 +233,7 @@ All model endpoints use the string `model_hash` (e.g. `"f835671a25"`) returned b
 
 ### API-key management is deliberately not exposed
 
-The `/api/v1/keys` endpoints (create/list/revoke API keys) are session-auth only and have no MCP tools **by design**: a server holding one key must not be able to mint or revoke keys. Manage keys in the Simba UI (Profile â†’ API Keys).
+The `/api/v1/keys` endpoints (create/list/revoke API keys) are session-auth only and have no MCP tools **by design**: a server holding one key must not be able to mint or revoke keys. Manage keys in the platform under **Profile > API Keys**.
 
 ### Optimizer arrays, not scalars
 
@@ -271,7 +276,7 @@ Poll every 5-10 seconds. Check the `status` field for `"complete"` or `"failed"`
 ### Data upload requirements
 
 - **CSV only** (not Excel). Maximum **10 MB** (API-enforced).
-- Row minimum: check `get_data_schema` â†’ `x-simba-constraints.min_rows`; the upload response's `warnings` field is authoritative. More rows = tighter posteriors (104+ weekly rows recommended).
+- Row minimum: check `x-simba-constraints.min_rows` in `get_data_schema`; the upload response's `warnings` field is authoritative. More rows = tighter posteriors (104+ weekly rows recommended).
 - Media columns: `{channel}_activity` and `{channel}_spend` per channel.
 - Use `0` for inactive periods, not blank or NA.
 - Large file? Pass `csv_path` (a local file path) instead of `csv_content`. The server reads it directly instead of the CSV going through the conversation. Local (stdio) servers only; disabled on HTTP/SSE deployments unless `SIMBA_MCP_ALLOW_LOCAL_FILES=1`.
@@ -292,7 +297,7 @@ Poll every 5-10 seconds. Check the `status` field for `"complete"` or `"failed"`
 
 ## Direct API Access
 
-The MCP server wraps the Simba REST API. For scripting, CI/CD, or environments without MCP, you can call the API directly.
+The MCP server wraps the platform's REST API. For scripting, CI/CD, or environments without MCP, you can call the API directly.
 
 ### When to use MCP vs direct API
 
@@ -379,9 +384,9 @@ curl "$BASE/api/v1/models/MODEL_HASH/results?sections=channel_summary,model_stat
 
 ## API Key Setup
 
-The MCP server authenticates with the same API keys used by the Simba REST API. Create a key with the required scopes:
+The MCP server uses the same API keys as the platform's REST API. Create a key with the required scopes:
 
-1. Go to **Profile > API Keys** in the Simba UI
+1. In the platform, go to **Profile > API Keys**
 2. Click **Create Key**
 3. Set scopes: `ingest`, `read:models`, `read:results`, `create:models`, `optimize`, `scenario`
 4. Copy the key (shown only once)
@@ -401,11 +406,11 @@ How the key is supplied depends on where the server runs:
 
 | Environment Variable | Description | Default |
 |---------------------|-------------|---------|
-| `SIMBA_API_URL` | Simba API base URL | `http://localhost:5005` |
+| `SIMBA_API_URL` | Base URL for the platform API | `http://localhost:5005` |
 | `SIMBA_API_REQUEST_POLICY_JSON` | Total/phase timeouts and process/caller admission policy. Unset disables it; a complete JSON object enables one deployment's values. See [request budgets](docs/performance-design.md#request-budgets-and-admission-issue-48) | Disabled |
 | `SIMBA_API_MAX_ENCODED_BYTES` | Optional maximum response entity bytes before decompression | Unset (uncapped for compatibility) |
 | `SIMBA_API_MAX_DECODED_BYTES` | Optional maximum response bytes supplied to JSON/CSV parsing | Unset (uncapped for compatibility) |
-| `SIMBA_API_KEY` | Your Simba API key (stdio mode only; HTTP callers send their own key as the bearer token) | (required for stdio) |
+| `SIMBA_API_KEY` | Your platform API key for stdio. HTTP callers send their own key as the bearer token. | (required for stdio) |
 
 Set response byte ceilings to positive integer byte counts. If you set only one,
 the same ceiling applies before and after decompression. These opt-in limits refuse
@@ -487,7 +492,7 @@ this feature does not change preprocessing split order or fit a model for you.
 
 ### Study workflows
 
-The study tools require a Simba backend with the workflow API deployed. Studies
+The study tools require the workflow API in the platform. Studies
 belong to projects and provide a shared record for analysts and agents:
 
 - Create/read/update studies with a declared question (what to learn), optional context (scope and assumptions), attempt limits and concurrency limits. Question and context are descriptive text; no launch or evaluation path reads them, and acceptance rules live only in quality policies.
