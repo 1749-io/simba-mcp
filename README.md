@@ -10,14 +10,12 @@ spending scenarios and review shared studies.
 
 | If you want to | Start here |
 | --- | --- |
-| Connect a hosted assistant such as Claude or ChatGPT | [Connect via MCP](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html) |
+| Connect Claude or ChatGPT | [Connect via MCP](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html) |
 | Run the server yourself | [Install locally](#installation) |
 | See what you can ask | [Try an example prompt](#example-prompts) |
 | Find a tool or parameter | [Browse the tool reference](docs/tools.md) |
 
-[![PyPI](https://img.shields.io/pypi/v/simba-mcp)](https://pypi.org/project/simba-mcp/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[`simba-mcp` on PyPI](https://pypi.org/project/simba-mcp/) · [MIT licence](LICENSE) · [Python 3.11+](https://www.python.org/downloads/)
 
 ## Installation
 
