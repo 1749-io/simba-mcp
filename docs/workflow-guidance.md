@@ -1,6 +1,8 @@
 <a id="ai-workflow-instructions-for-simba"></a>
 
-# AI workflow instructions for the platform
+<a id="ai-workflow-instructions-for-the-platform"></a>
+
+# AI workflow instructions for Simba
 
 Workflow guidance is a set of instructions that helps an AI assistant use the MCP tools for a particular task. It explains where to start, which checks to make,
 how to interpret the results, and what to do when information is missing or a
@@ -13,7 +15,7 @@ instructions for building a new model to answer that question.
 
 The **MCP connection gives the assistant access to tools**. The **workflow
 instructions explain how to use those tools together**. Reading instructions does
-not itself fetch results, fit a model, or change anything in the platform. The assistant
+not itself fetch results, fit a model, or change anything in Simba. The assistant
 makes separate tool calls to carry out your task, within your permissions and intent.
 
 ## Choose how your assistant gets the instructions
@@ -24,9 +26,9 @@ supports; you do not need to install both.
 | Your client | How to use the guidance |
 | --- | --- |
 | Supports Agent Skills, such as Claude Code | Install the relevant Skill folders. A Skill is a folder containing `SKILL.md` instructions and supporting reference files. |
-| Connected to your measurement platform through MCP, without installed Skills | Ask the assistant to use `get_workflow_guidance` to read the relevant instructions. No separate Skill installation is needed. |
+| Connected to Simba via MCP without installed Skills | Ask the assistant to use `get_workflow_guidance` to read the relevant instructions. No separate Skill installation is needed. |
 
-**Connecting your assistant to your measurement platform and installing Skills are separate steps.** Set up the connection using the [README](../README.md) first. Guidance
+**Connect to Simba via MCP first.** Follow the [README](../README.md) to set up the connection. Install Skills separately if your client supports them. Guidance
 does not add tools to your selected profile or grant extra permissions.
 
 Already have the relevant instructions loaded? The assistant can use them without
