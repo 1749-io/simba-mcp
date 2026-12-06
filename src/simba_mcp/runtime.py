@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from mcp.server.mcpserver import MCPServer
 
+from . import error_tracking
 from .api_client import SimbaAPIClient
 from .request_budget import policy_from_json
 
@@ -111,6 +112,7 @@ def _own_version() -> str:
 def create_app(mcp: MCPServer):
     """Create the ASGI app for uvicorn/Streamable HTTP deployment."""
     mcp._simba_http_mode = True
+    error_tracking.init_error_tracking(release=f"simba-mcp@{_own_version()}")
     # host="0.0.0.0" opts out of the SDK's auto-enabled DNS-rebinding
     # protection (it activates when host is localhost-ish): this app runs
     # behind a reverse proxy with a public Host header, which the localhost

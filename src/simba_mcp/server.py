@@ -9,7 +9,7 @@ from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, TextContent
 from pydantic import ValidationError
 
-from . import runtime, telemetry
+from . import error_tracking, runtime, telemetry
 from .api_client import CALLER_API_KEY
 from .auth import _bearer_token, _client, _local_files_allowed
 from .catalogue import description_for
@@ -209,13 +209,20 @@ class SimbaMCPServer(MCPServer):
             return result
 
     async def _call_tool(self, name, arguments, context=None):
+        safe_tool = name if name in _TOOL_NAMES else "other"
         try:
             return await super().call_tool(name, arguments, context)
         except ToolError as exc:
-            if not isinstance(exc, UnexpectedToolError) and isinstance(
-                exc.__cause__, ValidationError
-            ):
+            if isinstance(exc, UnexpectedToolError):
+                error_tracking.capture_unexpected_tool_error(
+                    exc.__cause__ or exc, tool_name=safe_tool
+                )
+                raise
+            if isinstance(exc.__cause__, ValidationError):
                 return _argument_refusal(name, exc.__cause__)
+            raise
+        except Exception as exc:
+            error_tracking.capture_unexpected_tool_error(exc, tool_name=safe_tool)
             raise
 
 
