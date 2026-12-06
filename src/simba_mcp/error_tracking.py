@@ -17,6 +17,8 @@ import os
 import re
 from typing import Any
 
+from .request_context import current_request_id, is_valid_request_id
+
 logger = logging.getLogger(__name__)
 
 REDACTED = "[redacted]"
@@ -41,6 +43,19 @@ _SECRET_KEY_PARTS = (
     "cookie",
     "auth",
 )
+# Exact key names that may carry caller arguments, dataset values, or response bodies.
+_PAYLOAD_KEY_NAMES = frozenset(
+    {
+        "arguments",
+        "tool_arguments",
+        "result",
+        "result_body",
+        "tool_result",
+        "payload",
+        "request_body",
+        "response_body",
+    }
+)
 
 _initialized = False
 
@@ -55,7 +70,7 @@ def scrub_text(text: str) -> str:
 
 def _looks_secret(key: Any) -> bool:
     lowered = str(key).lower()
-    return any(part in lowered for part in _SECRET_KEY_PARTS)
+    return lowered in _PAYLOAD_KEY_NAMES or any(part in lowered for part in _SECRET_KEY_PARTS)
 
 
 def _scrub_value(value: Any) -> Any:
@@ -110,8 +125,17 @@ def scrub_sentry_event(
         event["server_name"] = REDACTED
 
     tags = dict(event.get("tags") or {})
+    raw_rid = tags.get("request_id")
+    if raw_rid is None:
+        raw_rid = current_request_id()
+    tags["service"] = "mcp"
     tags["component"] = "simba-mcp"
-    event["tags"] = _scrub_value(tags)
+    cleaned_tags = _scrub_value(tags)
+    # Preserve a valid request_id (such as nginx's 32-hex $request_id) so Sentry
+    # events join cleanly to nginx, MCP, backend, and Celery logs.
+    if is_valid_request_id(raw_rid):
+        cleaned_tags["request_id"] = raw_rid
+    event["tags"] = cleaned_tags
 
     for key in ("message", "logentry", "extra", "breadcrumbs", "exception", "threads"):
         if key in event:
@@ -188,6 +212,45 @@ def capture_unexpected_tool_error(exc: BaseException, *, tool_name: str) -> str 
         return None
 
     with sentry_sdk.new_scope() as scope:
+        scope.set_tag("service", "mcp")
         scope.set_tag("component", "simba-mcp")
         scope.set_tag("tool", tool_name)
+        rid = current_request_id()
+        if is_valid_request_id(rid):
+            scope.set_tag("request_id", rid)
         return sentry_sdk.capture_exception(exc)
+
+
+def capture_backend_error(
+    *, tool_name: str, status_code: int, error_code: str | None = None
+) -> str | None:
+    """Log and report a backend 5xx refusal to Sentry without attaching caller payloads."""
+    if status_code < 500:
+        return None
+    logger.error(
+        "MCP tool %s received backend HTTP %s (error_code=%s)",
+        tool_name,
+        status_code,
+        error_code or "unknown",
+    )
+    if not _initialized:
+        return None
+    try:
+        import sentry_sdk
+    except ImportError:
+        return None
+
+    with sentry_sdk.new_scope() as scope:
+        scope.set_tag("service", "mcp")
+        scope.set_tag("component", "simba-mcp")
+        scope.set_tag("tool", tool_name)
+        scope.set_tag("status_code", str(status_code))
+        if error_code:
+            scope.set_tag("error_code", error_code)
+        rid = current_request_id()
+        if is_valid_request_id(rid):
+            scope.set_tag("request_id", rid)
+        return sentry_sdk.capture_message(
+            f"MCP tool {tool_name} received backend HTTP {status_code}",
+            level="error",
+        )

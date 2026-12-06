@@ -5,7 +5,6 @@ Wraps all API v1 endpoints so MCP tools stay thin and declarative.
 """
 
 import asyncio
-import contextvars
 import json
 import logging
 import random
@@ -24,6 +23,7 @@ from .request_budget import (
     RequestPolicy,
     retry_after_seconds,
 )
+from .request_context import CALLER_API_KEY, REQUEST_ID_HEADER, ensure_request_id
 
 logger = logging.getLogger(__name__)
 
@@ -48,15 +48,8 @@ HTTP_AUTH_HELP = (
     "Profile > API Keys in the Simba UI. " + AUTH_HELP
 )
 
-# Per-caller credential override (bring-your-own-key, issue #51). The server
-# layer sets this from the incoming request's Authorization header before
-# using the shared client. None = no override (stdio: the env key applies);
-# "" = an HTTP caller sent no usable token (every call must fail with
-# guidance, never fall back to a shared key). A ContextVar is task-local, so
-# concurrent callers can never observe each other's keys by construction.
-CALLER_API_KEY: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    "simba_caller_api_key", default=None
-)
+# CALLER_API_KEY is owned by simba_mcp.request_context and re-exported here
+# to preserve the existing public import path.
 
 
 class ResponseReadError(Exception):
@@ -344,6 +337,12 @@ class SimbaAPIClient:
             kwargs["headers"] = {
                 **kwargs.get("headers", {}),
                 "Authorization": f"Bearer {caller_key}",
+            }
+        existing_headers = kwargs.get("headers") or {}
+        if not any(k.lower() == REQUEST_ID_HEADER.lower() for k in existing_headers):
+            kwargs["headers"] = {
+                **existing_headers,
+                REQUEST_ID_HEADER: ensure_request_id(),
             }
         client = await self._get_client()
         if self.max_encoded_bytes is not None:
