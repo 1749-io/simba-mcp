@@ -37,13 +37,13 @@ If you need the exact channel keys for a budget or scenario run, request
 For bounded results, request `sections="channel_summary,model_stats"` first and use
 `channels` / `max_grid_points` where appropriate. Optional `max_response_bytes`
 returns an actionable 413 instead of partial evidence when the filtered JSON
-payload is too large. It bounds payload serialisation. The server applies separate limits to the backend
+payload is too large. It bounds payload serialization. The server applies separate limits to the backend
 download, and the MCP envelope adds its own overhead.
 
 See [native result charts](native-charts.md) for response curves, decomposition and
 saved allocations in clients that support MCP Apps.
 
-## Budget optimisation arrays
+## Budget optimization arrays
 
 `laydown_weights` and `period_cpm` must be **objects of arrays**, each array having exactly `num_periods` elements:
 
