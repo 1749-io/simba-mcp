@@ -8,7 +8,7 @@ cover task-specific steps and examples. For connection errors, see [developer se
 
 Use `get_backend_capabilities` for the connected backend's model families,
 transforms, priors and workflows. Treat a missing capability as unknown.
-Tool annotations describe expected behaviour. The backend applies permissions.
+Tool annotations describe expected behavior. The backend applies permissions.
 
 ## Models are identified by `model_hash`
 
@@ -74,7 +74,7 @@ These return 202 and require polling:
 | Action | Start | Poll |
 | --- | --- | --- |
 | Fit model | `create_model` | `get_model_status` |
-| Optimise | `run_optimizer` | `get_optimizer_results` |
+| Optimize | `run_optimizer` | `get_optimizer_results` |
 | Scenario | `run_scenario` | `get_scenario_results` |
 
 Poll every 5-10 seconds. Check the `status` field for `"complete"` or `"failed"`.
@@ -143,7 +143,7 @@ this feature does not change preprocessing split order or fit a model for you.
 **Get results:**
 > "Show me the model diagnostics and channel contributions for model a1b2c3d4."
 
-**Optimise budget:**
+**Optimize budget:**
 > "Run a budget optimization on model a1b2c3d4 with a total budget of 1M in the model's currency over 12 months. Set TV bounds to 5-40% and Search to 10-50%. Use uniform laydown weights."
 
 **Response curves:**

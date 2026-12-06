@@ -31,4 +31,4 @@ installation, use `pip install simba-mcp`, then run `simba-mcp`.
 - [Tool reference](https://github.com/1749-io/simba-mcp/blob/main/docs/tools.md) · [Tool usage examples](https://github.com/1749-io/simba-mcp/blob/main/docs/tool-usage.md) · [Agent guidance and Skills](https://github.com/1749-io/simba-mcp/blob/main/docs/workflow-guidance.md)
 - [Direct REST API examples](https://github.com/1749-io/simba-mcp/blob/main/docs/rest-api.md) · [Studies reference](https://github.com/1749-io/simba-mcp/blob/main/docs/studies-workflows.md)
 
-[PyPI](https://pypi.org/project/simba-mcp/) · [MIT licence](https://github.com/1749-io/simba-mcp/blob/main/LICENSE) · Operated by [1749 Ltd](https://getsimba.ai/company-details/)
+[PyPI](https://pypi.org/project/simba-mcp/) · [MIT license](https://github.com/1749-io/simba-mcp/blob/main/LICENSE) · Operated by [1749 Ltd](https://getsimba.ai/company-details/)
