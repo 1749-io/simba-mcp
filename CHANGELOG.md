@@ -4,6 +4,14 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.18.5 (2026-12-06)
+
+### Changed
+
+- Align `create_model` likelihood choices (`quantile` rejected with HTTP 400), margin-in-`config` HTTP 400 error documentation, and signup team-approval auth guidance (#126), advancing workflow guidance to version 24.
+- Reframe `README.md` for client users connecting Claude or ChatGPT and organize developer setup, tool usage, REST API, and Studies references by topic (#125).
+- Add disconnect-recovery and cooperative cancellation tests at the parse boundary (#69) and pin high-risk public claims in `tests/test_contract.py` (#128).
+
 ## 0.18.4 (2026-12-05)
 
 ### Changed
