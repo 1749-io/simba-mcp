@@ -14,9 +14,8 @@ Unknown keys in a `priors[]` entry are rejected with a 400 naming the field
 ,  they used to be dropped silently, fitting a hybrid model. Common misses:
 `beta`/`beta_mean` → `mean`, `beta_sd` → `sd`, `sat_shape` →
 `sat_shape_mean`. `name` and `parameter` are rejected too. The same
-strictness applies to `config.sampler` and `config.var_priors`; but NOT to
-the request root or `config` itself, where unknown/misplaced keys are
-silently ignored (so placement mistakes fit a wrong model without error).
+strictness applies to `config`, `config.sampler`, and `config.var_priors`
+(for example, placing `operating_margin` inside `config` fails with HTTP 400).
 
 ## Anchor families; pick ONE per concern
 

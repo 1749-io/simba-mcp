@@ -35,7 +35,8 @@ RETRIABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 
 AUTH_HELP = (
     "This MCP server requires a Simba account. "
-    "Start free at https://demo.simba-mmm.com/users/signup, then create an API key at "
+    "Request an account at https://demo.simba-mmm.com/users/signup "
+    "(new accounts require team approval), then create an API key at "
     "Profile > API Keys in the Simba UI. "
     "Prefer a walkthrough? Book a demo: https://calendly.com/niall-oulton"
 )
