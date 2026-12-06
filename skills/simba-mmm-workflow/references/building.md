@@ -25,8 +25,8 @@
   ([{name, activity_column, spend_column}]).
 - Decide **at create time** if profit analysis is ever wanted: pass
   `operating_margin` (scalar fraction) or `operating_margin_column`. These
-  are TOP-LEVEL parameters; a margin placed inside a config dict is
-  silently ignored and the model fits marginless. Without a stored margin,
+  are TOP-LEVEL parameters; a margin key placed inside `config` is
+  rejected with HTTP 400 naming the unknown config key. Without a stored margin,
   `financials` never appears and every profit optimization must re-supply
   `forward_margin`.
 - Multiplicative form: `link="log"`; attribution conventions other than

@@ -146,7 +146,8 @@ async def create_model(
                      live on the link's scale, so the additive default would
                      admit e^10x seasonal amplitude on a multiplicative model.
         likelihood: Likelihood function: "normal" (default), "lognormal", "logit",
-                    "studentt", "poisson", "negativebinomial", or "quantile".
+                    "studentt", "poisson", or "negativebinomial". ("quantile"
+                    is unavailable and rejected with HTTP 400.)
         saturation_type: Diminishing-returns curve family applied to media:
                          "tanh" (default), "michaelis_menten", "negative_exponential",
                          or "generalized_log" (two-parameter Box-Cox/power-log family
@@ -220,9 +221,8 @@ async def create_model(
               API detects the unit and normalizes percentages; mixed units
               are rejected. Same unlocks as operating_margin; the column
               must exist in the uploaded file. CAUTION: the API reads the
-              margin keys from the REQUEST ROOT — a margin placed inside a
-              config dict is silently ignored (no error), and the model fits
-              marginless.
+              margin keys from the request root; placing a margin key inside
+              config is rejected with HTTP 400 naming the unknown config key.
         attribution: Attribution convention for the contribution decomposition,
               resolved at fit time: "removal_lift" (the API default;
               one-at-a-time removal — multiplicative models then emit the
@@ -323,7 +323,7 @@ async def create_model(
     if name:
         payload["name"] = name
     # Margin keys are TOP-LEVEL request fields, not config: the API reads them
-    # from the request root and silently ignores them inside config (#26).
+    # from the request root and rejects unknown keys inside config (#26).
     if operating_margin is not None:
         payload["operating_margin"] = operating_margin
     if operating_margin_column:
