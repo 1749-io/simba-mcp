@@ -128,11 +128,11 @@ def scrub_sentry_event(
 
 def configured_dsn() -> str | None:
     """Return `MCP_SENTRY_DSN` (preferred) or `SENTRY_DSN` if set, else None."""
-    for env_name in ("MCP_SENTRY_DSN", "SENTRY_DSN"):
-        raw = os.environ.get(env_name, "").strip()
-        if raw:
-            return raw
-    return None
+    mcp_dsn = os.environ.get("MCP_SENTRY_DSN", "").strip()
+    if mcp_dsn:
+        return mcp_dsn
+    fallback_dsn = os.environ.get("SENTRY_DSN", "").strip()
+    return fallback_dsn or None
 
 
 def init_error_tracking(*, release: str | None = None, dsn: str | None = None) -> bool:
