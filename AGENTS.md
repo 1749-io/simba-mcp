@@ -13,3 +13,5 @@ change. Preserve released contracts and verify behaviour after moving code.
 Use American English and no em dash in user-facing copy. Preserve exact names, protocol identifiers, and quotes. Public changes must contain only
 publishable code, public contracts and synthetic evidence. Keep local plans and
 scratch outputs out of commits and public artifacts.
+
+Pair technical tool arguments and error messages with plain-word guidance and a concrete recovery step; never leak raw internal exceptions to callers. Pin high-risk public claims in tool docstrings and auth help with contract tests in `tests/test_contract.py` so drift fails CI.
