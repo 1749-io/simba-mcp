@@ -71,6 +71,7 @@ policy from this document; none is recommended here.
 | `--port` | argument | `simba_mcp.__main__` | operator | process | default 8100; unused for stdio |
 | `SIMBA_MCP_ALLOW_LOCAL_FILES` | environment | `simba_mcp.auth` | operator | process | stdio allows by default; HTTP/SSE denies unless explicitly enabled |
 | `SIMBA_MCP_METRICS` | environment | `simba_mcp.telemetry` | operator | process, with a task-local override for embeddings and benchmarks | off unless the value is exactly stderr |
+| `SIMBA_MCP_LOG_FORMAT` | environment | `simba_mcp.logging_config` | operator | process | default json in hosted HTTP mode; plain text in stdio mode |
 | `MCP_SENTRY_DSN` | environment | `simba_mcp.error_tracking` | operator | process (ASGI HTTP mode only) | off unless set (or SENTRY_DSN is set) and sentry-sdk is installed |
 | `MCP_OAUTH_ENABLED` | environment | `simba_mcp.oauth` | operator | process | off unless 1, true or yes |
 | `SIMBA_PUBLIC_URL` | environment | `simba_mcp.oauth` | operator | process | default http://localhost:8100; unused while OAuth is off |
@@ -190,12 +191,20 @@ policy from this document; none is recommended here.
 - Authority: Operator. Events must not include credentials.
 - Evidence: Opt-in diagnostic. 1 and true do not enable it.
 
+### `SIMBA_MCP_LOG_FORMAT`
+
+- Purpose: Choose structured JSON lines or plain text on stderr.
+- Lifecycle: Read once when create_app configures process logging. Restart workers to change.
+- Resolution: json or text. Unrecognized values fall back to the transport default. Never writes to stdout.
+- Authority: Operator. Log lines carry request_id and tool name only, never caller credentials or payloads.
+- Evidence: Aligns hosted MCP stderr logs with the Simba backend JSON log schema.
+
 ### `MCP_SENTRY_DSN`
 
-- Purpose: Optional scrubbed Sentry DSN for unhandled server and tool crashes in hosted HTTP mode.
+- Purpose: Optional scrubbed Sentry DSN for unhandled server/tool crashes and backend 5xx refusals in hosted HTTP mode.
 - Lifecycle: Read once when create_app builds the ASGI app. Restart workers to change. Rollback is unsetting it.
 - Resolution: MCP_SENTRY_DSN takes precedence over SENTRY_DSN. Unused in stdio mode. Never prints the DSN.
-- Authority: Operator only. Expected client refusals (ToolError, ValidationError, 4xx) are dropped and credentials are scrubbed before send.
+- Authority: Operator only. Expected client refusals (ToolError, ValidationError, 4xx) are dropped, credentials and payloads are scrubbed before send, and events carry service=mcp, tool, and request_id tags.
 - Evidence: Opt-in hosted observability. Absence leaves error tracking disabled.
 
 ### `MCP_OAUTH_ENABLED`

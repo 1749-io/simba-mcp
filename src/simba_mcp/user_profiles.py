@@ -12,10 +12,10 @@ from types import SimpleNamespace
 
 from mcp.types import CallToolResult, TextContent
 
-from .api_client import CALLER_API_KEY
 from .auth import _bearer_token
 from .errors import api_error
 from .profiles import PROFILE_NAMES, PROFILES
+from .request_context import CALLER_API_KEY, REQUEST_ID, extract_headers, resolve_request_id
 
 logger = logging.getLogger(__name__)
 CACHE_SECONDS = 30.0
@@ -71,11 +71,16 @@ class UserProfileMiddleware:
         app = ctx.lifespan_context
         if ctx.method not in {"tools/list", "tools/call"} or not app.serving_http:
             return await call_next(ctx)
-        # SDK 2.1/2.2 middleware uses ServerRequestContext with request.headers;
-        # high-level tool contexts expose headers directly. Share bearer parsing.
-        headers = getattr(ctx, "headers", None)
-        if headers is None:
-            headers = getattr(getattr(ctx, "request", None), "headers", None)
+        # Share header extraction and bind the inbound X-Request-ID (or a fresh
+        # 32-hex ID) for both the preference lookup and the downstream tool call.
+        headers = extract_headers(ctx)
+        rid_token = REQUEST_ID.set(resolve_request_id(headers))
+        try:
+            return await self._dispatch(ctx, call_next, app, headers)
+        finally:
+            REQUEST_ID.reset(rid_token)
+
+    async def _dispatch(self, ctx, call_next, app, headers):
         bearer = _bearer_token(SimpleNamespace(headers=headers))
         if not bearer:
             return await call_next(ctx)

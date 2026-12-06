@@ -19,6 +19,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from .api_client import DEFAULT_TIMEOUT, MAX_RETRIES, effective_response_limits
 from .auth import local_files_effective
+from .logging_config import LOG_FORMATS, log_format_effective
 from .oauth import CACHE_TTL_SECONDS, oauth_enabled, public_url
 from .profiles import PROFILE_NAMES, validate_profile
 from .request_budget import policy_from_json
@@ -230,16 +231,29 @@ def controls():
             "evidence": "Opt-in diagnostic. 1 and true do not enable it.",
         },
         {
+            "identity": "SIMBA_MCP_LOG_FORMAT",
+            "kind": "environment",
+            "owner_module": "simba_mcp.logging_config",
+            "purpose": "Choose structured JSON lines or plain text on stderr.",
+            "owner": "operator",
+            "scope": "process",
+            "state": "default json in hosted HTTP mode; plain text in stdio mode",
+            "lifecycle": "Read once when create_app configures process logging. Restart workers to change.",
+            "precedence": "json or text. Unrecognized values fall back to the transport default. Never writes to stdout.",
+            "authority": "Operator. Log lines carry request_id and tool name only, never caller credentials or payloads.",
+            "evidence": "Aligns hosted MCP stderr logs with the Simba backend JSON log schema.",
+        },
+        {
             "identity": "MCP_SENTRY_DSN",
             "kind": "environment",
             "owner_module": "simba_mcp.error_tracking",
-            "purpose": "Optional scrubbed Sentry DSN for unhandled server and tool crashes in hosted HTTP mode.",
+            "purpose": "Optional scrubbed Sentry DSN for unhandled server/tool crashes and backend 5xx refusals in hosted HTTP mode.",
             "owner": "operator",
             "scope": "process (ASGI HTTP mode only)",
             "state": "off unless set (or SENTRY_DSN is set) and sentry-sdk is installed",
             "lifecycle": "Read once when create_app builds the ASGI app. Restart workers to change. Rollback is unsetting it.",
             "precedence": "MCP_SENTRY_DSN takes precedence over SENTRY_DSN. Unused in stdio mode. Never prints the DSN.",
-            "authority": "Operator only. Expected client refusals (ToolError, ValidationError, 4xx) are dropped and credentials are scrubbed before send.",
+            "authority": "Operator only. Expected client refusals (ToolError, ValidationError, 4xx) are dropped, credentials and payloads are scrubbed before send, and events carry service=mcp, tool, and request_id tags.",
             "evidence": "Opt-in hosted observability. Absence leaves error tracking disabled.",
         },
         {
@@ -455,6 +469,13 @@ def effective_configuration(argv: argparse.Namespace | None = None) -> dict:
     if metrics_raw not in (None, "", METRICS_VALUE):
         warnings.append("SIMBA_MCP_METRICS enables output only when the value is exactly stderr")
 
+    log_format_raw = os.environ.get("SIMBA_MCP_LOG_FORMAT")
+    log_format_value, log_format_source = log_format_effective(
+        log_format_raw, serving_http=serving_http
+    )
+    if log_format_raw and log_format_raw.strip().lower() not in LOG_FORMATS:
+        warnings.append("SIMBA_MCP_LOG_FORMAT is unrecognized and follows the transport default")
+
     oauth = oauth_enabled()
     oauth_raw = os.environ.get("MCP_OAUTH_ENABLED", "")
     if oauth_raw.strip() and not oauth and oauth_raw.strip().lower() not in {"0", "false", "no"}:
@@ -504,6 +525,7 @@ def effective_configuration(argv: argparse.Namespace | None = None) -> dict:
         "max_encoded_bytes": encoded,
         "max_decoded_bytes": decoded,
         "local_files": {"allowed": files_allowed, "source": files_source},
+        "log_format": {"value": log_format_value, "source": log_format_source},
         "metrics": {
             "enabled": metrics_enabled,
             "source": "environment" if metrics_enabled else "off",
