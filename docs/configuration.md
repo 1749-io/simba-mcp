@@ -71,6 +71,7 @@ policy from this document; none is recommended here.
 | `--port` | argument | `simba_mcp.__main__` | operator | process | default 8100; unused for stdio |
 | `SIMBA_MCP_ALLOW_LOCAL_FILES` | environment | `simba_mcp.auth` | operator | process | stdio allows by default; HTTP/SSE denies unless explicitly enabled |
 | `SIMBA_MCP_METRICS` | environment | `simba_mcp.telemetry` | operator | process, with a task-local override for embeddings and benchmarks | off unless the value is exactly stderr |
+| `MCP_SENTRY_DSN` | environment | `simba_mcp.error_tracking` | operator | process (ASGI HTTP mode only) | off unless set (or SENTRY_DSN is set) and sentry-sdk is installed |
 | `MCP_OAUTH_ENABLED` | environment | `simba_mcp.oauth` | operator | process | off unless 1, true or yes |
 | `SIMBA_PUBLIC_URL` | environment | `simba_mcp.oauth` | operator | process | default http://localhost:8100; unused while OAuth is off |
 | `MAX_UPLOAD_BYTES` | constant | `simba_mcp.runtime` | maintainer | build | 10485760 bytes |
@@ -188,6 +189,14 @@ policy from this document; none is recommended here.
 - Resolution: Only the exact value stderr enables the process sink. A task-local override wins for that task.
 - Authority: Operator. Events must not include credentials.
 - Evidence: Opt-in diagnostic. 1 and true do not enable it.
+
+### `MCP_SENTRY_DSN`
+
+- Purpose: Optional scrubbed Sentry DSN for unhandled server and tool crashes in hosted HTTP mode.
+- Lifecycle: Read once when create_app builds the ASGI app. Restart workers to change. Rollback is unsetting it.
+- Resolution: MCP_SENTRY_DSN takes precedence over SENTRY_DSN. Unused in stdio mode. Never prints the DSN.
+- Authority: Operator only. Expected client refusals (ToolError, ValidationError, 4xx) are dropped and credentials are scrubbed before send.
+- Evidence: Opt-in hosted observability. Absence leaves error tracking disabled.
 
 ### `MCP_OAUTH_ENABLED`
 
