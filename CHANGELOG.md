@@ -4,6 +4,17 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.18.6 (2026-12-06)
+
+### Added
+
+- Add optional scrubbed Sentry error tracking (`MCP_SENTRY_DSN` / `SENTRY_DSN`) for unhandled hosted HTTP server and tool crashes (#131).
+- Propagate `X-Request-ID` end to end through hosted HTTP middleware, auth, and outbound backend calls, add structured stderr JSON logging (`SIMBA_MCP_LOG_FORMAT`), and report backend 5xx refusals to Sentry with `service=mcp`, `tool`, and `request_id` tags (#108, #132).
+
+### Changed
+
+- Expand the supported `mcp` SDK version range to `>=2.1.1,<2.4` (#106) and verify relative Markdown links and UTF-8 encoding in docs tests (#130).
+
 ## 0.18.5 (2026-12-06)
 
 ### Changed
