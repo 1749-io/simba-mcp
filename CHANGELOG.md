@@ -4,6 +4,16 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.18.7 (2026-12-07)
+
+### Added
+
+- Add optional `replace_model_hash` to `save_model` (`POST /api/v1/models/{model_hash}/save`) so agents can atomically overwrite an existing saved model in a full project (#134).
+
+### Changed
+
+- Update `save_model` and `unsave_model` docstrings and generated references to reflect enforced plan limits (3 projects x 10 saved models on paid plans, unlimited fits/re-trains/overwrites, Enterprise configurable/unlimited, Free Trial 1 project / 1 saved model + sample) (#134).
+
 ## 0.18.6 (2026-12-06)
 
 ### Added
