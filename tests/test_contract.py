@@ -105,6 +105,7 @@ CONTRACT = {
     "POST /api/v1/models/{hash}/save": {
         "name": "save_model.name",
         "project_id": "save_model.project_id",
+        "replace_model_hash": "save_model.replace_model_hash",
     },
     "POST /api/v1/models/{hash}/unsave": {
         "model_hash": "unsave_model.model_hash",

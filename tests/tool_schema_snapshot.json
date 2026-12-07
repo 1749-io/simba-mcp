@@ -955,6 +955,18 @@
         ],
         "default": null,
         "title": "Project Id"
+      },
+      "replace_model_hash": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Replace Model Hash"
       }
     },
     "required": [

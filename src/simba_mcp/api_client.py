@@ -519,11 +519,19 @@ class SimbaAPIClient:
             body["currency"] = currency
         return await self._request("PATCH", f"/api/v1/models/{model_hash}", json=body)
 
-    async def save_model(self, model_hash: str, name: str, project_id: int | None = None) -> dict:
+    async def save_model(
+        self,
+        model_hash: str,
+        name: str,
+        project_id: int | None = None,
+        replace_model_hash: str | None = None,
+    ) -> dict:
         """Save a model into a project under a display name (#575)."""
         payload: dict = {"name": name}
         if project_id is not None:
             payload["project_id"] = project_id
+        if replace_model_hash is not None:
+            payload["replace_model_hash"] = replace_model_hash
         return await self._request("POST", f"/api/v1/models/{model_hash}/save", json=payload)
 
     async def unsave_model(self, model_hash: str) -> dict:

@@ -173,6 +173,13 @@ class TestAPIClientEndpoints:
         await client.save_model("abc123", "Q3 base", project_id=12)
         assert _json.loads(requests[1]["body"]) == {"name": "Q3 base", "project_id": 12}
 
+        await client.save_model("abc123", "Q3 base", project_id=12, replace_model_hash="old999")
+        assert _json.loads(requests[2]["body"]) == {
+            "name": "Q3 base",
+            "project_id": 12,
+            "replace_model_hash": "old999",
+        }
+
     @pytest.mark.anyio
     async def test_update_run_paths_per_artifact(self, client_with_mock):
         """#576: artifact selects the URL segment (optimize vs scenario)."""

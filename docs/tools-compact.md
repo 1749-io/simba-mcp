@@ -686,12 +686,18 @@ Save Model · **writes, destructive**
 Save a model into a project under a display name.
 
 API-created models start unsaved and are invisible to list_models
-(without include_unsaved=true) — saving files them into a project so
+(without include_unsaved=true). Saving files them into a project so
 they appear in the default listing and the dashboard's Saved Models.
 
-The same saved-models cap applies as in the dashboard: at the cap the
-API returns a 400 with error_type "saved_limit". Re-saving an
-already-saved model renames/refiles it without consuming a new slot.
+Enforces the same plan limits as the dashboard: paid plans allow up to
+3 projects and 10 saved models per project (30 total), Enterprise / Custom
+plans are configurable or unlimited, and Free Trial allows 1 project and
+1 saved model beside the synthetic sample. At the cap, the API returns a
+400 with error_type "project_model_limit" or "saved_limit". Pass
+replace_model_hash to atomically overwrite an existing saved model you own
+in the target project (moving the replaced model back to unsaved without
+deleting it). Re-saving an already-saved model in the same project renames
+it without consuming a new slot.
 
 Args:
     model_hash: Hash of the model to save.
@@ -700,12 +706,17 @@ Args:
         or one shared with a team you belong to. Discover ids with
         list_projects; create a folder with create_project. Defaults
         to your default project.
+    replace_model_hash: Optional hash of an existing saved model you own
+        in the target project to atomically replace (unsaves the replaced
+        model and saves this one into its slot, even at the project or
+        account cap). Models retained as study evidence cannot be replaced.
 
 | Parameter | Type | Required | Default |
 |---|---|---|---|
 | `model_hash` | string | yes |  |
 | `name` | string | yes |  |
 | `project_id` | integer (optional) |  | `null` |
+| `replace_model_hash` | string (optional) |  | `null` |
 
 ### `set_contribution_groups`
 
@@ -751,17 +762,18 @@ Remove an MMM's VAR link (#569). Idempotent.
 
 Unsave Model · **writes, destructive**
 
-Release a model's saved slot without deleting anything — the inverse
+Release a model's saved slot without deleting anything, the inverse
 of save_model (#673).
 
-Use this for cap management: at the 20-saved-models cap, unsave a model
-that no longer earns its shelf spot instead of deleting it. The model
-reverts to the state API-created models start in (unsaved, no project;
-the name is kept) — it leaves the default listing and the dashboard's
-Saved Models but stays fully addressable by hash: fetchable, renameable,
-exportable, re-saveable, and visible via list_models with
-include_unsaved=true. Idempotent — unsaving an unsaved model is a
-success with freed_project_id null. delete_model remains failed-only.
+Use this for cap management when a project or account is at its saved-model
+limit (or pass replace_model_hash directly to save_model to overwrite in
+one step). The model reverts to the state API-created models start in
+(unsaved, no project; the name is kept): it leaves the default listing and
+the dashboard's Saved Models but stays fully addressable by hash
+(fetchable, renameable, exportable, re-saveable, and visible via
+list_models with include_unsaved=true). Idempotent: unsaving an unsaved
+model returns success with freed_project_id null. delete_model remains
+failed-only.
 
 Two caveats: the UNSAVED pool is auto-pruned by dashboard model creation
 (at 10+ unsaved models the oldest is hard-deleted, artifacts included),
