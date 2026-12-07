@@ -94,7 +94,13 @@ async def app_lifespan(server: MCPServer) -> AsyncIterator[AppContext]:
     try:
         yield AppContext(client=client, serving_http=serving_http)
     finally:
-        await client.close()
+        try:
+            await client.close()
+        finally:
+            token_verifier = getattr(server, "_token_verifier", None)
+            aclose = getattr(token_verifier, "aclose", None)
+            if callable(aclose):
+                await aclose()
 
 
 def _own_version() -> str:

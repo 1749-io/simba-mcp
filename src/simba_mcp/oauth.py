@@ -15,6 +15,7 @@ import hashlib
 import logging
 import os
 import time
+from collections import OrderedDict
 from datetime import UTC, datetime
 
 import httpx
@@ -24,7 +25,13 @@ from mcp.server.auth.settings import AuthSettings
 logger = logging.getLogger(__name__)
 
 CACHE_TTL_SECONDS = 60
+MAX_CACHE_ENTRIES = 1024
 TOKEN_INFO_PATH = "/api/v1/auth/token-info"
+DEFAULT_POOL_LIMITS = httpx.Limits(
+    max_connections=100,
+    max_keepalive_connections=20,
+    keepalive_expiry=30.0,
+)
 
 
 def oauth_enabled() -> bool:
@@ -56,39 +63,78 @@ def _expires_at(value) -> int | None:
 class BackendTokenVerifier:
     """``TokenVerifier`` that asks the backend what a bearer is, with the bearer itself.
 
-    Positive answers are cached for 60 seconds under a hash of the token; negative answers are
-    not cached. A backend timeout or 5xx is ``None`` (a 401 to the client), never an exception.
+    Positive answers are cached for up to 60 seconds under a SHA-256 hash of the token,
+    bounded to ``max_cache_entries`` entries; negative answers are not cached. Uncached
+    lookups share one lazily created pooled ``httpx.AsyncClient`` unless a caller injects
+    its own ``client``. A backend timeout or 5xx is ``None`` (a 401 to the client), never
+    an exception.
     """
 
     def __init__(
-        self, base_url: str, *, timeout: float = 5.0, client: httpx.AsyncClient | None = None
+        self,
+        base_url: str,
+        *,
+        timeout: float = 5.0,
+        client: httpx.AsyncClient | None = None,
+        limits: httpx.Limits | None = None,
+        max_cache_entries: int = MAX_CACHE_ENTRIES,
     ):
+        if type(max_cache_entries) is not int or max_cache_entries <= 0:
+            raise ValueError("max_cache_entries must be a positive integer")
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
         self._client = client
-        self._cache: dict[str, tuple[float, AccessToken]] = {}
+        self._owned_client: httpx.AsyncClient | None = None
+        self._limits = limits if limits is not None else DEFAULT_POOL_LIMITS
+        self._max_cache_entries = max_cache_entries
+        self._cache: OrderedDict[str, tuple[float, AccessToken]] = OrderedDict()
+
+    def _get_client(self) -> httpx.AsyncClient:
+        if self._client is not None:
+            return self._client
+        if self._owned_client is None or self._owned_client.is_closed:
+            self._owned_client = httpx.AsyncClient(
+                timeout=self._timeout,
+                limits=self._limits,
+            )
+        return self._owned_client
+
+    async def aclose(self) -> None:
+        """Close the verifier's own pooled HTTP client, if one was created."""
+        client = self._owned_client
+        self._owned_client = None
+        if client is not None and not client.is_closed:
+            await client.aclose()
 
     def _cached(self, key: str) -> AccessToken | None:
         entry = self._cache.get(key)
         if entry is None:
             return None
         expires, token = entry
-        if expires < time.monotonic():
+        if expires <= time.monotonic():
             self._cache.pop(key, None)
             return None
+        self._cache.move_to_end(key)
         return token
 
+    def _remember(self, key: str, ttl: float, access: AccessToken) -> None:
+        now = time.monotonic()
+        # Evict expired entries first so live tokens are only dropped when still at capacity.
+        expired = [k for k, (expires, _) in self._cache.items() if expires <= now]
+        for k in expired:
+            del self._cache[k]
+        self._cache[key] = (now + ttl, access)
+        self._cache.move_to_end(key)
+        while len(self._cache) > self._max_cache_entries:
+            self._cache.popitem(last=False)
+
     async def _fetch(self, token: str) -> httpx.Response:
-        if self._client is not None:
-            return await self._client.get(
-                f"{self._base_url}{TOKEN_INFO_PATH}",
-                headers={"Authorization": f"Bearer {token}"},
-                timeout=self._timeout,
-            )
-        async with httpx.AsyncClient(timeout=self._timeout) as client:
-            return await client.get(
-                f"{self._base_url}{TOKEN_INFO_PATH}", headers={"Authorization": f"Bearer {token}"}
-            )
+        client = self._get_client()
+        return await client.get(
+            f"{self._base_url}{TOKEN_INFO_PATH}",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=self._timeout,
+        )
 
     async def verify_token(self, token: str) -> AccessToken | None:
         if not token:
@@ -124,7 +170,7 @@ class BackendTokenVerifier:
         if access.expires_at is not None:
             ttl = max(0, min(ttl, access.expires_at - int(time.time())))
         if ttl > 0:
-            self._cache[key] = (time.monotonic() + ttl, access)
+            self._remember(key, ttl, access)
         return access
 
 
