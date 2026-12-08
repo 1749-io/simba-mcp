@@ -1,6 +1,6 @@
 [project]
 name = "simba-mcp"
-version = "0.18.7"
+version = "0.18.8"
 description = "Connect AI assistants and AI agents to Simba, the Bayesian marketing measurement platform."
 readme = "README.md"
 license = "MIT"
