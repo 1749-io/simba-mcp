@@ -38,7 +38,7 @@ AUTH_HELP = (
     "Request an account at https://demo.simba-mmm.com/users/signup "
     "(new accounts require team approval), then create an API key at "
     "Profile > API Keys in the Simba UI. "
-    "Prefer a walkthrough? Book a demo: https://calendly.com/niall-oulton"
+    "Prefer a walkthrough? Book a demo: https://calendly.com/1749-info/"
 )
 
 HTTP_AUTH_HELP = (

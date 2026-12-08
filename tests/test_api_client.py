@@ -327,7 +327,7 @@ class TestAPIClientErrorHandling:
         assert result["_help"] == AUTH_HELP
         # Self-serve first (#938): the sign-up link comes before the demo link.
         assert result["_help"].index("demo.simba-mmm.com/users/signup") < result["_help"].index(
-            "calendly.com"
+            "https://calendly.com/1749-info/"
         )
 
     @pytest.mark.anyio
@@ -359,7 +359,7 @@ class TestAPIClientErrorHandling:
         assert result["_help"] == AUTH_HELP
         # Self-serve first (#938): the sign-up link comes before the demo link.
         assert result["_help"].index("demo.simba-mmm.com/users/signup") < result["_help"].index(
-            "calendly.com"
+            "https://calendly.com/1749-info/"
         )
 
 
