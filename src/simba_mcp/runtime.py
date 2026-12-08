@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from mcp.server.mcpserver import MCPServer
 
+from . import error_tracking, logging_config
 from .api_client import SimbaAPIClient
 from .request_budget import policy_from_json
 
@@ -77,9 +78,10 @@ async def app_lifespan(server: MCPServer) -> AsyncIterator[AppContext]:
         api_key = ""
     elif not api_key:
         logger.warning(
-            "SIMBA_API_KEY is not set — all API calls will return an authentication error. "
+            "SIMBA_API_KEY is not set; all API calls will return an authentication error. "
             "This MCP server requires a Simba account. "
-            "Start free at https://demo.simba-mmm.com/users/signup, then create a key under "
+            "Request an account at https://demo.simba-mmm.com/users/signup "
+            "(new accounts require team approval), then create a key under "
             "Profile > API Keys. Prefer a walkthrough? Book a demo: https://calendly.com/niall-oulton"
         )
     client = SimbaAPIClient(
@@ -92,7 +94,13 @@ async def app_lifespan(server: MCPServer) -> AsyncIterator[AppContext]:
     try:
         yield AppContext(client=client, serving_http=serving_http)
     finally:
-        await client.close()
+        try:
+            await client.close()
+        finally:
+            token_verifier = getattr(server, "_token_verifier", None)
+            aclose = getattr(token_verifier, "aclose", None)
+            if callable(aclose):
+                await aclose()
 
 
 def _own_version() -> str:
@@ -110,6 +118,8 @@ def _own_version() -> str:
 def create_app(mcp: MCPServer):
     """Create the ASGI app for uvicorn/Streamable HTTP deployment."""
     mcp._simba_http_mode = True
+    logging_config.configure_logging(serving_http=True)
+    error_tracking.init_error_tracking(release=f"simba-mcp@{_own_version()}")
     # host="0.0.0.0" opts out of the SDK's auto-enabled DNS-rebinding
     # protection (it activates when host is localhost-ish): this app runs
     # behind a reverse proxy with a public Host header, which the localhost

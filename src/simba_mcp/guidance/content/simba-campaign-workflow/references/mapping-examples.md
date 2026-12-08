@@ -2,17 +2,17 @@
 
 <!-- Generated from evaluation.role_workflows by guidance.coverage. -->
 
-These examples execute through registered selected profiles with HTTPX MockTransport. Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites before using real objects. Refusals and uncertain writes never authorise a retry.
+These examples execute through registered selected profiles with HTTPX MockTransport. Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites before using real objects. Refusals and uncertain writes never authorize a retry.
 
 ## role_campaign_mapping
 
-Replace the explicitly authorised complete campaign map, then inspect the result.
+Replace the explicitly authorized complete campaign map, then inspect the result.
 
 Profiles: marketer, data_scientist, full.
 
 Prerequisites: The user approves all replacement rows and exact channel keys.
 
-Interpretation and recovery: Explicit user intent is required. PUT replaces the whole map; retain all authorised rows. A timeout leaves the write uncertain. Inspect facts, then hand off before another write.
+Interpretation and recovery: Explicit user intent is required. PUT replaces the whole map; retain all authorized rows. A timeout leaves the write uncertain. Inspect facts, then hand off before another write.
 
 Step 1:
 
@@ -86,9 +86,9 @@ Inspect campaign facts after an uncertain mapping write; never replay automatica
 
 Profiles: marketer, data_scientist, full.
 
-Prerequisites: One replacement was authorised; its transport fails.
+Prerequisites: One replacement was authorized; its transport fails.
 
-Interpretation and recovery: Explicit user intent is required. PUT replaces the whole map; retain all authorised rows. A timeout leaves the write uncertain. Inspect facts, then hand off before another write.
+Interpretation and recovery: Explicit user intent is required. PUT replaces the whole map; retain all authorized rows. A timeout leaves the write uncertain. Inspect facts, then hand off before another write.
 
 Step 1:
 

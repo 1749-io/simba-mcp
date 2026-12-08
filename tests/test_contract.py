@@ -16,7 +16,7 @@ optimizer, scenario and project routes), reviewed 2026-08-26.
 
 import inspect
 
-from simba_mcp import server
+from simba_mcp import api_client, server
 
 # endpoint -> {api_request_param: "tool_name.tool_param"}
 CONTRACT = {
@@ -86,6 +86,7 @@ CONTRACT = {
         "config.annual_discount_rate": "create_model.annual_discount_rate",
         "config.sampler": "create_model.sampler",
         "config.reporting_kernel": "create_model.reporting_kernel",
+        "config.currency": "create_model.currency",
         "operating_margin": "create_model.operating_margin",
         "operating_margin_column": "create_model.operating_margin_column",
         "name": "create_model.name",
@@ -99,10 +100,12 @@ CONTRACT = {
     },
     "PATCH /api/v1/models/{hash}": {
         "name": "rename_model.name",
+        "currency": "rename_model.currency",
     },
     "POST /api/v1/models/{hash}/save": {
         "name": "save_model.name",
         "project_id": "save_model.project_id",
+        "replace_model_hash": "save_model.replace_model_hash",
     },
     "POST /api/v1/models/{hash}/unsave": {
         "model_hash": "unsave_model.model_hash",
@@ -401,3 +404,24 @@ class TestContract:
     def test_exclusions_have_reasons(self):
         for endpoint, reason in EXCLUDED_BY_DESIGN.items():
             assert len(reason) > 10, f"exclusion {endpoint!r} needs a real reason"
+
+    def test_public_claims_in_tool_docstrings_and_auth_help(self):
+        doc = inspect.getdoc(server.create_model) or ""
+        for likelihood in (
+            '"normal"',
+            '"lognormal"',
+            '"logit"',
+            '"studentt"',
+            '"poisson"',
+            '"negativebinomial"',
+        ):
+            assert likelihood in doc, (
+                f"create_model docstring missing shipped likelihood {likelihood}"
+            )
+        assert '"quantile"' in doc and "HTTP 400" in doc
+        assert "rejected with HTTP 400" in doc
+        assert "margin key inside" in doc
+
+        for help_text in (api_client.AUTH_HELP, api_client.HTTP_AUTH_HELP):
+            assert "require team approval" in help_text
+            assert "no approval step" not in help_text.lower()

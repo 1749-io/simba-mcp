@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug in the SIMBA MCP Server
+about: Report a bug in the MCP server
 labels: bug
 ---
 

@@ -5,7 +5,6 @@ Wraps all API v1 endpoints so MCP tools stay thin and declarative.
 """
 
 import asyncio
-import contextvars
 import json
 import logging
 import random
@@ -24,6 +23,7 @@ from .request_budget import (
     RequestPolicy,
     retry_after_seconds,
 )
+from .request_context import CALLER_API_KEY, REQUEST_ID_HEADER, ensure_request_id
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,8 @@ RETRIABLE_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
 
 AUTH_HELP = (
     "This MCP server requires a Simba account. "
-    "Start free at https://demo.simba-mmm.com/users/signup, then create an API key at "
+    "Request an account at https://demo.simba-mmm.com/users/signup "
+    "(new accounts require team approval), then create an API key at "
     "Profile > API Keys in the Simba UI. "
     "Prefer a walkthrough? Book a demo: https://calendly.com/niall-oulton"
 )
@@ -47,15 +48,8 @@ HTTP_AUTH_HELP = (
     "Profile > API Keys in the Simba UI. " + AUTH_HELP
 )
 
-# Per-caller credential override (bring-your-own-key, issue #51). The server
-# layer sets this from the incoming request's Authorization header before
-# using the shared client. None = no override (stdio: the env key applies);
-# "" = an HTTP caller sent no usable token (every call must fail with
-# guidance, never fall back to a shared key). A ContextVar is task-local, so
-# concurrent callers can never observe each other's keys by construction.
-CALLER_API_KEY: contextvars.ContextVar[str | None] = contextvars.ContextVar(
-    "simba_caller_api_key", default=None
-)
+# CALLER_API_KEY is owned by simba_mcp.request_context and re-exported here
+# to preserve the existing public import path.
 
 
 class ResponseReadError(Exception):
@@ -344,6 +338,12 @@ class SimbaAPIClient:
                 **kwargs.get("headers", {}),
                 "Authorization": f"Bearer {caller_key}",
             }
+        existing_headers = kwargs.get("headers") or {}
+        if not any(k.lower() == REQUEST_ID_HEADER.lower() for k in existing_headers):
+            kwargs["headers"] = {
+                **existing_headers,
+                REQUEST_ID_HEADER: ensure_request_id(),
+            }
         client = await self._get_client()
         if self.max_encoded_bytes is not None:
             kwargs["headers"] = {
@@ -508,15 +508,30 @@ class SimbaAPIClient:
             json={"contribution_groups": groups},
         )
 
-    async def rename_model(self, model_hash: str, name: str) -> dict:
-        """Rename a model (#575). Does not save it."""
-        return await self._request("PATCH", f"/api/v1/models/{model_hash}", json={"name": name})
+    async def rename_model(
+        self, model_hash: str, name: str | None = None, currency: str | None = None
+    ) -> dict:
+        """Rename a model (#575) and/or declare its currency. Does not save it."""
+        body: dict = {}
+        if name is not None:
+            body["name"] = name
+        if currency is not None:
+            body["currency"] = currency
+        return await self._request("PATCH", f"/api/v1/models/{model_hash}", json=body)
 
-    async def save_model(self, model_hash: str, name: str, project_id: int | None = None) -> dict:
+    async def save_model(
+        self,
+        model_hash: str,
+        name: str,
+        project_id: int | None = None,
+        replace_model_hash: str | None = None,
+    ) -> dict:
         """Save a model into a project under a display name (#575)."""
         payload: dict = {"name": name}
         if project_id is not None:
             payload["project_id"] = project_id
+        if replace_model_hash is not None:
+            payload["replace_model_hash"] = replace_model_hash
         return await self._request("POST", f"/api/v1/models/{model_hash}/save", json=payload)
 
     async def unsave_model(self, model_hash: str) -> dict:

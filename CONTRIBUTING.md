@@ -1,14 +1,16 @@
-# Contributing to SIMBA MCP Server
+<a id="contributing-to-simba-mcp-server"></a>
+
+# Contributing to the MCP server
 
 Thanks for your interest in contributing! This guide covers the basics for getting set up and submitting changes.
 
-For broader contribution guidelines across the SIMBA project, see the [main repo's contributing guide](https://github.com/getsimba-ai/simba-mmm/blob/main/CONTRIBUTING.md).
+For documentation contributions, see the [platform docs contributing guide](https://github.com/1749-io/simba-mmm/blob/main/CONTRIBUTING.md).
 
 ## Development Setup
 
 ```bash
 # Clone the repo
-git clone https://github.com/getsimba-ai/simba-mcp.git
+git clone https://github.com/1749-io/simba-mcp.git
 cd simba-mcp
 
 # Create a virtual environment
@@ -34,9 +36,9 @@ opt out of (see `_create_app`).
 
 ## Running Tests
 
-For catalogue and synthetic request measurements, see
+For catalog and synthetic request measurements, see
 [Measuring MCP performance](docs/performance.md). Metrics are opt-in and the
-offline commands require no Simba account or model-provider credentials.
+offline commands run without a platform account or model-provider credentials.
 
 ```bash
 pytest -v

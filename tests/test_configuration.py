@@ -38,6 +38,7 @@ def clear_server_environment(monkeypatch):
         "SIMBA_TOOL_DESCRIPTIONS",
         "SIMBA_TOOL_PROFILE",
         "SIMBA_MCP_ALLOW_LOCAL_FILES",
+        "SIMBA_MCP_LOG_FORMAT",
         "SIMBA_MCP_METRICS",
         "MCP_OAUTH_ENABLED",
         "SIMBA_PUBLIC_URL",

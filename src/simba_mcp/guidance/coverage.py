@@ -73,7 +73,7 @@ def validate_links(content, paths, source="SKILL.md"):
 
 def render_counts(tools, profiles):
     jobs = {
-        "marketer": "Actual-data/campaign reporting, saved evidence, comparisons, authorised plans and run curation",
+        "marketer": "Actual-data/campaign reporting, saved evidence, comparisons, authorized plans and run curation",
         "reviewer": "Scientific evidence/provenance, assessments, declarations and evidence-bound recommendations",
     }
     rows = [
@@ -82,7 +82,7 @@ def render_counts(tools, profiles):
         "| Profile | Current tools | Intended work |",
         "| --- | ---: | --- |",
         f"| `full` | {len(tools)} | Mixed jobs and explicit fallback |",
-        f"| `data_scientist` | {len(tools)} | All data, modelling, Studies, review and planning work |",
+        f"| `data_scientist` | {len(tools)} | All data, modeling, Studies, review and planning work |",
     ]
     rows.extend(
         f"| `{role}` | {len(members)} | {jobs[role]} |" for role, members in profiles.items()
@@ -105,7 +105,7 @@ def render_decisions(decisions):
         "",
         (
             "Every registered tool has an explicit decision below. Full/data_scientist include all tools. "
-            "Profiles select startup catalogues and confer no permissions. Intentional exclusions "
+            "Profiles select startup catalogs and confer no permissions. Intentional exclusions "
             "are valid; use a separate full connection for authoring or cross-role work."
         ),
         "",
@@ -138,7 +138,7 @@ def render_examples(workflows):
         (
             "These examples execute through registered selected profiles with HTTPX MockTransport. "
             "Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites "
-            "before using real objects. Refusals and uncertain writes never authorise a retry."
+            "before using real objects. Refusals and uncertain writes never authorize a retry."
         ),
         "",
     ]

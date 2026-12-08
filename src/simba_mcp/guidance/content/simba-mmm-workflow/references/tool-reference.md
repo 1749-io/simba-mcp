@@ -84,7 +84,8 @@ Args:
                  live on the link's scale, so the additive default would
                  admit e^10x seasonal amplitude on a multiplicative model.
     likelihood: Likelihood function: "normal" (default), "lognormal", "logit",
-                "studentt", "poisson", "negativebinomial", or "quantile".
+                "studentt", "poisson", or "negativebinomial". ("quantile"
+                is unavailable and rejected with HTTP 400.)
     saturation_type: Diminishing-returns curve family applied to media:
                      "tanh" (default), "michaelis_menten", "negative_exponential",
                      or "generalized_log" (two-parameter Box-Cox/power-log family
@@ -141,6 +142,11 @@ Args:
           omitted. Either way the model starts unsaved — invisible to
           list_models unless include_unsaved=true — until save_model
           files it into a project.
+    currency: The model's money currency, as an uppercase code (GBP, USD,
+          EUR, CAD, AUD, NZD, CHF, SGD, HKD, JPY, KWD, BHD or OMR). Leave
+          empty when unknown: money then prints as bare numbers, and the
+          owner can declare it later with rename_model, without a refit.
+          Never guess one.
     operating_margin: Scalar operating margin as a decimal fraction in
           (0, 1], e.g. 0.18 = 18%. Mutually exclusive with
           operating_margin_column (the API 400s when both are given).
@@ -153,9 +159,8 @@ Args:
           API detects the unit and normalizes percentages; mixed units
           are rejected. Same unlocks as operating_margin; the column
           must exist in the uploaded file. CAUTION: the API reads the
-          margin keys from the REQUEST ROOT — a margin placed inside a
-          config dict is silently ignored (no error), and the model fits
-          marginless.
+          margin keys from the request root; placing a margin key inside
+          config is rejected with HTTP 400 naming the unknown config key.
     attribution: Attribution convention for the contribution decomposition,
           resolved at fit time: "removal_lift" (the API default;
           one-at-a-time removal — multiplicative models then emit the
