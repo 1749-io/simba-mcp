@@ -12,13 +12,14 @@ from starlette.testclient import TestClient
 
 from simba_mcp import runtime, user_profiles
 from simba_mcp.api_client import CALLER_API_KEY, SimbaAPIClient
-from simba_mcp.profiles import PROFILES
+from simba_mcp.profiles import EVIDENCE, PROFILES
 from simba_mcp.server import create_server
-from simba_mcp.user_profiles import UserProfileMiddleware
+from simba_mcp.user_profiles import UserProfileMiddleware, preferences_fail_closed_enabled
 
 
 @pytest.fixture(autouse=True)
-def empty_cache():
+def empty_cache(monkeypatch):
+    monkeypatch.delenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", raising=False)
     user_profiles._cache.clear()
     user_profiles._next_warning = 0.0
     yield
@@ -274,3 +275,354 @@ def test_real_hosted_fallback_or_operator_upper_bound(monkeypatch, status, profi
         assert len(no_bearer["tools"]) == len(names)
         refusal = wire(client, "tools/call", "synthetic", {"name": "list_models", "arguments": {}})
         assert refusal["isError"] and refusal["structuredContent"]["_status_code"] == 401
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        (None, False),
+        ("", False),
+        ("   ", False),
+        ("0", False),
+        ("false", False),
+        ("FALSE", False),
+        ("no", False),
+        ("off", False),
+        ("maybe", False),
+        ("1", True),
+        ("true", True),
+        ("TRUE", True),
+        (" True ", True),
+        ("yes", True),
+        ("YES", True),
+        ("on", True),
+        ("ON", True),
+    ],
+)
+def test_preferences_fail_closed_env_parsing(monkeypatch, raw, expected):
+    if raw is None:
+        monkeypatch.delenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", raising=False)
+    else:
+        monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", raw)
+    assert preferences_fail_closed_enabled() is expected
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"_status_code": 500},
+        {"_status_code": 503},
+        {"_status_code": 404},
+        {"profile": "full"},
+        {"schema_version": 2, "profile": "full"},
+        {"schema_version": True, "profile": "full"},
+        {"schema_version": 1, "profile": "unknown"},
+        {"schema_version": 1, "profile": "full", "enforced_profile": "unknown_lock"},
+        {"schema_version": 1, "profile": "full", "mcp_disabled": "yes"},
+    ],
+)
+async def test_fail_closed_restricts_errors_and_invalid_contracts_to_read_only(
+    monkeypatch, caplog, response
+):
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "true")
+    client = api_client()
+    client._request.return_value = response
+    tools = [
+        Tool(name=n, input_schema={"type": "object"})
+        for n in ("list_models", "get_model_results", "create_model", "run_optimizer")
+    ]
+    original = ListToolsResult(tools=tools, next_cursor="next")
+    middleware = UserProfileMiddleware()
+
+    listed = await middleware(context(client), AsyncMock(return_value=original))
+    assert [t.name for t in listed.tools] == ["list_models", "get_model_results"]
+    assert listed.next_cursor == "next"
+    assert len(original.tools) == 4  # shared catalog is never mutated
+    assert not user_profiles._cache
+    assert CALLER_API_KEY.get() is None
+
+    next_call = AsyncMock(return_value={"ok": True})
+    refused = await middleware(
+        context(client, method="tools/call", params={"name": "create_model", "arguments": {}}),
+        next_call,
+    )
+    next_call.assert_not_awaited()
+    assert refused.is_error is True
+    assert refused.structured_content["_status_code"] == 403
+    assert refused.structured_content["code"] == "profile_excluded"
+    assert refused.structured_content["_error_code"] == "profile_excluded"
+    assert refused.structured_content["profile"] == "read_only"
+    assert refused.structured_content["_next_action"]
+
+    allowed_next = AsyncMock(return_value={"models": []})
+    allowed = await middleware(
+        context(client, method="tools/call", params={"name": "list_models", "arguments": {}}),
+        allowed_next,
+    )
+    assert allowed == {"models": []}
+    allowed_next.assert_awaited_once()
+    assert not user_profiles._cache
+    assert len(caplog.records) == 1
+    assert "read-only tools" in caplog.text
+    assert "synthetic-reviewer" not in caplog.text
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("failure_mode", ["timeout", "exception"])
+async def test_fail_closed_on_timeout_and_exception_without_caching_or_leaking(
+    monkeypatch, caplog, failure_mode
+):
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "1")
+    client = api_client()
+    if failure_mode == "timeout":
+
+        async def slow(*args, **kwargs):
+            await asyncio.sleep(100)
+
+        client._request.side_effect = slow
+        monkeypatch.setattr(user_profiles, "LOOKUP_SECONDS", 0.01)
+    else:
+        client._request.side_effect = RuntimeError("synthetic-reviewer secret-payload")
+
+    original = {"tools": [{"name": "list_models"}, {"name": "delete_model"}]}
+    middleware = UserProfileMiddleware()
+
+    listed = await middleware(context(client), AsyncMock(return_value=original))
+    assert [t["name"] for t in listed["tools"]] == ["list_models"]
+    assert len(original["tools"]) == 2
+    assert not user_profiles._cache
+    assert CALLER_API_KEY.get() is None
+
+    next_call = AsyncMock()
+    refused = await middleware(
+        context(client, method="tools/call", params={"name": "delete_model", "arguments": {}}),
+        next_call,
+    )
+    next_call.assert_not_awaited()
+    assert refused.is_error is True
+    assert refused.structured_content["code"] == "profile_excluded"
+    assert refused.structured_content["profile"] == "read_only"
+    assert "synthetic-reviewer" not in caplog.text
+    assert "secret-payload" not in caplog.text
+    assert len(caplog.records) == 1
+
+    # Once backend recovers, failure was not cached so real profile takes effect immediately.
+    client._request.side_effect = None
+    client._request.return_value = {"schema_version": 1, "profile": "full"}
+    recovered = await middleware(context(client), AsyncMock(return_value=original))
+    assert recovered is original
+
+
+@pytest.mark.anyio
+async def test_fail_closed_still_passes_401_to_auth_refusal(monkeypatch, caplog):
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "true")
+    client = api_client()
+    client._request.return_value = {"_status_code": 401}
+    auth_refusal = {"_status_code": 401, "error": "Invalid token"}
+    next_call = AsyncMock(return_value=auth_refusal)
+
+    result = await UserProfileMiddleware()(
+        context(client, method="tools/call", params={"name": "create_model", "arguments": {}}),
+        next_call,
+    )
+    assert result is auth_refusal
+    next_call.assert_awaited_once()
+    assert not user_profiles._cache
+    assert not caplog.records
+
+
+@pytest.mark.anyio
+async def test_default_and_explicit_false_preserve_fail_open_behavior(monkeypatch):
+    client = api_client()
+    client._request.return_value = {"_status_code": 500}
+    original = {"tools": [{"name": "list_models"}, {"name": "create_model"}]}
+    middleware = UserProfileMiddleware()
+
+    for setting in (None, "false", "0"):
+        if setting is None:
+            monkeypatch.delenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", raising=False)
+        else:
+            monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", setting)
+        result = await middleware(context(client), AsyncMock(return_value=original))
+        assert result is original
+        next_call = AsyncMock(return_value={"created": True})
+        called = await middleware(
+            context(client, method="tools/call", params={"name": "create_model", "arguments": {}}),
+            next_call,
+        )
+        assert called == {"created": True}
+        next_call.assert_awaited_once()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"schema_version": 1, "mcp_disabled": True},
+        {"schema_version": 1, "profile": "full", "mcp_disabled": True},
+        {"schema_version": 1, "profile": "full", "enforced_profile": "full", "mcp_disabled": True},
+    ],
+)
+@pytest.mark.parametrize("as_dict", [False, True])
+async def test_mcp_disabled_hides_all_tools_refuses_calls_and_caches(payload, as_dict):
+    client = api_client()
+    client._request.return_value = payload
+    tools = [Tool(name=n, input_schema={"type": "object"}) for n in ("list_models", "create_model")]
+    original = ListToolsResult(tools=tools, next_cursor="next")
+    if as_dict:
+        original = original.model_dump(by_alias=True)
+    middleware = UserProfileMiddleware()
+
+    listed = await middleware(context(client), AsyncMock(return_value=original))
+    if as_dict:
+        assert listed["tools"] == []
+        assert listed["nextCursor"] == "next"
+        assert len(original["tools"]) == 2
+    else:
+        assert listed.tools == []
+        assert listed.next_cursor == "next"
+        assert len(original.tools) == 2
+
+    next_call = AsyncMock(return_value={"should_not_run": True})
+    refused = await middleware(
+        context(client, method="tools/call", params={"name": "list_models", "arguments": {}}),
+        next_call,
+    )
+    next_call.assert_not_awaited()
+    assert refused.is_error is True
+    assert refused.structured_content["_status_code"] == 403
+    assert refused.structured_content["code"] == "mcp_disabled_by_admin"
+    assert refused.structured_content["_error_code"] == "mcp_disabled_by_admin"
+    assert refused.structured_content["error"] == (
+        "MCP access is disabled for your account by an administrator. "
+        "Contact your administrator or info@1749.io for access."
+    )
+    assert "info@1749.io" in refused.structured_content["_next_action"]
+    # Second request used cached disabled state.
+    assert client._request.await_count == 1
+
+
+@pytest.mark.anyio
+async def test_enforced_profile_overrides_user_profile():
+    client = api_client()
+    client._request.return_value = {
+        "schema_version": 1,
+        "profile": "full",
+        "enforced_profile": "read_only",
+    }
+    original = {
+        "tools": [
+            {"name": "list_models"},
+            {"name": "get_model_results"},
+            {"name": "create_model"},
+            {"name": "run_optimizer"},
+            {"name": "evaluate_study_run"},
+        ]
+    }
+    middleware = UserProfileMiddleware()
+
+    listed = await middleware(context(client), AsyncMock(return_value=original))
+    assert [t["name"] for t in listed["tools"]] == ["list_models", "get_model_results"]
+    assert len(original["tools"]) == 5
+
+    next_call = AsyncMock()
+    refused = await middleware(
+        context(client, method="tools/call", params={"name": "run_optimizer", "arguments": {}}),
+        next_call,
+    )
+    next_call.assert_not_awaited()
+    assert refused.is_error is True
+    assert refused.structured_content["_status_code"] == 403
+    assert refused.structured_content["code"] == "profile_excluded"
+    assert refused.structured_content["profile"] == "read_only"
+    assert "administrator" in refused.structured_content["_next_action"].lower()
+    assert client._request.await_count == 1  # cached
+
+
+def test_real_hosted_fail_closed_enforced_and_disabled_wire(monkeypatch):
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "true")
+
+    async def backend(request):
+        bearer = request.headers["authorization"]
+        if request.url.path == "/api/v1/mcp/preferences":
+            if bearer.endswith("outage"):
+                return httpx.Response(500, json={"error": "boom"})
+            if bearer.endswith("unauth"):
+                return httpx.Response(401, json={"error": "bad token"})
+            if bearer.endswith("disabled"):
+                return httpx.Response(
+                    200, json={"schema_version": 1, "profile": "full", "mcp_disabled": True}
+                )
+            if bearer.endswith("locked"):
+                return httpx.Response(
+                    200,
+                    json={
+                        "schema_version": 1,
+                        "profile": "full",
+                        "enforced_profile": "read_only",
+                    },
+                )
+            return httpx.Response(200, json={"schema_version": 1, "profile": "full"})
+        if bearer.endswith("unauth"):
+            return httpx.Response(401, json={"error": "Synthetic credential refused"})
+        return httpx.Response(200, json={"caller": bearer})
+
+    async def mocked(self):
+        if self._client is None:
+            self._client = httpx.AsyncClient(
+                base_url=self.base_url, transport=httpx.MockTransport(backend)
+            )
+        return self._client
+
+    monkeypatch.setattr(SimbaAPIClient, "_get_client", mocked)
+    with TestClient(runtime.create_app(create_server())) as client:
+        outage_list = wire(client, "tools/list", "synthetic-outage")
+        assert {t["name"] for t in outage_list["tools"]} == EVIDENCE
+        outage_write = wire(
+            client, "tools/call", "synthetic-outage", {"name": "create_model", "arguments": {}}
+        )
+        assert outage_write["isError"] is True
+        assert outage_write["structuredContent"]["code"] == "profile_excluded"
+        assert outage_write["structuredContent"]["profile"] == "read_only"
+        outage_read = wire(
+            client, "tools/call", "synthetic-outage", {"name": "list_models", "arguments": {}}
+        )
+        assert not outage_read.get("isError", False)
+
+        locked_list = wire(client, "tools/list", "synthetic-locked")
+        assert {t["name"] for t in locked_list["tools"]} == EVIDENCE
+        locked_write = wire(
+            client, "tools/call", "synthetic-locked", {"name": "create_model", "arguments": {}}
+        )
+        assert locked_write["isError"] is True
+        assert locked_write["structuredContent"]["code"] == "profile_excluded"
+        assert locked_write["structuredContent"]["profile"] == "read_only"
+
+        disabled_list = wire(client, "tools/list", "synthetic-disabled")
+        assert disabled_list["tools"] == []
+        disabled_read = wire(
+            client, "tools/call", "synthetic-disabled", {"name": "list_models", "arguments": {}}
+        )
+        assert disabled_read["isError"] is True
+        assert disabled_read["structuredContent"]["code"] == "mcp_disabled_by_admin"
+        assert disabled_read["structuredContent"]["_status_code"] == 403
+
+        # 401 under fail-closed mode still flows through to auth refusal (read and write).
+        unauth_read = wire(
+            client, "tools/call", "synthetic-unauth", {"name": "list_models", "arguments": {}}
+        )
+        assert unauth_read["isError"] is True
+        assert unauth_read["structuredContent"]["_status_code"] == 401
+        unauth_write = wire(
+            client,
+            "tools/call",
+            "synthetic-unauth",
+            {"name": "delete_model", "arguments": {"model_hash": "synthetic-hash"}},
+        )
+        assert unauth_write["isError"] is True
+        assert unauth_write["structuredContent"]["_status_code"] == 401
+
+        # Normal full caller on the same shared server is completely unaffected.
+        full_list = wire(client, "tools/list", "synthetic-full")
+        assert len(full_list["tools"]) == 94

@@ -30,6 +30,7 @@ from .runtime import (
     _response_byte_limit,
     description_mode,
 )
+from .user_profiles import preferences_fail_closed_effective
 
 TRANSPORTS = ("stdio", "streamable-http", "sse")
 METRICS_VALUE = "stderr"
@@ -143,14 +144,27 @@ def controls():
             "identity": "GET /api/v1/mcp/preferences",
             "kind": "account preference",
             "owner_module": "simba_mcp.user_profiles",
-            "purpose": "Read the authenticated account's hosted tool profile from the Simba backend.",
-            "owner": "authenticated user; backend owns persistence",
+            "purpose": "Read the authenticated account's hosted tool profile and admin enforcement state from the Simba backend.",
+            "owner": "authenticated user and administrators; backend owns persistence",
             "scope": "hosted caller",
             "state": "default full; requires a supporting backend",
             "lifecycle": "Successful lookups are cached for 30 seconds per backend and bearer hash. Wait up to a minute after saving, then reconnect the assistant to refresh its tools.",
-            "precedence": "Operator catalog first, account profile second; intersection only. Failed or invalid lookups retain the operator catalog and are not cached. A 401 flows to existing tool authentication refusal. Stdio makes no lookup.",
+            "precedence": "Operator catalog first, admin mcp_disabled and enforced_profile second, account profile third; intersection only. Failed or invalid lookups are not cached and retain the operator catalog unless SIMBA_MCP_PREFERENCES_FAIL_CLOSED is enabled (which fails closed to read_only). A 401 flows to existing tool authentication refusal. Stdio makes no lookup.",
             "authority": "Hides tools; grants no backend permissions. The operator catalog remains the upper bound.",
             "evidence": "Change under Profile > Connected apps on a supporting backend. Package installation alone does not prove deployment or client acceptance.",
+        },
+        {
+            "identity": "SIMBA_MCP_PREFERENCES_FAIL_CLOSED",
+            "kind": "environment",
+            "owner_module": "simba_mcp.user_profiles",
+            "purpose": "Fail closed to read-only tools when hosted preference lookup fails.",
+            "owner": "operator",
+            "scope": "process (hosted HTTP mode)",
+            "state": "off unless 1, true, yes or on",
+            "lifecycle": "Read when a hosted preference lookup fails. Restart workers that cached an old environment.",
+            "precedence": "1, true, yes or on restricts failed or invalid preference lookups to read_only tools without caching. Any other value retains the operator catalog on failure. A 401 still flows to authentication refusal.",
+            "authority": "Operator. Callers cannot disable fail-closed mode.",
+            "evidence": "Opt-in hosted hardening. Default off preserves backward-compatible fallback.",
         },
         {
             "identity": "--profile",
@@ -476,6 +490,13 @@ def effective_configuration(argv: argparse.Namespace | None = None) -> dict:
     if log_format_raw and log_format_raw.strip().lower() not in LOG_FORMATS:
         warnings.append("SIMBA_MCP_LOG_FORMAT is unrecognized and follows the transport default")
 
+    fail_closed_raw = os.environ.get("SIMBA_MCP_PREFERENCES_FAIL_CLOSED")
+    fail_closed, fail_closed_source = preferences_fail_closed_effective(fail_closed_raw)
+    if fail_closed_raw and fail_closed_raw.strip() and fail_closed_source == "default":
+        warnings.append(
+            "SIMBA_MCP_PREFERENCES_FAIL_CLOSED is unrecognized and leaves fail-closed mode off"
+        )
+
     oauth = oauth_enabled()
     oauth_raw = os.environ.get("MCP_OAUTH_ENABLED", "")
     if oauth_raw.strip() and not oauth and oauth_raw.strip().lower() not in {"0", "false", "no"}:
@@ -526,6 +547,10 @@ def effective_configuration(argv: argparse.Namespace | None = None) -> dict:
         "max_decoded_bytes": decoded,
         "local_files": {"allowed": files_allowed, "source": files_source},
         "log_format": {"value": log_format_value, "source": log_format_source},
+        "preferences_fail_closed": {
+            "enabled": fail_closed,
+            "source": fail_closed_source,
+        },
         "metrics": {
             "enabled": metrics_enabled,
             "source": "environment" if metrics_enabled else "off",

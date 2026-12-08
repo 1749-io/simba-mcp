@@ -64,7 +64,8 @@ policy from this document; none is recommended here.
 | `SIMBA_API_MAX_DECODED_BYTES` | environment | `simba_mcp.runtime` | operator | process | unset inherits the encoded ceiling; neither set means no local ceiling |
 | `SIMBA_TOOL_DESCRIPTIONS` | environment | `simba_mcp.server` | operator | process catalog | default legacy; compact is opt-in |
 | `SIMBA_TOOL_PROFILE` | environment | `simba_mcp.server` | operator | process catalog | default full |
-| `GET /api/v1/mcp/preferences` | account preference | `simba_mcp.user_profiles` | authenticated user; backend owns persistence | hosted caller | default full; requires a supporting backend |
+| `GET /api/v1/mcp/preferences` | account preference | `simba_mcp.user_profiles` | authenticated user and administrators; backend owns persistence | hosted caller | default full; requires a supporting backend |
+| `SIMBA_MCP_PREFERENCES_FAIL_CLOSED` | environment | `simba_mcp.user_profiles` | operator | process (hosted HTTP mode) | off unless 1, true, yes or on |
 | `--profile` | argument | `simba_mcp.__main__` | operator | process | optional; absence leaves the environment or default |
 | `--transport` | argument | `simba_mcp.__main__` | operator | process | default stdio |
 | `--host` | argument | `simba_mcp.__main__` | operator | process | default 0.0.0.0; unused for stdio |
@@ -137,11 +138,19 @@ policy from this document; none is recommended here.
 
 ### `GET /api/v1/mcp/preferences`
 
-- Purpose: Read the authenticated account's hosted tool profile from the Simba backend.
+- Purpose: Read the authenticated account's hosted tool profile and admin enforcement state from the Simba backend.
 - Lifecycle: Successful lookups are cached for 30 seconds per backend and bearer hash. Wait up to a minute after saving, then reconnect the assistant to refresh its tools.
-- Resolution: Operator catalog first, account profile second; intersection only. Failed or invalid lookups retain the operator catalog and are not cached. A 401 flows to existing tool authentication refusal. Stdio makes no lookup.
+- Resolution: Operator catalog first, admin mcp_disabled and enforced_profile second, account profile third; intersection only. Failed or invalid lookups are not cached and retain the operator catalog unless SIMBA_MCP_PREFERENCES_FAIL_CLOSED is enabled (which fails closed to read_only). A 401 flows to existing tool authentication refusal. Stdio makes no lookup.
 - Authority: Hides tools; grants no backend permissions. The operator catalog remains the upper bound.
 - Evidence: Change under Profile > Connected apps on a supporting backend. Package installation alone does not prove deployment or client acceptance.
+
+### `SIMBA_MCP_PREFERENCES_FAIL_CLOSED`
+
+- Purpose: Fail closed to read-only tools when hosted preference lookup fails.
+- Lifecycle: Read when a hosted preference lookup fails. Restart workers that cached an old environment.
+- Resolution: 1, true, yes or on restricts failed or invalid preference lookups to read_only tools without caching. Any other value retains the operator catalog on failure. A 401 still flows to authentication refusal.
+- Authority: Operator. Callers cannot disable fail-closed mode.
+- Evidence: Opt-in hosted hardening. Default off preserves backward-compatible fallback.
 
 ### `--profile`
 
