@@ -16,6 +16,7 @@ from simba_mcp.configuration import (
 from simba_mcp.oauth import oauth_enabled
 from simba_mcp.runtime import MAX_REQUEST_BODY_BYTES, MAX_UPLOAD_BYTES, _response_byte_limit
 from simba_mcp.telemetry import get_sink, stderr_sink
+from simba_mcp.user_profiles import preferences_fail_closed_enabled
 
 
 class Args:
@@ -40,6 +41,7 @@ def clear_server_environment(monkeypatch):
         "SIMBA_MCP_ALLOW_LOCAL_FILES",
         "SIMBA_MCP_LOG_FORMAT",
         "SIMBA_MCP_METRICS",
+        "SIMBA_MCP_PREFERENCES_FAIL_CLOSED",
         "MCP_OAUTH_ENABLED",
         "SIMBA_PUBLIC_URL",
     ):
@@ -201,3 +203,24 @@ def test_public_package_exports_remain_available():
 
     assert mcp is singleton
     assert SimbaAPIClient.__name__ == "SimbaAPIClient"
+
+
+def test_preferences_fail_closed_configuration_matches_runtime(monkeypatch):
+    default_report = effective_configuration(Args())
+    assert default_report["preferences_fail_closed"] == {"enabled": False, "source": "default"}
+    assert preferences_fail_closed_enabled() is False
+
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "on")
+    enabled_report = effective_configuration(Args())
+    assert enabled_report["preferences_fail_closed"] == {"enabled": True, "source": "explicit"}
+    assert preferences_fail_closed_enabled() is True
+
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "false")
+    disabled_report = effective_configuration(Args())
+    assert disabled_report["preferences_fail_closed"] == {"enabled": False, "source": "explicit"}
+    assert preferences_fail_closed_enabled() is False
+
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "maybe")
+    warn_report = effective_configuration(Args())
+    assert warn_report["preferences_fail_closed"] == {"enabled": False, "source": "default"}
+    assert any("SIMBA_MCP_PREFERENCES_FAIL_CLOSED" in w for w in warn_report["warnings"])
