@@ -154,7 +154,7 @@ def role_workflows() -> list[RoleWorkflow]:
     mapping_body = {"rows": rows, "tolerance": 0.05}
     mapping_query = {"model": "model-example"}
     mapping_limits = (
-        "Explicit user intent is required. PUT replaces the whole map; retain all authorised rows. "
+        "Explicit user intent is required. PUT replaces the whole map; retain all authorized rows. "
         "A timeout leaves the write uncertain. Inspect facts, then hand off before another write."
     )
     suite = [
@@ -301,7 +301,7 @@ def role_workflows() -> list[RoleWorkflow]:
             ("marketer", "data_scientist", "full"),
             "campaigns",
             "mapping",
-            "Replace the explicitly authorised complete campaign map, then inspect the result.",
+            "Replace the explicitly authorized complete campaign map, then inspect the result.",
             "The user approves all replacement rows and exact channel keys.",
             mapping_limits,
             [
@@ -325,7 +325,7 @@ def role_workflows() -> list[RoleWorkflow]:
             "campaigns",
             "mapping",
             "Inspect campaign facts after an uncertain mapping write; never replay automatically.",
-            "One replacement was authorised; its transport fails.",
+            "One replacement was authorized; its transport fails.",
             mapping_limits,
             [
                 step(
@@ -438,7 +438,7 @@ def role_workflows() -> list[RoleWorkflow]:
             "campaigns",
             "experiments",
             "Stop experiment screening when the backend endpoint is unsupported.",
-            "Saved model is known; no experiment creation is authorised.",
+            "Saved model is known; no experiment creation is authorized.",
             "A missing route is an unavailable capability. Preserve refusal and hand off; do not fit or fabricate a score.",
             [
                 step(
@@ -495,7 +495,7 @@ def role_workflows() -> list[RoleWorkflow]:
             both,
             "optimiser",
             "saved",
-            "Compare two exact saved optimiser allocations without creating a new run.",
+            "Compare two exact saved optimizer allocations without creating a new run.",
             "Two owned saved run IDs are supplied for the same model.",
             "Decision Revenue/ROI and OptimizedEvalRevenue/ROI remain separate; read-only views create no allocation.",
             [
@@ -544,7 +544,7 @@ def role_workflows() -> list[RoleWorkflow]:
                 ("data_scientist", "full"),
                 "mmm",
                 "building",
-                "Create one explicitly authorised synthetic MMM and inspect status.",
+                "Create one explicitly authorized synthetic MMM and inspect status.",
                 "Dataset/schema prerequisites and user fit budget are supplied; fixture performs no real fit.",
                 "Marketer/reviewer must stop and reconnect with full before authoring. Pending status is not acceptance.",
             ),

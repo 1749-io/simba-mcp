@@ -9,14 +9,20 @@ from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, TextContent
 from pydantic import ValidationError
 
-from . import runtime, telemetry
-from .api_client import CALLER_API_KEY
+from . import error_tracking, runtime, telemetry
 from .auth import _bearer_token, _client, _local_files_allowed
 from .catalogue import description_for
 from .errors import api_error
 from .metadata import annotations_for
 from .oauth import server_auth_options
 from .profiles import select_tools
+from .request_context import (
+    CALLER_API_KEY,
+    CURRENT_TOOL,
+    REQUEST_ID,
+    extract_headers,
+    resolve_request_id,
+)
 from .runtime import (
     MAX_REQUEST_BODY_BYTES,
     MAX_UPLOAD_BYTES,
@@ -193,11 +199,19 @@ class SimbaMCPServer(MCPServer):
         return super().run(transport=transport, **kwargs)
 
     async def call_tool(self, name, arguments, context=None):
-        token = CALLER_API_KEY.set(CALLER_API_KEY.get())
+        safe_tool = name if name in _TOOL_NAMES else "other"
+        key_token = CALLER_API_KEY.set(CALLER_API_KEY.get())
+        tool_token = CURRENT_TOOL.set(safe_tool)
+        rid_token = None
+        if REQUEST_ID.get() is None:
+            rid_token = REQUEST_ID.set(resolve_request_id(extract_headers(context)))
         try:
             return await self._observed_call(name, arguments, context)
         finally:
-            CALLER_API_KEY.reset(token)
+            if rid_token is not None:
+                REQUEST_ID.reset(rid_token)
+            CURRENT_TOOL.reset(tool_token)
+            CALLER_API_KEY.reset(key_token)
 
     async def _observed_call(self, name, arguments, context):
         sink = telemetry.get_sink()
@@ -209,13 +223,20 @@ class SimbaMCPServer(MCPServer):
             return result
 
     async def _call_tool(self, name, arguments, context=None):
+        safe_tool = name if name in _TOOL_NAMES else "other"
         try:
             return await super().call_tool(name, arguments, context)
         except ToolError as exc:
-            if not isinstance(exc, UnexpectedToolError) and isinstance(
-                exc.__cause__, ValidationError
-            ):
+            if isinstance(exc, UnexpectedToolError):
+                error_tracking.capture_unexpected_tool_error(
+                    exc.__cause__ or exc, tool_name=safe_tool
+                )
+                raise
+            if isinstance(exc.__cause__, ValidationError):
                 return _argument_refusal(name, exc.__cause__)
+            raise
+        except Exception as exc:
+            error_tracking.capture_unexpected_tool_error(exc, tool_name=safe_tool)
             raise
 
 
@@ -223,7 +244,7 @@ _SERVER_OPTIONS = {
     "name": "Simba MMM",
     "version": runtime._own_version(),
     "instructions": (
-        "Simba is a Bayesian Marketing Mix Modeling (MMM) platform. "
+        "The platform supports Bayesian marketing mix modeling (MMM). "
         "Use these tools to upload marketing data, build MMM models, "
         "check fitting progress, retrieve results (channel ROI, contributions, "
         "model diagnostics), and run budget optimizations. "
@@ -353,12 +374,20 @@ def _wire_errors(tool):
     that only checks the flag no longer mistakes a refusal for success. Successful results
     pass through untouched.
     """
+    safe_tool = tool.__name__ if tool.__name__ in _TOOL_NAMES else "other"
 
     @functools.wraps(tool)
     async def wrapped(*args, **kwargs):
         result = await tool(*args, **kwargs)
         status = result.get("_status_code") if isinstance(result, dict) else None
         if isinstance(status, int) and status >= 400:
+            if status >= 500:
+                raw_code = result.get("_error_code")
+                error_tracking.capture_backend_error(
+                    tool_name=safe_tool,
+                    status_code=status,
+                    error_code=raw_code if isinstance(raw_code, str) else None,
+                )
             return CallToolResult(
                 content=[TextContent(type="text", text=json.dumps(result))],
                 structured_content=result,

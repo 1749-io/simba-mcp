@@ -1,132 +1,158 @@
-# Workflow guidance
+<a id="ai-workflow-instructions-for-simba"></a>
 
-Guidance version 22 covers model building, existing results, priors, optimisation,
-Studies, VAR, campaign investigation and actual-data reporting. Each entrypoint states its trigger, checks and recovery path, with
-detailed references loaded only when relevant. Guidance is not authorisation and
-does not replace backend validation or human acceptance.
+<a id="ai-workflow-instructions-for-the-platform"></a>
 
-## Install native Skills
+# AI workflow instructions for Simba
 
-Install the MCP server separately using the README instructions. From an environment
-with this package installed, export the native folders to a chosen staging directory:
+Workflow guidance is a set of instructions that helps an AI assistant use the MCP tools for a particular task. It explains where to start, which checks to make,
+how to interpret the results, and what to do when information is missing or a
+request fails.
 
-```shell
-python -m simba_mcp.guidance --output-dir exported-skills
-```
+For example, when you ask an assistant to explain an existing model's channel ROI,
+the results guidance tells it to read the saved results, retain channel names and
+units, and distinguish uncertainty from missing evidence. It does not need the
+instructions for building a new model to answer that question.
 
-Copy each desired complete folder, including `references/`, into the client's Skill
-location. Do not copy just `SKILL.md`. Each folder is independently installable;
-shared prior details are included during export. Review existing installations before
-replacing them. Exporting or connecting MCP does not automatically enable a Skill.
+The **MCP connection gives the assistant access to tools**. The **workflow
+instructions explain how to use those tools together**. Reading instructions does
+not itself fetch results, fit a model, or change anything in Simba. The assistant
+makes separate tool calls to carry out your task, within your permissions and intent.
 
-| Client route | Installation and discovery | Verification boundary |
+## Choose how your assistant gets the instructions
+
+The same instructions are available in two forms. Choose the route your AI client
+supports; you do not need to install both.
+
+| Your client | How to use the guidance |
+| --- | --- |
+| Supports Agent Skills, such as Claude Code | Install the relevant Skill folders. A Skill is a folder containing `SKILL.md` instructions and supporting reference files. |
+| Connected to Simba via MCP without installed Skills | Ask the assistant to use `get_workflow_guidance` to read the relevant instructions. No separate Skill installation is needed. |
+
+**Connect to Simba via MCP first.** Follow the [Simba connection guide](https://docs.simba-mmm.com/docs/integrations/simba-mcp.html#connect-a-client) or the [developer setup guide](setup.md). Install Skills separately if your client supports them. Guidance
+does not add tools to your selected profile or grant extra permissions.
+
+Already have the relevant instructions loaded? The assistant can use them without
+requesting another copy.
+
+## Find the instructions for your task
+
+These are the eight workflows in guidance version 22. Topic IDs are the exact values
+accepted by `get_workflow_guidance`, including the spelling `optimiser`.
+
+| What you want to do | Skill folder | MCP topic |
 | --- | --- | --- |
-| Claude Code native Skills | Copy folders into `.claude/skills/` in the project or `~/.claude/skills/`; invoke `/simba-results-analysis`, for example | Documented client mechanism; generated folders and links tested. Live model task completion remains unverified |
-| Other Agent Skills clients | Install complete folders using the client's documented Skill mechanism | Portable standard format; client-specific discovery remains untested |
-| MCP clients without native Skills | No Skill installation; call `get_workflow_guidance` when relevant guidance is needed | Dispatch, content parity and bounded errors tested; model selection and task quality remain unverified |
+| Prepare data, create an MMM, or recover a model fit | [simba-mmm-workflow](../skills/simba-mmm-workflow/SKILL.md) | `mmm` |
+| Explain saved results, ROI, contribution, uncertainty, or diagnostics | [simba-results-analysis](../skills/simba-results-analysis/SKILL.md) | `results` |
+| Set media or control priors | [simba-prior-conventions](../skills/simba-prior-conventions/SKILL.md) | `priors` |
+| Set up budget optimization or compare saved optimizer and scenario runs | [simba-optimizer-runs](../skills/simba-optimizer-runs/SKILL.md) | `optimiser` |
+| Create, edit, or review Studies and their runs | [simba-studies-workflow](../skills/simba-studies-workflow/SKILL.md) | `studies` |
+| Build or inspect VAR models and linked long-run MMM results | [simba-var-workflow](../skills/simba-var-workflow/SKILL.md) | `var` |
+| Investigate campaigns, mappings, incremental attribution, or experiment priorities | [simba-campaign-workflow](../skills/simba-campaign-workflow/SKILL.md) | `campaigns` |
+| Find an existing dataset and report actual KPI or spend | [simba-data-reporting](../skills/simba-data-reporting/SKILL.md) | `reporting` |
 
-Sources checked 2 October 2026: [Agent Skills specification](https://agentskills.io/specification)
-and [Claude Code Skills documentation](https://code.claude.com/docs/en/skills).
+For the tools available to each role, see [tool profiles](tool-profiles.md) and the
+[role decision matrix](role-coverage.md).
+For further reference, see [tool usage](tool-usage.md) and
+[Studies workflows and validation](studies-workflows.md).
 
-## Bounded MCP fallback
+## Use the instructions through MCP
 
-```json
-{"topic": "index"}
-```
+Once your assistant is connected, try asking:
 
-This lists topic IDs, descriptions and allowed sections. If the topic is already known,
-request it directly, without an index round trip:
+> Use the results workflow guidance to explain the channel ROI for my saved
+> model. Keep the units and uncertainty clear, and tell me if evidence is missing.
+
+This is an example request, not a guarantee that every client will select the tool
+automatically. If needed, explicitly ask it to call `get_workflow_guidance`.
+
+The assistant starts by calling that tool with these arguments:
 
 ```json
 {"topic": "results", "section": "entrypoint"}
 ```
 
-Read the referenced detail only when required, for example:
+`entrypoint` means the starting instructions for that workflow. They link to detailed
+sections and explain when to read them. To get interpretation details, the assistant
+calls the same tool with:
 
 ```json
 {"topic": "results", "section": "interpretation"}
 ```
 
-Other topics are `mmm`, `priors`, `optimiser`, `studies`, `var`, `campaigns` and `reporting`. The response carries
-`guidance_version`, available section IDs and the exact content SHA-256. A native
-relative link such as `references/interpretation.md` maps to section `interpretation`
-within the current topic. The fallback performs no network or backend call. It accepts
-only allowlisted IDs, never a path or URL. The structured guidance payload is capped at 24,000
-UTF-8 bytes (the MCP envelope adds transport overhead); oversized content produces a refusal without partial instructions.
-Unknown IDs produce a structured tool error with a recovery action.
+When the topic is known, request it directly. When it is unclear, this call lists
+available topics and section IDs:
 
-Already-loaded guidance need not be requested again. For an existing-result question,
-start with the known model and selected result sections; do not require capability or
-data-schema calls. New data still requires schema checks, and operation-specific
-capability gates remain necessary before unsupported model/configuration/publication work.
-
-## Compatibility and ownership
-
-The four original Skill names remain available. `simba-mmm-workflow` now focuses on
-building; results and Studies have explicit entrypoints. Install those additional
-folders or use the fallback when those tasks arise. Existing tool handlers, parameters
-and detailed descriptions remain unchanged. The local guidance tool is additive; it
-adds catalogue bytes, so lower end-to-end usage is a hypothesis pending model trials.
-
-`src/simba_mcp/guidance/content/` is the canonical source included in the wheel and
-source distribution. Its manifest owns stable topic/section IDs and version. The
-reader resolves only manifest entries. `tools/guidance.py` adapts it to MCP; the export
-CLI generates `skills/` from the same content. Runtime lookup never imports the export
-CLI, evaluator or runner. Prior details have one canonical owner and are copied only
-into generated standalone distributions. This follows the
-[epic engineering objective](engineering.md).
-
-Edit canonical content, update its version when guidance semantics change, then run:
-
-```shell
-python -m simba_mcp.reference
-python -m simba_mcp.guidance.coverage
-python -m simba_mcp.guidance
-python -m simba_mcp.guidance --check
-python -m simba_mcp.guidance.coverage --check
-pytest tests/guidance tests/evaluation
+```json
+{"topic": "index"}
 ```
 
-Do not edit generated native copies directly. CI verifies parity. Preserve request
-recovery, exact identifiers, units, missing-evidence semantics and human authority.
-Deterministic checks establish packaging and contracts, not native-client competence,
-scientific correctness or a measured token/latency improvement. Repeated model evidence
-and approved budgets remain separate acceptance gates in PERF-02.
+The tool reads instructions packaged with the MCP server; it makes no backend or
+network request. It returns the guidance version, available section IDs, and a content
+hash identifying the exact instructions. It accepts IDs, not file paths or URLs.
+Unknown IDs return an error with a recovery action. Each structured response is
+limited to 24,000 UTF-8 bytes, excluding MCP transport overhead. Oversized sections
+are refused rather than returned as incomplete instructions.
 
-Version 22 retains generated full `tool-reference` sections for `mmm`, `results`
-and `optimiser`. Their source is the existing handler docstrings. Generate references
-before exporting Skills. See [compact descriptions](compact-descriptions.md) for
-the opt-in catalogue mode and rollback instructions.
+## Install Skills in a client that supports them
 
-## Current workflows and executable examples
+From a Python environment with `simba-mcp` installed, export the Skill folders:
 
-The [role decision matrix](role-coverage.md) covers the complete current catalogue.
-Existing Skill names and section IDs remain valid; version 22 adds focused
-`simba-campaign-workflow` and `simba-data-reporting` folders. All six earlier entrypoints
-have been reconciled with current role boundaries, prerequisites and fallback.
+```shell
+python -m simba_mcp.guidance --output-dir exported-skills
+```
 
-| Job | Topic and detail | Executable example section | Role boundary |
-| --- | --- | --- | --- |
-| Actual KPI/spend, dataset discovery and oversize recovery | reporting / workflow | workflow-examples | All profiles; no upload or refresh |
-| Campaign facts and incremental attribution | campaigns / workflow | workflow-examples | All profiles; retain platform versus incremental meaning |
-| Complete mapping replacement and uncertain-write recovery | campaigns / mapping | mapping-examples | Marketer/full with explicit intent; reviewer stops |
-| Marginal evidence and bounded conditional daily budgets | campaigns / budgets | budgets-examples | All profiles; read-only calculation, no platform changes |
-| Experiment priorities and unsupported backend recovery | campaigns / experiments | experiments-examples | All profiles; screening only |
-| Response curves/decomposition and JSON-only clients | results / visuals | visuals-examples | All profiles; no prediction access or fit |
-| Compare exact saved optimiser runs | optimiser / saved | saved-examples | All profiles; no new planning run |
-| Missing Studies evidence | studies / review | review-examples | All profiles; missing diagnostics never pass |
-| Authorised model build prerequisites/full fallback | mmm / building | building-examples | Full/data_scientist; synthetic fixture starts no real fit |
+This writes folders into `exported-skills`. It does not install them in your AI client.
 
-Example calls, expected fields, prerequisites, interpretation and recovery are generated
-from the same public Case/Step/Exchange contracts used by the existing strict runner.
-They execute through selected registered profiles and mocked backend exchanges.
-This establishes schema, request and evidence preservation, not client/model competence.
-Each example section stays below the same bounded fallback budget.
+For Claude Code:
 
-For a known task, request its topic/section directly and avoid redundant discovery.
-Use the relevant Skill entrypoint links to load examples in a native client. Re-export
-and reinstall whole folders after upgrade; a new MCP connection does not refresh
-already installed Skills. Roll back to a previously exported complete Skill set and
-the prior package, then restart the server/reconnect and verify tools/list. Use
-`--profile full` for explicit cross-role recovery without changing caller permissions.
-See [candidate acceptance](role-candidate-acceptance.md) for checks and rollout limits.
+1. Choose a Skill from the task table above.
+2. Copy its **whole folder**, including `references/`, into `.claude/skills/` in your
+   project, or `~/.claude/skills/` for use across projects. For example, the results
+   instructions should be at `.claude/skills/simba-results-analysis/SKILL.md`, with
+   supporting files in `.claude/skills/simba-results-analysis/references/`.
+3. In Claude Code, invoke `/simba-results-analysis`, then describe your task.
+
+Each folder is independently installable. Shared prior details are included in the
+export. Review existing installations before replacing them. Other Agent Skills
+clients have their own installation locations and discovery behavior; follow their
+documentation.
+
+See the [Agent Skills specification](https://agentskills.io/specification) and
+[Claude Code Skills documentation](https://code.claude.com/docs/en/skills) for the
+client format and installation mechanism. These describe client mechanisms, not
+verified completion of Simba tasks in every client.
+
+## Examples and limits
+
+Each workflow's starting instructions link to detailed references. Several include
+example tool calls, expected fields, interpretation, and recovery steps. For example,
+call `get_workflow_guidance` with
+`{"topic": "optimiser", "section": "saved-examples"}` to read examples for comparing
+saved optimizer runs.
+
+Examples use synthetic fixtures and mocked backend responses. They check requests
+and evidence handling; they do not prove that an AI client will complete a real task
+correctly. Guidance does not replace backend validation, scientific review, or human
+acceptance. Missing diagnostics remain missing evidence, and instructions never
+authorize a write on their own.
+
+For existing results, start with the known model and relevant result sections. New
+data needs schema checks; model, configuration, and publication operations still
+need their relevant capability and permission checks.
+
+## Updates and troubleshooting
+
+After upgrading `simba-mcp`, re-export and reinstall the whole Skill folders you use.
+Reconnecting MCP does not refresh Skills already installed in your client.
+
+| Problem | What to check |
+| --- | --- |
+| The assistant cannot find `get_workflow_guidance` | Check the connected server's version and advertised tools. |
+| A Skill is not discovered | Check the folder layout and your client's Skill settings. Copying just `SKILL.md` is insufficient. |
+| A topic or section is rejected | Request `{"topic": "index"}` and use the returned IDs. |
+| Installed instructions differ from MCP guidance | Re-export from the intended package version and review the installed folders before replacing them. |
+
+## For maintainers
+
+To change packaged instructions, regenerate Skills, or review compatibility and test
+coverage, see [maintaining workflow guidance](workflow-guidance-maintenance.md).

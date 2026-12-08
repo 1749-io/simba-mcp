@@ -1,0 +1,86 @@
+# Use the Simba REST API directly
+
+The MCP server wraps the platform's REST API. For scripting, CI/CD, or environments without MCP, you can call the API directly.
+
+## When to use MCP vs direct API
+
+| | MCP (via AI assistant) | Direct API (curl / Python) |
+|---|---|---|
+| **Best for** | Exploratory analysis, conversational workflows | Automated pipelines, scheduled jobs, scripts |
+| **Async polling** | The assistant can poll for you | You implement poll-until-complete logic |
+| **Data cleaning** | The assistant can prepare tool inputs | You write the data prep code |
+| **Reproducibility** | Conversational | Scriptable, version-controlled |
+
+For API-key access, both use the same keys and scopes. See [authentication](setup.md#authentication) to create a key. The examples use placeholders and the demo endpoint. Set the host and key for your Simba instance.
+
+## Quick start (Python)
+
+```python
+import requests, time
+
+BASE = "https://demo.simba-mmm.com"
+HEADERS = {"Authorization": "Bearer simba_sk_..."}
+
+# Upload data
+with open("marketing_data.csv", "rb") as f:
+    r = requests.post(f"{BASE}/api/v1/ingest",
+                      headers={**HEADERS, "Content-Type": "text/csv"},
+                      data=f.read(), params={"name": "q1_data"})
+file_id = r.json()["id"]
+
+# Create model
+r = requests.post(f"{BASE}/api/v1/models", headers=HEADERS, json={
+    "data_source": {"uploaded_file_id": file_id},
+    "date_column": "date",
+    "kpi_column": "revenue",
+    "hierarchy_column": "brand",
+    "channels": [
+        {"name": "TV", "activity_column": "tv_grps", "spend_column": "tv_spend"},
+        {"name": "Search", "activity_column": "search_impressions", "spend_column": "search_spend"},
+    ],
+    "total_media_effect": "Retail",
+})
+model_hash = r.json()["model_hash"]
+
+# Poll until complete
+while True:
+    status = requests.get(f"{BASE}/api/v1/models/{model_hash}/status",
+                          headers=HEADERS).json()
+    if status["status"] in ("complete", "failed"):
+        break
+    print(f"Fitting... {status.get('progress', '?')}%")
+    time.sleep(10)
+
+# Get results
+results = requests.get(f"{BASE}/api/v1/models/{model_hash}/results",
+                       headers=HEADERS,
+                       params={"sections": "channel_summary,model_stats"}).json()
+for ch in results["results"]["channel_summary"]:
+    print(f"{ch['Channel']}: ROI {ch['ROI']:.1f}")
+```
+
+## Quick start (curl)
+
+```bash
+API_KEY="simba_sk_..."
+BASE="https://demo.simba-mmm.com"
+
+# Upload data
+curl -X POST "$BASE/api/v1/ingest?name=q1_data" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: text/csv" \
+  --data-binary @marketing_data.csv
+
+# Create model (replace uploaded_file_id with id from upload)
+curl -X POST "$BASE/api/v1/models" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"data_source": {"uploaded_file_id": 1}, "date_column": "date", "kpi_column": "revenue", "hierarchy_column": "brand", "channels": [{"name": "TV", "activity_column": "tv_grps", "spend_column": "tv_spend"}]}'
+
+# Poll status (replace MODEL_HASH)
+curl "$BASE/api/v1/models/MODEL_HASH/status" -H "Authorization: Bearer $API_KEY"
+
+# Get results
+curl "$BASE/api/v1/models/MODEL_HASH/results?sections=channel_summary,model_stats" \
+  -H "Authorization: Bearer $API_KEY"
+```

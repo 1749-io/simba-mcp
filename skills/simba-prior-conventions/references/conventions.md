@@ -14,9 +14,8 @@ Unknown keys in a `priors[]` entry are rejected with a 400 naming the field
 ,  they used to be dropped silently, fitting a hybrid model. Common misses:
 `beta`/`beta_mean` → `mean`, `beta_sd` → `sd`, `sat_shape` →
 `sat_shape_mean`. `name` and `parameter` are rejected too. The same
-strictness applies to `config.sampler` and `config.var_priors`; but NOT to
-the request root or `config` itself, where unknown/misplaced keys are
-silently ignored (so placement mistakes fit a wrong model without error).
+strictness applies to `config`, `config.sampler`, and `config.var_priors`
+(for example, placing `operating_margin` inside `config` fails with HTTP 400).
 
 ## Anchor families; pick ONE per concern
 
@@ -63,7 +62,7 @@ continue to select a channel via `channel`.
 ```
 
 These are illustrative coefficients, not fitted estimates or recommended priors.
-Native transforms: N = x; DM = x/mean(x); STA = x/sample_sd(x) without centring;
+Native transforms: N = x; DM = x/mean(x); STA = x/sample_sd(x) without centering;
 DDM = x/mean(KPI); LOG = log(x/mean(x)), requiring positive x.
 Under a log link, a LOG coefficient is an elasticity; N is a semi-elasticity.
 Changing a transform does not convert prior units: explicitly choose suitable
@@ -83,7 +82,7 @@ option. Direct REST clients must perform the same capability check and put
 `overridden_fields` after creation. Prediction uses existing fit-time constants;
 this feature does not change preprocessing split order or fit a model for you.
 
-## Generalised-log coefficient and anchor pairing
+## Generalized-log coefficient and anchor pairing
 
 For generalized_log, half_marginal_mean/half_marginal_sd require sat_shape_mean
 in the same override. effect_at_avg_mean/effect_at_avg_sd also require

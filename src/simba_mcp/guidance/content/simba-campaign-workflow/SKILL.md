@@ -17,7 +17,7 @@ can read these workflows. Mapping writes require marketer or full and explicit i
 3. For a mapping change, read [replacement and recovery](references/mapping.md).
 4. For bounded budget suggestions, read [marginal evidence and budgets](references/budgets.md).
 5. For screening experiment opportunities, read [priorities](references/experiments.md).
-6. Stop on missing or incompatible evidence. A recommendation does not authorise spend,
+6. Stop on missing or incompatible evidence. A recommendation does not authorize spend,
    a fit, test creation, a new pipeline or an advertising-platform change.
 
 Exact calls and observable synthetic evidence: [facts examples](references/workflow-examples.md),

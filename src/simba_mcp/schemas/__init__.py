@@ -407,7 +407,7 @@ IncrementalityTestRecord = Annotated[
     Field(
         json_schema_extra={
             "description": (
-                "One incrementality test as analysed in its own tool (Simba fits nothing here). "
+                "One incrementality test as analyzed in its own tool (Simba fits nothing here). "
                 "type picks the design block: geo, owned_media_ab or platform_lift. Dates are "
                 "YYYY-MM-DD; measured_through is the end of the carryover window (default "
                 "end_date). result.lift_abs is the total lift in KPI units over the window; give "

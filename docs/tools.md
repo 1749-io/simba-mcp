@@ -26,12 +26,12 @@ Get Workflow Guidance · **reads**
 
 Read versioned Simba workflow guidance when native Skills are unavailable.
 
-Use index to list allowed topic/section IDs, then request the relevant section.
-Topics: mmm, results, priors, optimiser, studies, var. The default section is
-entrypoint; it names detailed sections and when they are needed. Arguments are
+Use topic="index" to discover the current topic and section IDs, then request
+the relevant section. For a named topic the default section is entrypoint.
+It names detailed sections and when they are needed. Arguments are
 identifiers, never paths. Returns a complete section within a 24,000-byte structured-payload
 limit or a refusal, never truncated instructions. This local read makes no
-backend request. Guidance does not authorise writes or replace validation.
+backend request. Guidance does not authorize writes or replace validation.
 Lookup is optional when the caller already has the relevant versioned guidance.
 
 | Parameter | Type | Required | Default |
@@ -229,7 +229,7 @@ Replace the refresh schedule of one owned pipeline. cadence is "daily" or "weekl
 
 Upload Data · **writes**
 
-Upload a CSV dataset to Simba for use in model building.
+Upload a CSV dataset to the platform for use in model building.
 
 Provide EXACTLY ONE of csv_content (raw CSV text) or csv_path (a file path
 on the machine running this MCP server). Prefer csv_path for anything
@@ -419,7 +419,8 @@ Args:
                  live on the link's scale, so the additive default would
                  admit e^10x seasonal amplitude on a multiplicative model.
     likelihood: Likelihood function: "normal" (default), "lognormal", "logit",
-                "studentt", "poisson", "negativebinomial", or "quantile".
+                "studentt", "poisson", or "negativebinomial". ("quantile"
+                is unavailable and rejected with HTTP 400.)
     saturation_type: Diminishing-returns curve family applied to media:
                      "tanh" (default), "michaelis_menten", "negative_exponential",
                      or "generalized_log" (two-parameter Box-Cox/power-log family
@@ -476,6 +477,11 @@ Args:
           omitted. Either way the model starts unsaved — invisible to
           list_models unless include_unsaved=true — until save_model
           files it into a project.
+    currency: The model's money currency, as an uppercase code (GBP, USD,
+          EUR, CAD, AUD, NZD, CHF, SGD, HKD, JPY, KWD, BHD or OMR). Leave
+          empty when unknown: money then prints as bare numbers, and the
+          owner can declare it later with rename_model, without a refit.
+          Never guess one.
     operating_margin: Scalar operating margin as a decimal fraction in
           (0, 1], e.g. 0.18 = 18%. Mutually exclusive with
           operating_margin_column (the API 400s when both are given).
@@ -488,9 +494,8 @@ Args:
           API detects the unit and normalizes percentages; mixed units
           are rejected. Same unlocks as operating_margin; the column
           must exist in the uploaded file. CAUTION: the API reads the
-          margin keys from the REQUEST ROOT — a margin placed inside a
-          config dict is silently ignored (no error), and the model fits
-          marginless.
+          margin keys from the request root; placing a margin key inside
+          config is rejected with HTTP 400 naming the unknown config key.
     attribution: Attribution convention for the contribution decomposition,
           resolved at fit time: "removal_lift" (the API default;
           one-at-a-time removal — multiplicative models then emit the
@@ -568,6 +573,7 @@ Returns the model_hash for status polling.
 | `channel_groups` | list of object (optional) |  | `null` |
 | `control_reference` | object (optional) |  | `null` |
 | `name` | string |  | `""` |
+| `currency` | string |  | `""` |
 | `operating_margin` | number (optional) |  | `null` |
 | `operating_margin_column` | string |  | `""` |
 | `attribution` | string |  | `""` |
@@ -772,20 +778,31 @@ Args:
 
 Rename Model · **writes, destructive**
 
-Rename a model.
+Rename a model and/or declare its money currency. Pass name, currency or both.
 
-Changes only the display name; the model's saved/unsaved state is
-untouched (use save_model to file it into a project). The name is
-HTML-sanitized server-side and must be non-empty.
+The model's saved/unsaved state is untouched (use save_model to file it
+into a project). The name is HTML-sanitized server-side and must be
+non-empty.
+
+The currency labels the model's spend and money outcomes everywhere
+(results, optimizer and scenario runs, PDFs). It changes nothing fitted,
+so there is no refit. Only the model's owner may set it, and only on a
+completed model. Refused (409) for a model that is study evidence (change
+it in a revision of the recipe), for one whose campaign curves were built
+in another currency, and for one with old-format settings. Never guess a
+currency: use the one the user or the data states.
 
 Args:
-    model_hash: Hash of the model to rename.
-    name: New display name.
+    model_hash: Hash of the model.
+    name: New display name; leave empty to keep the current one.
+    currency: Uppercase code: GBP, USD, EUR, CAD, AUD, NZD, CHF, SGD,
+              HKD, JPY, KWD, BHD or OMR. Leave empty to keep the current one.
 
 | Parameter | Type | Required | Default |
 |---|---|---|---|
 | `model_hash` | string | yes |  |
-| `name` | string | yes |  |
+| `name` | string |  | `""` |
+| `currency` | string |  | `""` |
 
 ### `save_model`
 
@@ -794,12 +811,18 @@ Save Model · **writes, destructive**
 Save a model into a project under a display name.
 
 API-created models start unsaved and are invisible to list_models
-(without include_unsaved=true) — saving files them into a project so
+(without include_unsaved=true). Saving files them into a project so
 they appear in the default listing and the dashboard's Saved Models.
 
-The same saved-models cap applies as in the dashboard: at the cap the
-API returns a 400 with error_type "saved_limit". Re-saving an
-already-saved model renames/refiles it without consuming a new slot.
+Enforces the same plan limits as the dashboard: paid plans allow up to
+3 projects and 10 saved models per project (30 total), Enterprise / Custom
+plans are configurable or unlimited, and Free Trial allows 1 project and
+1 saved model beside the synthetic sample. At the cap, the API returns a
+400 with error_type "project_model_limit" or "saved_limit". Pass
+replace_model_hash to atomically overwrite an existing saved model you own
+in the target project (moving the replaced model back to unsaved without
+deleting it). Re-saving an already-saved model in the same project renames
+it without consuming a new slot.
 
 Args:
     model_hash: Hash of the model to save.
@@ -808,12 +831,17 @@ Args:
         or one shared with a team you belong to. Discover ids with
         list_projects; create a folder with create_project. Defaults
         to your default project.
+    replace_model_hash: Optional hash of an existing saved model you own
+        in the target project to atomically replace (unsaves the replaced
+        model and saves this one into its slot, even at the project or
+        account cap). Models retained as study evidence cannot be replaced.
 
 | Parameter | Type | Required | Default |
 |---|---|---|---|
 | `model_hash` | string | yes |  |
 | `name` | string | yes |  |
 | `project_id` | integer (optional) |  | `null` |
+| `replace_model_hash` | string (optional) |  | `null` |
 
 ### `set_contribution_groups`
 
@@ -853,17 +881,18 @@ Remove an MMM's VAR link (#569). Idempotent.
 
 Unsave Model · **writes, destructive**
 
-Release a model's saved slot without deleting anything — the inverse
+Release a model's saved slot without deleting anything, the inverse
 of save_model (#673).
 
-Use this for cap management: at the 20-saved-models cap, unsave a model
-that no longer earns its shelf spot instead of deleting it. The model
-reverts to the state API-created models start in (unsaved, no project;
-the name is kept) — it leaves the default listing and the dashboard's
-Saved Models but stays fully addressable by hash: fetchable, renameable,
-exportable, re-saveable, and visible via list_models with
-include_unsaved=true. Idempotent — unsaving an unsaved model is a
-success with freed_project_id null. delete_model remains failed-only.
+Use this for cap management when a project or account is at its saved-model
+limit (or pass replace_model_hash directly to save_model to overwrite in
+one step). The model reverts to the state API-created models start in
+(unsaved, no project; the name is kept): it leaves the default listing and
+the dashboard's Saved Models but stays fully addressable by hash
+(fetchable, renameable, exportable, re-saveable, and visible via
+list_models with include_unsaved=true). Idempotent: unsaving an unsaved
+model returns success with freed_project_id null. delete_model remains
+failed-only.
 
 Two caveats: the UNSAVED pool is auto-pruned by dashboard model creation
 (at 10+ unsaved models the oldest is hard-deleted, artifacts included),
@@ -1040,7 +1069,7 @@ requested selection, changed sections, original and returned row counts and grid
 sampling. Backend metadata and warnings remain unchanged. Alias collisions
 retain every matching exact identifier and are disclosed; never combine them.
 Unmatched aliases refer only to filterable sections. Empty channels and grid
-limits below 2 retain existing no-op behaviour with a warning. Unfiltered and
+limits below 2 retain existing no-op behavior with a warning. Unfiltered and
 CSV results are unchanged. Local filtering does not bound backend downloads.
 
 Args:
@@ -1271,7 +1300,11 @@ Args:
            return only (most aggressive); higher values penalize
            uncertainty harder (more conservative). The dashboard
            typically uses values in the 0-0.1 range.
-    currency: Currency code (e.g. "USD", "GBP").
+    currency: Optional. Leave it out: the run uses the model's declared
+              currency, and a different code is refused because nothing
+              converts between currencies. On a model that declares none,
+              a supported code labels this run; without one, money is a
+              bare number. Never guess one.
     bounds: Per-channel min/max budget allocation as PERCENTAGES (0-100).
             Every channel must appear. Example:
             {"TV_Impressions": {"lower": 5, "upper": 40},
@@ -1319,10 +1352,10 @@ Args:
 | `total_budget` | number | yes |  |
 | `num_periods` | integer | yes |  |
 | `gamma` | number | yes |  |
-| `currency` | string | yes |  |
 | `bounds` | object | yes |  |
 | `laydown_weights` | object | yes |  |
 | `period_cpm` | object | yes |  |
+| `currency` | string (optional) |  | `null` |
 | `objective` | string |  | `"revenue"` |
 | `forward_margin` | number (optional) |  | `null` |
 | `period_multiplier` | list of number (optional) |  | `null` |
@@ -1411,7 +1444,8 @@ Update Run · **writes, destructive**
 
 Rename / annotate a saved optimizer or scenario run.
 
-Runs are auto-named at creation (e.g. "$1.2M · 12mo · Jan 5");
+Runs are auto-named at creation (e.g. "GBP 1.2M · 12mo · Jan 5", or
+"1.2M · 12mo · Jan 5" when the model declares no currency);
 renaming makes run history carry the analysis ("holiday cut -10%",
 "stretch 130%"). Renaming permanently flips the run's auto_named flag
 to false so future auto-naming never overwrites it. Only the fields
@@ -2244,9 +2278,9 @@ Args:
     currency: Explicit currency matching the model and facts, for example GBP.
     channel_daily_budgets: Exact channel keys mapped to daily totals in that currency.
         Supply exactly one of this or optimizer_run_id. Preserve currency minor precision.
-    optimizer_run_id: Existing owned optimiser run for the same model, with verified
+    optimizer_run_id: Existing owned optimizer run for the same model, with verified
         planning dates and currency. Its totals become flat daily equivalents, not a
-        daily schedule. The tool does not create or rerun an optimiser.
+        daily schedule. The tool does not create or rerun an optimizer.
     level: campaign or adset.
     max_step_fraction: Maximum change from observed average daily spend; default 0.2.
     bounds: Optional rows keyed by full identity {platform, account_id, campaign_id,

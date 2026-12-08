@@ -1,12 +1,12 @@
 [project]
 name = "simba-mcp"
-version = "0.18.0"
-description = "MCP server for Simba Marketing Mix Modeling — connect AI assistants to your MMM models"
+version = "0.18.8"
+description = "Connect AI assistants and AI agents to Simba, the Bayesian marketing measurement platform."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-authors = [{ name = "Simba", email = "info@1749.io" }]
-keywords = ["mcp", "marketing-mix-model", "mmm", "bayesian", "simba"]
+authors = [{ email = "info@1749.io" }]
+keywords = ["mcp", "marketing-mix-model", "mmm", "bayesian"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -21,15 +21,15 @@ dependencies = [
     # SDK v2 (MCPServer): 2.1 is the floor for the ToolError-only client
     # message semantics this server's docs assume. Brings opentelemetry-api
     # transitively (inert without an OTel SDK configured).
-    "mcp>=2.1.1,<2.3",
+    "mcp>=2.1.1,<2.4",
     "httpx>=0.27",
     "pydantic>=2.11,<3",
 ]
 
 [project.urls]
 Homepage = "https://getsimba.ai"
-Repository = "https://github.com/getsimba-ai/simba-mcp"
-Documentation = "https://docs.simba-mmm.com"
+Repository = "https://github.com/1749-io/simba-mcp"
+Documentation = "https://docs.simba-mmm.com/docs/integrations/simba-mcp.html"
 
 [project.scripts]
 simba-mcp = "simba_mcp.__main__:main"
@@ -50,6 +50,7 @@ line-length = 100
 
 [project.optional-dependencies]
 performance = ["tiktoken>=0.12,<1"]
+telemetry = ["sentry-sdk>=2,<3"]
 dev = [
     "jsonschema>=4.20,<5",
     "pytest>=8.0",

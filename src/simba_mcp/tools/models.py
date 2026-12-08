@@ -53,6 +53,7 @@ async def create_model(
     channel_groups: list[dict] | None = None,
     control_reference: dict | None = None,
     name: str = "",
+    currency: str = "",
     operating_margin: float | None = None,
     operating_margin_column: str = "",
     attribution: str = "",
@@ -145,7 +146,8 @@ async def create_model(
                      live on the link's scale, so the additive default would
                      admit e^10x seasonal amplitude on a multiplicative model.
         likelihood: Likelihood function: "normal" (default), "lognormal", "logit",
-                    "studentt", "poisson", "negativebinomial", or "quantile".
+                    "studentt", "poisson", or "negativebinomial". ("quantile"
+                    is unavailable and rejected with HTTP 400.)
         saturation_type: Diminishing-returns curve family applied to media:
                          "tanh" (default), "michaelis_menten", "negative_exponential",
                          or "generalized_log" (two-parameter Box-Cox/power-log family
@@ -202,6 +204,11 @@ async def create_model(
               omitted. Either way the model starts unsaved — invisible to
               list_models unless include_unsaved=true — until save_model
               files it into a project.
+        currency: The model's money currency, as an uppercase code (GBP, USD,
+              EUR, CAD, AUD, NZD, CHF, SGD, HKD, JPY, KWD, BHD or OMR). Leave
+              empty when unknown: money then prints as bare numbers, and the
+              owner can declare it later with rename_model, without a refit.
+              Never guess one.
         operating_margin: Scalar operating margin as a decimal fraction in
               (0, 1], e.g. 0.18 = 18%. Mutually exclusive with
               operating_margin_column (the API 400s when both are given).
@@ -214,9 +221,8 @@ async def create_model(
               API detects the unit and normalizes percentages; mixed units
               are rejected. Same unlocks as operating_margin; the column
               must exist in the uploaded file. CAUTION: the API reads the
-              margin keys from the REQUEST ROOT — a margin placed inside a
-              config dict is silently ignored (no error), and the model fits
-              marginless.
+              margin keys from the request root; placing a margin key inside
+              config is rejected with HTTP 400 naming the unknown config key.
         attribution: Attribution convention for the contribution decomposition,
               resolved at fit time: "removal_lift" (the API default;
               one-at-a-time removal — multiplicative models then emit the
@@ -308,6 +314,8 @@ async def create_model(
         payload["config"]["sampler"] = sampler
     if reporting_kernel:
         payload["config"]["reporting_kernel"] = reporting_kernel
+    if currency:
+        payload["config"]["currency"] = currency
     if multiplier_column:
         payload["multiplier_column"] = multiplier_column
     if priors:
@@ -315,7 +323,7 @@ async def create_model(
     if name:
         payload["name"] = name
     # Margin keys are TOP-LEVEL request fields, not config: the API reads them
-    # from the request root and silently ignores them inside config (#26).
+    # from the request root and rejects unknown keys inside config (#26).
     if operating_margin is not None:
         payload["operating_margin"] = operating_margin
     if operating_margin_column:
@@ -496,37 +504,55 @@ async def get_contribution_groups(
 
 async def rename_model(
     model_hash: str,
-    name: str,
+    name: str = "",
+    currency: str = "",
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
-    """Rename a model.
+    """Rename a model and/or declare its money currency. Pass name, currency or both.
 
-    Changes only the display name; the model's saved/unsaved state is
-    untouched (use save_model to file it into a project). The name is
-    HTML-sanitized server-side and must be non-empty.
+    The model's saved/unsaved state is untouched (use save_model to file it
+    into a project). The name is HTML-sanitized server-side and must be
+    non-empty.
+
+    The currency labels the model's spend and money outcomes everywhere
+    (results, optimizer and scenario runs, PDFs). It changes nothing fitted,
+    so there is no refit. Only the model's owner may set it, and only on a
+    completed model. Refused (409) for a model that is study evidence (change
+    it in a revision of the recipe), for one whose campaign curves were built
+    in another currency, and for one with old-format settings. Never guess a
+    currency: use the one the user or the data states.
 
     Args:
-        model_hash: Hash of the model to rename.
-        name: New display name.
+        model_hash: Hash of the model.
+        name: New display name; leave empty to keep the current one.
+        currency: Uppercase code: GBP, USD, EUR, CAD, AUD, NZD, CHF, SGD,
+                  HKD, JPY, KWD, BHD or OMR. Leave empty to keep the current one.
     """
-    return await _client(ctx).rename_model(model_hash, name)
+    return await _client(ctx).rename_model(model_hash, name=name or None, currency=currency or None)
 
 
 async def save_model(
     model_hash: str,
     name: str,
     project_id: int | None = None,
+    replace_model_hash: str | None = None,
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
     """Save a model into a project under a display name.
 
     API-created models start unsaved and are invisible to list_models
-    (without include_unsaved=true) — saving files them into a project so
+    (without include_unsaved=true). Saving files them into a project so
     they appear in the default listing and the dashboard's Saved Models.
 
-    The same saved-models cap applies as in the dashboard: at the cap the
-    API returns a 400 with error_type "saved_limit". Re-saving an
-    already-saved model renames/refiles it without consuming a new slot.
+    Enforces the same plan limits as the dashboard: paid plans allow up to
+    3 projects and 10 saved models per project (30 total), Enterprise / Custom
+    plans are configurable or unlimited, and Free Trial allows 1 project and
+    1 saved model beside the synthetic sample. At the cap, the API returns a
+    400 with error_type "project_model_limit" or "saved_limit". Pass
+    replace_model_hash to atomically overwrite an existing saved model you own
+    in the target project (moving the replaced model back to unsaved without
+    deleting it). Re-saving an already-saved model in the same project renames
+    it without consuming a new slot.
 
     Args:
         model_hash: Hash of the model to save.
@@ -535,25 +561,35 @@ async def save_model(
             or one shared with a team you belong to. Discover ids with
             list_projects; create a folder with create_project. Defaults
             to your default project.
+        replace_model_hash: Optional hash of an existing saved model you own
+            in the target project to atomically replace (unsaves the replaced
+            model and saves this one into its slot, even at the project or
+            account cap). Models retained as study evidence cannot be replaced.
     """
-    return await _client(ctx).save_model(model_hash, name, project_id=project_id)
+    return await _client(ctx).save_model(
+        model_hash,
+        name,
+        project_id=project_id,
+        replace_model_hash=replace_model_hash,
+    )
 
 
 async def unsave_model(
     model_hash: str,
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
-    """Release a model's saved slot without deleting anything — the inverse
+    """Release a model's saved slot without deleting anything, the inverse
     of save_model (#673).
 
-    Use this for cap management: at the 20-saved-models cap, unsave a model
-    that no longer earns its shelf spot instead of deleting it. The model
-    reverts to the state API-created models start in (unsaved, no project;
-    the name is kept) — it leaves the default listing and the dashboard's
-    Saved Models but stays fully addressable by hash: fetchable, renameable,
-    exportable, re-saveable, and visible via list_models with
-    include_unsaved=true. Idempotent — unsaving an unsaved model is a
-    success with freed_project_id null. delete_model remains failed-only.
+    Use this for cap management when a project or account is at its saved-model
+    limit (or pass replace_model_hash directly to save_model to overwrite in
+    one step). The model reverts to the state API-created models start in
+    (unsaved, no project; the name is kept): it leaves the default listing and
+    the dashboard's Saved Models but stays fully addressable by hash
+    (fetchable, renameable, exportable, re-saveable, and visible via
+    list_models with include_unsaved=true). Idempotent: unsaving an unsaved
+    model returns success with freed_project_id null. delete_model remains
+    failed-only.
 
     Two caveats: the UNSAVED pool is auto-pruned by dashboard model creation
     (at 10+ unsaved models the oldest is hard-deleted, artifacts included),

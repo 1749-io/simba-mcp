@@ -9,7 +9,7 @@ Compare saved runs using the exact model/run identity, currency, inputs and stat
 Keep solver decision Revenue/ROI separate from fitted-convention OptimizedEvalRevenue/ROI
 and HistoricalRevenue/ROI. ObjectiveMarginal is not posterior MroiAtOptimized.
 The view returns unchanged JSON and text on non-visual clients. A read starts no
-optimiser, scenario or fit, and grants no spending authority.
+optimizer, scenario or fit, and grants no spending authority.
 
 Missing/failed/pending evidence does not become a usable comparison. Inspect the exact
 saved status and retain the reason; do not rerun automatically. Curation update_run

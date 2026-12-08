@@ -5,14 +5,14 @@ metadata:
   version: "22"
 ---
 
-# Analyse saved results
+# Analyze saved results
 
 Reuse guidance sections already supplied in context. Fetch only missing sections.
 
 Use any supplied model identifier directly in get_model_results. Do not call
 list_models or another discovery/status tool first: the result read checks the
 identifier. Discover only if no identifier was supplied or that read rejects it,
-and only when discovery is authorised.
+and only when discovery is authorized.
 
 Choose sufficient sections:
 - Revenue/ROI: channel_summary; coefficients for individual periods.

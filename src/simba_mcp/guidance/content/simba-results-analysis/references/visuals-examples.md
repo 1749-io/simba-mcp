@@ -2,7 +2,7 @@
 
 <!-- Generated from evaluation.role_workflows by guidance.coverage. -->
 
-These examples execute through registered selected profiles with HTTPX MockTransport. Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites before using real objects. Refusals and uncertain writes never authorise a retry.
+These examples execute through registered selected profiles with HTTPX MockTransport. Identifiers and outputs are synthetic, not live acceptance. Follow the declared prerequisites before using real objects. Refusals and uncertain writes never authorize a retry.
 
 ## role_native_results
 
