@@ -428,8 +428,9 @@ class TestLifespan:
         assert len(warnings) == 1
         # Self-serve first (#938): the sign-up link comes before the demo link.
         assert warnings[0].index("demo.simba-mmm.com/users/signup") < warnings[0].index(
-            "calendly.com"
+            "https://calendly.com/1749-info/"
         )
+        assert "niall-oulton" not in warnings[0].lower()
 
 
 class TestRunOptimizerPayload:

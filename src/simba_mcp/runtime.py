@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from mcp.server.mcpserver import MCPServer
 
 from . import error_tracking, logging_config
-from .api_client import SimbaAPIClient
+from .api_client import AUTH_HELP, SimbaAPIClient
 from .request_budget import policy_from_json
 
 logger = logging.getLogger(__name__)
@@ -78,11 +78,8 @@ async def app_lifespan(server: MCPServer) -> AsyncIterator[AppContext]:
         api_key = ""
     elif not api_key:
         logger.warning(
-            "SIMBA_API_KEY is not set; all API calls will return an authentication error. "
-            "This MCP server requires a Simba account. "
-            "Request an account at https://demo.simba-mmm.com/users/signup "
-            "(new accounts require team approval), then create a key under "
-            "Profile > API Keys. Prefer a walkthrough? Book a demo: https://calendly.com/niall-oulton"
+            "SIMBA_API_KEY is not set; all API calls will return an authentication error. %s",
+            AUTH_HELP,
         )
     client = SimbaAPIClient(
         base_url,

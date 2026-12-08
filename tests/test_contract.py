@@ -15,6 +15,7 @@ optimizer, scenario and project routes), reviewed 2026-08-26.
 """
 
 import inspect
+from pathlib import Path
 
 from simba_mcp import api_client, server
 
@@ -425,3 +426,12 @@ class TestContract:
         for help_text in (api_client.AUTH_HELP, api_client.HTTP_AUTH_HELP):
             assert "require team approval" in help_text
             assert "no approval step" not in help_text.lower()
+            assert "https://calendly.com/1749-info/" in help_text
+            assert "niall-oulton" not in help_text.lower()
+
+        pkg_root = Path(api_client.__file__).resolve().parent
+        for py_file in pkg_root.rglob("*.py"):
+            text = py_file.read_text(encoding="utf-8")
+            assert "niall-oulton" not in text.lower(), (
+                f"Retired personal Calendly link found in {py_file.relative_to(pkg_root)}"
+            )
