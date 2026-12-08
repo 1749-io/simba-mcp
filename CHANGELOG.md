@@ -4,6 +4,12 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.18.8 (2026-12-08)
+
+### Changed
+
+- Pool and reuse one `httpx.AsyncClient` (with explicit connection limits and timeouts) in `BackendTokenVerifier`, close it cleanly on `app_lifespan` shutdown, and bound the positive token cache (`max_cache_entries=1024`) with expired-first and oldest-entry eviction (#136).
+
 ## 0.18.7 (2026-12-07)
 
 ### Added
