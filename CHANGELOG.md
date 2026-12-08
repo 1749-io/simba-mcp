@@ -4,6 +4,16 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.19.0 (2026-12-08)
+
+### Added
+
+- Add opt-in fail-closed hosted preference resolution (`SIMBA_MCP_PREFERENCES_FAIL_CLOSED`) restricting failed or invalid preference lookups to `read_only` tools, and honor admin-enforced `mcp_disabled` and `enforced_profile` fields returned by `GET /api/v1/mcp/preferences` (#139).
+
+### Changed
+
+- Replace the personal Calendly demo link in authentication help and startup warnings with the team booking link (`https://calendly.com/1749-info/`) (#138).
+
 ## 0.18.8 (2026-12-08)
 
 ### Changed
