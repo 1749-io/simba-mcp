@@ -298,3 +298,25 @@ async def get_data_report(
     if roles:
         params["roles"] = json.dumps(roles)
     return await _client(ctx).get_data_report(dataset_id, params)
+
+
+async def validate_dataset(
+    dataset_id: int,
+    ctx: Context[AppContext, Any] = None,
+) -> APIResult:
+    """Run deterministic Data Validator checks on a stored dataset before modeling.
+
+    Inspects the uploaded CSV (or saved pipeline output) for common MMM data issues
+    such as missing dates, duplicate periods, negative or constant columns, zero-spend
+    mismatches, collinearity, and extreme outliers. Runs deterministically in-process
+    with no side effects and requires the read:models scope.
+
+    Args:
+        dataset_id: The uploaded file id (from upload_data or list_uploads). Registered
+                    pipeline outputs are uploaded files too.
+
+    Returns {dataset_id, dataset_name, valid, report: {dataset, verdict, counts,
+    groups, overview, copy_text}}. Errors carry a code: dataset_not_found (404),
+    dataset_unreadable (400), or dataset_validation_failed (400).
+    """
+    return await _client(ctx).validate_dataset(dataset_id)
