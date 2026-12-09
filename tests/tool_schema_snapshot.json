@@ -695,6 +695,31 @@
         ],
         "default": null,
         "title": "Calibration"
+      },
+      "hierarchical": {
+        "default": false,
+        "title": "Hierarchical",
+        "type": "boolean"
+      },
+      "pooling": {
+        "default": "",
+        "title": "Pooling",
+        "type": "string"
+      },
+      "trademark_channels": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Trademark Channels"
       }
     },
     "required": [
@@ -1144,6 +1169,11 @@
       "granularity": {
         "default": "",
         "title": "Granularity",
+        "type": "string"
+      },
+      "group": {
+        "default": "",
+        "title": "Group",
         "type": "string"
       }
     },

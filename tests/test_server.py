@@ -183,6 +183,7 @@ class TestResultsSectionsDoc:
         "cohort_ledger",
         "model_config",
         "channel_map",
+        "hierarchical",
     ]
 
     def _description(self, name):

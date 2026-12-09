@@ -350,7 +350,10 @@ Args:
     uploaded_file_id: The file ID returned by upload_data.
     date_column: Name of the date column in the CSV.
     kpi_column: Name of the KPI/dependent variable column.
-    hierarchy_column: Name of the brand/segment column (must have exactly 1 unique value).
+    hierarchy_column: Name of the brand/segment column. Standard single-brand
+                      models require exactly 1 unique value; set
+                      hierarchical=True for multi-group panels (at least 2
+                      unique values).
     channels: List of channel definitions, each with keys: name, activity_column, spend_column.
               Example: [{"name": "TV", "activity_column": "tv_grps", "spend_column": "tv_spend"}]
     multiplier_column: Column to convert KPI to revenue. Defaults to kpi_column.
@@ -551,6 +554,21 @@ calibration: Optional lift-test calibration: likelihood observations the
     model under used_by and can't be deleted), build through a study
     recipe or a recipe draft that references the tests.
 
+hierarchical: Set True to fit one pooled native hierarchical MMM across
+    multiple groups in hierarchy_column (requires at least 2 unique values;
+    leave False for standard single-brand models). Hierarchical models do
+    not support channel_groups or lift-test calibration, and multiplicative
+    (link="log") hierarchical fits require attribution="removal_lift".
+pooling: Cross-group pooling mode for hierarchical models: "hierarchical"
+    (partial pooling, default), "tied" (shared parameters across groups),
+    or "none" (unpooled per group). Only valid when hierarchical=True
+    (rejected with HTTP 400 otherwise).
+trademark_channels: Optional list of shared corporate/trademark channel
+    names (matching channels[].name or activity_column) for hierarchical
+    models where one shared spend series lifts every group; at least one
+    non-trademark media channel must remain. Only valid when
+    hierarchical=True (rejected with HTTP 400 otherwise).
+
 Returns the model_hash for status polling.
 
 | Parameter | Type | Required | Default |
@@ -582,6 +600,9 @@ Returns the model_hash for status polling.
 | `reporting_kernel` | object (optional) |  | `null` |
 | `control_priors` | list of object (optional) |  | `null` |
 | `calibration` | object (optional) |  | `null` |
+| `hierarchical` | boolean |  | `false` |
+| `pooling` | string |  | `""` |
+| `trademark_channels` | list of string (optional) |  | `null` |
 
 ### `create_var_model`
 
@@ -1033,6 +1054,10 @@ Available sections:
   {channel, activity_column, spend_column} as configured at create time.
   This is the join key between channels[].name and the sections keyed by
   activity-column name (contributions, decay_curves, posterior_transforms).
+- hierarchical: present on native hierarchical multi-group models; carries
+  dim, groups, pooling, trademark_channels, and cross-group hyperparameter
+  and shrinkage summaries. Pass group="<group_name>" to slice per-group
+  results for one group.
 
 The response envelope includes `sections_available` — trust it over any
 hardcoded list if the server is newer than these docs.
@@ -1095,6 +1120,8 @@ Args:
     start: Optional window start (YYYY-MM-DD), inclusive.
     end: Optional window end (YYYY-MM-DD), inclusive.
     granularity: Optional "native", "week", "month" or "quarter".
+    group: Optional group name on hierarchical models to retrieve a single
+           group's sliced results instead of the All-groups aggregate.
 
 | Parameter | Type | Required | Default |
 |---|---|---|---|
@@ -1107,6 +1134,7 @@ Args:
 | `start` | string |  | `""` |
 | `end` | string |  | `""` |
 | `granularity` | string |  | `""` |
+| `group` | string |  | `""` |
 
 ## Scenarios and optimization
 

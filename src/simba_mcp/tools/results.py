@@ -215,6 +215,7 @@ async def get_model_results(
     start: str = "",
     end: str = "",
     granularity: str = "",
+    group: str = "",
 ) -> APIResult:
     """Get results from a completed model.
 
@@ -334,6 +335,10 @@ async def get_model_results(
       {channel, activity_column, spend_column} as configured at create time.
       This is the join key between channels[].name and the sections keyed by
       activity-column name (contributions, decay_curves, posterior_transforms).
+    - hierarchical: present on native hierarchical multi-group models; carries
+      dim, groups, pooling, trademark_channels, and cross-group hyperparameter
+      and shrinkage summaries. Pass group="<group_name>" to slice per-group
+      results for one group.
 
     The response envelope includes `sections_available` — trust it over any
     hardcoded list if the server is newer than these docs.
@@ -396,11 +401,24 @@ async def get_model_results(
         start: Optional window start (YYYY-MM-DD), inclusive.
         end: Optional window end (YYYY-MM-DD), inclusive.
         granularity: Optional "native", "week", "month" or "quarter".
+        group: Optional group name on hierarchical models to retrieve a single
+               group's sliced results instead of the All-groups aggregate.
     """
     if max_response_bytes is not None and max_response_bytes < 1:
         return api_error(400, {"error": "max_response_bytes must be positive."})
-    window = {k: v for k, v in (("start", start), ("end", end), ("granularity", granularity)) if v}
-    res = await _client(ctx).get_model_results(model_hash, sections=sections, fmt=format, **window)
+    query_opts = {
+        k: v
+        for k, v in (
+            ("start", start),
+            ("end", end),
+            ("granularity", granularity),
+            ("group", group),
+        )
+        if v
+    }
+    res = await _client(ctx).get_model_results(
+        model_hash, sections=sections, fmt=format, **query_opts
+    )
     if res.get("_status_code", 200) >= 400:
         return res
     if format == "json" and (channels is not None or max_grid_points is not None):
