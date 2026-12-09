@@ -17,6 +17,9 @@ from .request_context import (
     is_valid_request_id,
     resolve_request_id,
 )
+from .request_context import (
+    bearer_token as _bearer_token,
+)
 
 
 def _http_mode(ctx=None) -> bool:
@@ -69,20 +72,6 @@ def _local_files_denial_reason(ctx=None) -> str | None:
         "csv_content instead, or set SIMBA_MCP_ALLOW_LOCAL_FILES=1 "
         "on the server if this is intentional."
     )
-
-
-def _bearer_token(ctx: Context[runtime.AppContext, Any]) -> str:
-    """The caller's bearer token from this request's Authorization header.
-
-    Returns "" when the header is absent or malformed, never a fallback
-    credential. Header lookup is case-insensitive (HTTP/2 lowercases).
-    """
-    value = header_value(extract_headers(ctx), "authorization")
-    if value:
-        scheme, _, token = value.partition(" ")
-        if scheme.lower() == "bearer" and token.strip():
-            return token.strip()
-    return ""
 
 
 def _page(limit=None, cursor=None, expand=None):

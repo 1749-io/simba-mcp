@@ -149,7 +149,7 @@ async def run(args):
         if rlc
         else role_tasks()
         if role
-        else tasks()
+        else tasks(include_hierarchical=args.case is not None)
     )
     if guidance_arms:
         if acceptance or diagnostic:

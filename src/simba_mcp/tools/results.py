@@ -405,7 +405,10 @@ async def get_model_results(
                group's sliced results instead of the All-groups aggregate.
     """
     if max_response_bytes is not None and max_response_bytes < 1:
-        return api_error(400, {"error": "max_response_bytes must be positive."})
+        return api_error(
+            400,
+            {"error": "max_response_bytes must be positive.", "constraint": "max_response_bytes"},
+        )
     query_opts = {
         k: v
         for k, v in (

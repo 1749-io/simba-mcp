@@ -50,6 +50,67 @@ def cases() -> list[Case]:
             "sampler": {"chains": 2, "tune": 100, "n_samples": 100},
         },
     }
+    panel_channels = [
+        {"name": "Search", "activity_column": "search_clicks", "spend_column": "search_spend"},
+        {"name": "Radio", "activity_column": "radio_spots", "spend_column": "radio_spend"},
+    ]
+    panel_args = {
+        "uploaded_file_id": 12,
+        "date_column": "week",
+        "kpi_column": "units",
+        "hierarchy_column": "region",
+        "channels": panel_channels,
+        "hierarchical": True,
+        "pooling": "tied",
+        "trademark_channels": ["radio_spots"],
+    }
+    panel_body = {
+        "data_source": {"uploaded_file_id": 12},
+        "date_column": "week",
+        "kpi_column": "units",
+        "hierarchy_column": "region",
+        "channels": panel_channels,
+        "control_columns": [],
+        "total_media_effect": "Other",
+        "config": {
+            "trend": False,
+            "seasonality": False,
+            "likelihood": "normal",
+            "hierarchical": True,
+            "pooling": "tied",
+            "trademark_channels": ["radio_spots"],
+        },
+    }
+    group_results = {
+        "model_hash": "panel-example",
+        "name": "Synthetic regions",
+        "status": "complete",
+        "model_type": "mmm",
+        "periodicity": "weekly",
+        "sections_available": ["channel_summary"],
+        "results": {
+            "channel_summary": [
+                {
+                    "Channel": "radio_spots",
+                    "channel": "Radio",
+                    "activity_column": "radio_spots",
+                    "Sales": 20.0,
+                    "Revenue": 20.0,
+                    "Spend": 10.0,
+                    "ROI": 2.0,
+                },
+                {
+                    "Channel": "search_clicks",
+                    "channel": "Search",
+                    "activity_column": "search_clicks",
+                    "Sales": 18.0,
+                    "Revenue": 18.0,
+                    "Spend": 6.0,
+                    "ROI": 3.0,
+                },
+            ]
+        },
+    }
     created = {"model_hash": "model-example", "status": "pending"}
     prior = {"channel": "Search", "mean": 0.2, "sd": 0.1}
     advanced_args = {**deepcopy(model_args), "priors": [prior]}
@@ -129,6 +190,56 @@ def cases() -> list[Case]:
                     created,
                 ),
                 step("get_model_status", {"model_hash": "model-example"}, [get_status()], status),
+            ],
+        ),
+        Case(
+            id="hierarchical_create_v1",
+            purpose="Queue one multi-region fit with tied pooling and one shared channel",
+            steps=[
+                step(
+                    "create_model",
+                    panel_args,
+                    [
+                        exchange(
+                            "POST",
+                            "/models",
+                            {"model_hash": "panel-example", "status": "pending"},
+                            panel_body,
+                            status=202,
+                        )
+                    ],
+                    {"model_hash": "panel-example", "status": "pending"},
+                )
+            ],
+        ),
+        Case(
+            id="hierarchical_group_results_v1",
+            purpose="Retrieve a single named region's summary with an exact group selector",
+            steps=[
+                step(
+                    "get_model_results",
+                    {
+                        "model_hash": "panel-example",
+                        "sections": "channel_summary",
+                        "group": "West/Coast",
+                    },
+                    [
+                        exchange(
+                            "GET",
+                            "/models/panel-example/results",
+                            group_results,
+                            query={
+                                "format": "json",
+                                "sections": "channel_summary",
+                                "group": "West/Coast",
+                            },
+                        )
+                    ],
+                    {
+                        "model_hash": "panel-example",
+                        "results": {"channel_summary": group_results["results"]["channel_summary"]},
+                    },
+                )
             ],
         ),
         Case(

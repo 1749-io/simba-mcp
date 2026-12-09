@@ -65,13 +65,32 @@ def json_lines_enabled(*, serving_http: bool = True) -> bool:
     return fmt == "json"
 
 
+class UnknownToolLogFilter(logging.Filter):
+    """Keep arbitrary search terms in unknown tool names out of the SDK diagnostic."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args
+        if (
+            record.msg == "Tool %r failed: %r"
+            and isinstance(args, tuple)
+            and len(args) == 2
+            and args[1] == f"Unknown tool: {args[0]}"
+        ):
+            record.msg = "Unknown tool requested."
+            record.args = ()
+        return True
+
+
 def build_logging_config(json_lines: bool) -> dict:
     """Return the single ``logging.config.dictConfig`` dictionary for MCP processes."""
     formatter = "json" if json_lines else "plain"
     return {
         "version": 1,
         "disable_existing_loggers": False,
-        "filters": {"context": {"()": "simba_mcp.request_context.ContextFilter"}},
+        "filters": {
+            "context": {"()": "simba_mcp.request_context.ContextFilter"},
+            "unknown_tool": {"()": "simba_mcp.logging_config.UnknownToolLogFilter"},
+        },
         "formatters": {
             "json": {"()": "simba_mcp.logging_config.JsonFormatter"},
             "plain": {"format": PLAIN_FORMAT},
@@ -89,6 +108,7 @@ def build_logging_config(json_lines: bool) -> dict:
             # Never log raw outbound backend URLs, paths, or query strings at INFO.
             "httpx": {"level": "WARNING"},
             "httpcore": {"level": "WARNING"},
+            "mcp.server.mcpserver.server": {"filters": ["unknown_tool"]},
         },
     }
 

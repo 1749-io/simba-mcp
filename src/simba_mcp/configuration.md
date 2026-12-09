@@ -71,6 +71,7 @@ policy from this document; none is recommended here.
 | `--host` | argument | `simba_mcp.__main__` | operator | process | default 0.0.0.0; unused for stdio |
 | `--port` | argument | `simba_mcp.__main__` | operator | process | default 8100; unused for stdio |
 | `SIMBA_MCP_ALLOW_LOCAL_FILES` | environment | `simba_mcp.auth` | operator | process | stdio allows by default; HTTP/SSE denies unless explicitly enabled |
+| `SIMBA_MCP_OUTCOMES_DIR` | environment | `simba_mcp.outcomes` | operator | hosted server workers | off by default |
 | `SIMBA_MCP_METRICS` | environment | `simba_mcp.telemetry` | operator | process, with a task-local override for embeddings and benchmarks | off unless the value is exactly stderr |
 | `SIMBA_MCP_LOG_FORMAT` | environment | `simba_mcp.logging_config` | operator | process | default json in hosted HTTP mode; plain text in stdio mode |
 | `MCP_SENTRY_DSN` | environment | `simba_mcp.error_tracking` | operator | process (ASGI HTTP mode only) | off unless set (or SENTRY_DSN is set) and sentry-sdk is installed |
@@ -191,6 +192,14 @@ policy from this document; none is recommended here.
 - Resolution: 1, true or yes allows. 0, false or no denies. Any other value follows the transport default.
 - Authority: Operator. A caller cannot enable the server filesystem from a tool argument.
 - Evidence: Network default is deny because the path is the server's, not the caller's.
+
+### `SIMBA_MCP_OUTCOMES_DIR`
+
+- Purpose: Record allowlisted hosted tool outcomes in a private local directory.
+- Lifecycle: Read on server creation. Restart workers to change it.
+- Resolution: Set a dedicated owner-only directory on shared local disk.
+- Authority: Operator. Requires restricted filesystem access.
+- Evidence: DNT: 1 opts a request out of collection. A short-lived secure cookie can associate calls after initialization. Calls without a valid receipt remain unlinked. Dated records expire after 65 days of active collection.
 
 ### `SIMBA_MCP_METRICS`
 

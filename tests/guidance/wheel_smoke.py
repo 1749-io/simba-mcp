@@ -48,6 +48,15 @@ def main():
 
     anyio.run(verify_role)
 
+    baseline = files("simba_mcp.evaluation").joinpath("baseline")
+    for name in ("tool_schema_snapshot.json", "tools.md", "tools-compact.md"):
+        assert baseline.joinpath(name).is_file()
+    for topic in guidance.MANIFEST["topics"].values():
+        for section, source in topic["sections"].items():
+            relative = "SKILL.md" if section == "entrypoint" else f"references/{section}.md"
+            released = baseline.joinpath("skills", topic["skill"], relative)
+            assert released.read_bytes() == guidance.CONTENT.joinpath(source).read_bytes()
+
     html = files("simba_mcp").joinpath("ui/charts.html").read_text(encoding="utf-8")
     assert "ui/initialize" in html
     assert len(html.encode("utf-8")) <= 30_000
