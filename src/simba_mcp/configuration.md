@@ -258,7 +258,7 @@ policy from this document; none is recommended here.
 
 ## Per-call result arguments
 
-`get_model_results` accepts `model_hash`, `sections`, `format`, `channels`, `max_grid_points`, `max_response_bytes`, `start`, `end`, `granularity`. `ctx` is framework context, not a caller setting.
+`get_model_results` accepts `model_hash`, `sections`, `format`, `channels`, `max_grid_points`, `max_response_bytes`, `start`, `end`, `granularity`, `group`. `ctx` is framework context, not a caller setting.
 `max_response_bytes`, when present, rejects an oversize MCP payload. It does not
 limit the backend download and cannot raise `SIMBA_API_MAX_ENCODED_BYTES` or
 `SIMBA_API_MAX_DECODED_BYTES`. Channel, grid, section and window arguments select

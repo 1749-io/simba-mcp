@@ -573,11 +573,17 @@ class SimbaAPIClient:
         start: str = "",
         end: str = "",
         granularity: str = "",
+        group: str = "",
     ) -> dict:
         params: dict[str, str] = {"format": fmt}
         if sections:
             params["sections"] = sections
-        for key, value in (("start", start), ("end", end), ("granularity", granularity)):
+        for key, value in (
+            ("start", start),
+            ("end", end),
+            ("granularity", granularity),
+            ("group", group),
+        ):
             if value:
                 params[key] = value
         return await self._request(

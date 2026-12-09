@@ -21,8 +21,15 @@
 ## 2. Create
 
 - Minimal call: `uploaded_file_id`, `date_column`, `kpi_column`,
-  `hierarchy_column` (exactly 1 unique value), `channels`
-  ([{name, activity_column, spend_column}]).
+  `hierarchy_column` (1 unique value for standard models; at least 2 unique
+  values when `hierarchical=true`), `channels`
+  ([{name, activity_column, spend_column}]). For multi-group panels, set
+  `hierarchical=true`, optional `pooling` (`"hierarchical"`, `"tied"`, or
+  `"none"`), and optional `trademark_channels` for shared spend drivers
+  (both `pooling` and `trademark_channels` are rejected with HTTP 400 unless
+  `hierarchical=true`; hierarchical models do not support `channel_groups` or
+  lift-test `calibration`, require `attribution="removal_lift"` under
+  `link="log"`, and must keep at least one non-trademark channel).
 - Decide **at create time** if profit analysis is ever wanted: pass
   `operating_margin` (scalar fraction) or `operating_margin_column`. These
   are TOP-LEVEL parameters; a margin key placed inside `config` is

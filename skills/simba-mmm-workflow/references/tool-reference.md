@@ -15,7 +15,10 @@ Args:
     uploaded_file_id: The file ID returned by upload_data.
     date_column: Name of the date column in the CSV.
     kpi_column: Name of the KPI/dependent variable column.
-    hierarchy_column: Name of the brand/segment column (must have exactly 1 unique value).
+    hierarchy_column: Name of the brand/segment column. Standard single-brand
+                      models require exactly 1 unique value; set
+                      hierarchical=True for multi-group panels (at least 2
+                      unique values).
     channels: List of channel definitions, each with keys: name, activity_column, spend_column.
               Example: [{"name": "TV", "activity_column": "tv_grps", "spend_column": "tv_spend"}]
     multiplier_column: Column to convert KPI to revenue. Defaults to kpi_column.
@@ -215,5 +218,20 @@ calibration: Optional lift-test calibration: likelihood observations the
     link to the tests. To keep that lineage (the test then lists the
     model under used_by and can't be deleted), build through a study
     recipe or a recipe draft that references the tests.
+
+hierarchical: Set True to fit one pooled native hierarchical MMM across
+    multiple groups in hierarchy_column (requires at least 2 unique values;
+    leave False for standard single-brand models). Hierarchical models do
+    not support channel_groups or lift-test calibration, and multiplicative
+    (link="log") hierarchical fits require attribution="removal_lift".
+pooling: Cross-group pooling mode for hierarchical models: "hierarchical"
+    (partial pooling, default), "tied" (shared parameters across groups),
+    or "none" (unpooled per group). Only valid when hierarchical=True
+    (rejected with HTTP 400 otherwise).
+trademark_channels: Optional list of shared corporate/trademark channel
+    names (matching channels[].name or activity_column) for hierarchical
+    models where one shared spend series lifts every group; at least one
+    non-trademark media channel must remain. Only valid when
+    hierarchical=True (rejected with HTTP 400 otherwise).
 
 Returns the model_hash for status polling.

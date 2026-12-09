@@ -88,6 +88,9 @@ CONTRACT = {
         "config.sampler": "create_model.sampler",
         "config.reporting_kernel": "create_model.reporting_kernel",
         "config.currency": "create_model.currency",
+        "config.hierarchical": "create_model.hierarchical",
+        "config.pooling": "create_model.pooling",
+        "config.trademark_channels": "create_model.trademark_channels",
         "operating_margin": "create_model.operating_margin",
         "operating_margin_column": "create_model.operating_margin_column",
         "name": "create_model.name",
@@ -157,6 +160,7 @@ CONTRACT = {
         "start": "get_model_results.start",
         "end": "get_model_results.end",
         "granularity": "get_model_results.granularity",
+        "group": "get_model_results.group",
     },
     "POST /api/v1/models/{hash}/optimize": {
         "total_budget": "run_optimizer.total_budget",
@@ -422,6 +426,9 @@ class TestContract:
         assert '"quantile"' in doc and "HTTP 400" in doc
         assert "rejected with HTTP 400" in doc
         assert "margin key inside" in doc
+        assert "at least 2" in doc and "hierarchical=True" in doc
+        assert "Only valid when hierarchical=True" in doc
+        assert "trademark_channels" in doc
 
         for help_text in (api_client.AUTH_HELP, api_client.HTTP_AUTH_HELP):
             assert "require team approval" in help_text

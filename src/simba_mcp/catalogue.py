@@ -20,7 +20,10 @@ state and can consume fitting resources. Poll get_model_status with backoff; ins
 get_model on failure. Reconcile an uncertain submission before repeating a write.
 
 Required: uploaded_file_id, date_column, kpi_column, hierarchy_column (one unique
-value), channels=[{name, activity_column, spend_column}]. Use exact dataset columns.
+value for standard models, or >= 2 values when hierarchical=true),
+channels=[{name, activity_column, spend_column}]. Use exact dataset columns.
+For hierarchical panels set hierarchical=true, optional pooling (hierarchical,
+tied, or none), and optional trademark_channels for shared corporate spend.
 For new data validate get_data_schema first. Supply requested settings explicitly;
 never drop unsupported settings to make a fit succeed. Unspecified priors use smart
 defaults based on configured assumptions, not independent scientific evidence.
@@ -89,6 +92,8 @@ financials is absent for marginless models; operating_margin_series is a date-ke
 dict. cohort_ledger and long_run_rollup require available saved artifacts. A missing
 VAR link is not a zero long-term effect; check rollup coverage and channel mapping.
 model_config reports effective inputs and priors_resolved, including accepted_not_used.
+For hierarchical models, read the hierarchical section for group names and pooling
+summaries, and pass group="<name>" to slice results for a single group.
 On refusal follow the structured next action, narrow deliberately rather than
 silently losing evidence. Full section/filter/export semantics:
 get_workflow_guidance(topic=results, section=tool-reference).""",
