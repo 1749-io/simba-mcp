@@ -52,6 +52,9 @@ CONTRACT = {
         "metrics": "get_data_report.metrics",
         "roles": "get_data_report.roles",
     },
+    "GET /api/v1/datasets/{id}/validate": {
+        "dataset_id": "validate_dataset.dataset_id",
+    },
     "GET /api/v1/ingest": {
         "limit": "list_uploads.limit",
         "offset": "list_uploads.offset",

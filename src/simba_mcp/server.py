@@ -50,6 +50,7 @@ from .tools.data import (
     run_pipeline,
     set_pipeline_schedule,
     upload_data,
+    validate_dataset,
 )
 from .tools.drafts import (
     create_recipe_draft,
@@ -279,6 +280,7 @@ TOOLS = (
     get_backend_capabilities,
     get_data_schema,
     get_data_report,
+    validate_dataset,
     upload_data,
     list_pipeline_versions,
     list_pipelines,
@@ -542,5 +544,6 @@ __all__ = [
     "update_run",
     "update_study",
     "upload_data",
+    "validate_dataset",
     "validate_study_recipe",
 ]

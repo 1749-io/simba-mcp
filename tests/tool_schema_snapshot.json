@@ -75,6 +75,19 @@
     "title": "get_data_reportArguments",
     "type": "object"
   },
+  "validate_dataset": {
+    "properties": {
+      "dataset_id": {
+        "title": "Dataset Id",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "dataset_id"
+    ],
+    "title": "validate_datasetArguments",
+    "type": "object"
+  },
   "upload_data": {
     "properties": {
       "csv_content": {
@@ -2768,6 +2781,14 @@
             ],
             "type": "object"
           },
+          "incrementality_tests": {
+            "description": "Optional recorded incrementality tests by reference ({test_id, version?, channel?, confirm_kpi?}); each is derived against every prepared brand's own data when the draft is published, and the revision records which test versions it used. A test that can't calibrate a brand fails publication with its reason.",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
           "schema_version": {
             "enum": [
               1
@@ -2898,14 +2919,6 @@
                 "type": "object"
               }
             ]
-          },
-          "incrementality_tests": {
-            "description": "Optional recorded incrementality tests by reference ({test_id, version?, channel?, confirm_kpi?}); each is derived against every prepared brand's own data when the draft is published, and the revision records which test versions it used. A test that can't calibrate a brand fails publication with its reason.",
-            "items": {
-              "type": "object"
-            },
-            "maxItems": 50,
-            "type": "array"
           }
         },
         "required": [
@@ -3058,6 +3071,14 @@
             ],
             "type": "object"
           },
+          "incrementality_tests": {
+            "description": "Optional recorded incrementality tests by reference ({test_id, version?, channel?, confirm_kpi?}); each is derived against every prepared brand's own data when the draft is published, and the revision records which test versions it used. A test that can't calibrate a brand fails publication with its reason.",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
           "schema_version": {
             "enum": [
               1
@@ -3188,14 +3209,6 @@
                 "type": "object"
               }
             ]
-          },
-          "incrementality_tests": {
-            "description": "Optional recorded incrementality tests by reference ({test_id, version?, channel?, confirm_kpi?}); each is derived against every prepared brand's own data when the draft is published, and the revision records which test versions it used. A test that can't calibrate a brand fails publication with its reason.",
-            "items": {
-              "type": "object"
-            },
-            "maxItems": 50,
-            "type": "array"
           }
         },
         "required": [
