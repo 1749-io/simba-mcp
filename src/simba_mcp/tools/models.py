@@ -648,16 +648,18 @@ async def get_model(
     model_hash: str,
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
-    """Get a model's metadata and configuration echo — works for EVERY status,
-    including failed models (unlike get_model_results, which needs 'complete').
+    """Get a model's metadata and configuration echo; works for EVERY status,
+    including failed and time-exceeded models (unlike get_model_results, which needs 'complete').
 
-    Use this to inspect what a model was configured with, why it failed, or
-    where it lives. Returns: id, model_hash, name, status, model_type
-    ("mmm"/"var"), hierarchy_value, periodicity, is_saved, project_id/name,
-    linked_var_model_hash, created_at/completed_at, error (the failure
-    message — non-null only when status is "failed"), and model_config (the
-    create-time configuration echo: data_source, columns, channels, priors
-    as resolved, and the config flags).
+    Use this to inspect what a model was configured with, why a model, optimizer,
+    or scenario run failed, or where it lives. Returns: id, model_hash, name,
+    status, model_type ("mmm"/"var"), hierarchy_value, periodicity, is_saved,
+    project_id/name, linked_var_model_hash, created_at/completed_at, error (the
+    failure message, non-null when status is "failed" or "time exceeded"),
+    optimizer_status, optimizer_error (non-null when the latest optimization
+    failed), scenario_error (non-null when the latest scenario prediction
+    failed), and model_config (the create-time configuration echo: data_source,
+    columns, channels, priors as resolved, and the config flags).
 
     NOTE: the echo omits a few accepted create_model inputs
     (operating_margin, annual_discount_rate, reporting_kernel) — absence
@@ -695,10 +697,13 @@ async def get_model_status(
     model_hash: str,
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
-    """Check the fitting progress of a model.
+    """Check the fitting progress and latest failure details of a model.
 
-    Returns status (pending/under way/complete/failed), progress percentage,
-    estimated time remaining, and timestamps. When supported by the backend,
+    Returns status (pending/under way/complete/failed/time exceeded), progress
+    percentage, estimated time remaining, timestamps, error (non-null when
+    status is "failed" or "time exceeded"), optimizer_status, optimizer_error
+    (non-null when the latest optimization failed), and scenario_error (non-null
+    when the latest scenario prediction failed). When supported by the backend,
     fit_liveness reports heartbeat age and the configured stall threshold in
     seconds, with last_heartbeat_at as Unix seconds. seconds_until_stall_threshold
     is time to the stale-heartbeat threshold, not fit ETA or an exact kill time.

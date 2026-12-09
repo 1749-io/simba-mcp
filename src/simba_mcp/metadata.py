@@ -14,6 +14,7 @@ READ_ONLY = frozenset(
         "list_recipe_drafts",
         "get_data_schema",
         "get_data_report",
+        "validate_dataset",
         "list_uploads",
         "get_upload",
         "list_models",

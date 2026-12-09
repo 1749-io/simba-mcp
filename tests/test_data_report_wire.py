@@ -169,3 +169,57 @@ def test_model_results_window_parameters(monkeypatch, window, expected):
     )
     sent = {k: v for k, v in seen["params"].items() if k in ("start", "end", "granularity")}
     assert sent == expected
+
+
+def test_validate_dataset_returns_deterministic_report(monkeypatch):
+    seen = {}
+    payload = {
+        "dataset_id": 7,
+        "dataset_name": "panel.csv",
+        "valid": False,
+        "report": {
+            "dataset": {"rows": 52, "columns": 6, "cadence": "weekly"},
+            "verdict": {"tone": "fix", "text": "Fix 1 thing before modeling."},
+            "counts": {"must_fix": 1, "worth_checking": 0, "looks_good": 0},
+            "groups": [
+                {
+                    "key": "must_fix",
+                    "title": "Fix before modeling",
+                    "findings": [
+                        {
+                            "id": "duplicate_dates",
+                            "title": "Duplicate dates",
+                            "columns": ["date"],
+                            "fix": "Aggregate duplicate dates.",
+                            "evidence": ["2024-01-01 appears twice"],
+                        }
+                    ],
+                }
+            ],
+            "overview": None,
+            "copy_text": "Data Validator report",
+        },
+    }
+
+    def handle(request):
+        seen["method"] = request.method
+        seen["path"] = request.url.path
+        return httpx.Response(200, json=payload)
+
+    result = _call(monkeypatch, handle, "validate_dataset", {"dataset_id": 7})
+    assert not result.get("isError", False)
+    assert result["structuredContent"] == payload
+    assert seen["method"] == "GET"
+    assert seen["path"].endswith("/api/v1/datasets/7/validate")
+
+
+def test_validate_dataset_errors_preserve_backend_code(monkeypatch):
+    def handle(request):
+        return httpx.Response(
+            404, json={"error": "Dataset 999 not found", "code": "dataset_not_found"}
+        )
+
+    result = _call(monkeypatch, handle, "validate_dataset", {"dataset_id": 999})
+    assert result["isError"] is True
+    body = result["structuredContent"]
+    assert body["_status_code"] == 404 and body["code"] == "dataset_not_found"
