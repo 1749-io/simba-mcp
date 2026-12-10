@@ -4,6 +4,12 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.21.0 (2026-12-10)
+
+### Added
+
+- Add opt-in hosted MCP outcome collection and evaluation scenarios for client workflows.
+
 ## 0.20.0 (2026-12-09)
 
 ### Added
