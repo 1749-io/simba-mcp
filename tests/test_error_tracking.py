@@ -128,6 +128,7 @@ def test_init_error_tracking_is_noop_without_dsn_and_uses_mcp_dsn_priority(monke
     monkeypatch.setitem(sys.modules, "sentry_sdk.integrations", fake_integrations)
     monkeypatch.setitem(sys.modules, "sentry_sdk.integrations.logging", fake_logging)
     monkeypatch.setitem(sys.modules, "sentry_sdk.integrations.starlette", fake_starlette)
+    monkeypatch.setattr(error_tracking, "version", lambda _package: "2.78.0")
     monkeypatch.setenv("SENTRY_DSN", "https://fallback@o1.ingest.de.sentry.io/1")
     monkeypatch.setenv("MCP_SENTRY_DSN", "https://mcp@o1.ingest.de.sentry.io/2")
     monkeypatch.setenv("ENVIRONMENT", "staging")

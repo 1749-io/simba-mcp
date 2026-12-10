@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+from importlib.metadata import version
 from typing import Any
 
 from .request_context import current_request_id, is_valid_request_id
@@ -43,7 +44,7 @@ _SECRET_KEY_PARTS = (
     "cookie",
     "auth",
 )
-# Exact key names that may carry caller arguments, dataset values, or response bodies.
+# Exact key names that carry caller payloads or HTTP query strings.
 _PAYLOAD_KEY_NAMES = frozenset(
     {
         "arguments",
@@ -54,6 +55,8 @@ _PAYLOAD_KEY_NAMES = frozenset(
         "payload",
         "request_body",
         "response_body",
+        "http.query",
+        "url.query",
     }
 )
 
@@ -159,6 +162,42 @@ def configured_dsn() -> str | None:
     return fallback_dsn or None
 
 
+def _drop_telemetry(_payload: Any, _hint: Any = None) -> None:
+    """Drop SDK signals that bypass the error-event scrubber."""
+
+
+def _sdk_privacy_options() -> dict[str, Any]:
+    if version("sentry-sdk").split(".", 1)[0] == "2":
+        return {"send_default_pii": False, "include_local_variables": False}
+
+    # SDK 3 collects several categories by default and sends non-error signals
+    # through separate hooks. Keep collection limited to scrubbed error events.
+    return {
+        "data_collection": {
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "off"}},
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+            "graphql": {"document": False, "variables": False},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "mcp": {"inputs": False, "outputs": False},
+            "database_query_data": False,
+            "queues": False,
+            "stack_frame_variables": False,
+            "frame_context_lines": 0,
+        },
+        "default_integrations": False,
+        "auto_enabling_integrations": False,
+        "attach_stacktrace": False,
+        "trace_propagation_targets": [],
+        "before_send_log": _drop_telemetry,
+        "before_send_metric": _drop_telemetry,
+        "before_send_span": _drop_telemetry,
+        "before_send_check_in": _drop_telemetry,
+    }
+
+
 def init_error_tracking(*, release: str | None = None, dsn: str | None = None) -> bool:
     """Initialize Sentry SDK once for hosted HTTP mode. Returns True if activated."""
     global _initialized
@@ -189,13 +228,12 @@ def init_error_tracking(*, release: str | None = None, dsn: str | None = None) -
         dsn=target_dsn,
         environment=environment,
         release=release or None,
-        send_default_pii=False,
         max_request_body_size="never",
-        include_local_variables=False,
         traces_sample_rate=0,
         auto_session_tracking=False,
         before_send=scrub_sentry_event,
         integrations=integrations,
+        **_sdk_privacy_options(),
     )
     _initialized = True
     logger.info("MCP error tracking enabled (environment=%s)", environment)
