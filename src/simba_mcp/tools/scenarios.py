@@ -20,6 +20,8 @@ async def run_optimizer(
     currency: str | None = None,
     objective: str = "revenue",
     forward_margin: float | None = None,
+    target_value: float | None = None,
+    min_budget: float | None = None,
     period_multiplier: list[float] | None = None,
     include_historical_effect: bool = True,
     enable_warm_start: bool = True,
@@ -31,14 +33,27 @@ async def run_optimizer(
     """Run budget optimization on a completed model.
 
     Finds the optimal budget allocation across channels to maximize
-    predicted revenue — or predicted PROFIT with objective="profit" —
-    within the given constraints.
+    predicted revenue, maximize predicted profit (objective="profit"),
+    or solve goal-seeking targets (objective="target_revenue" or
+    objective="target_roi") within the given constraints.
 
     PROFIT OBJECTIVE: objective="profit" requires a margin source. If the model
     was built with an operating margin, it is used automatically; otherwise you
     MUST pass forward_margin (e.g. 0.18 for an 18% margin) or the API returns an
     error. Result fields (Revenue, ROI, ExpectedResponse) are then on the profit
     basis.
+
+    GOAL-SEEKING TARGET OBJECTIVES:
+    - objective="target_revenue": finds the minimum feasible budget in
+      [min_budget, total_budget] whose optimal allocation reaches expected
+      incremental revenue >= target_value.
+    - objective="target_roi": finds the maximum feasible budget in
+      [min_budget, total_budget] whose optimal allocation maintains blended
+      ROI (Revenue / Spend) >= target_value.
+    For both target modes, total_budget acts as the budget ceiling, target_value
+    is required and must be positive, and optional min_budget sets a budget floor
+    strictly below total_budget. If the target is unattainable inside the budget
+    range, the run fails with achievable bounds rather than missing silently.
 
     IMPORTANT:
     - Channel names must exactly match model results (case-sensitive, space-sensitive).
@@ -81,10 +96,18 @@ async def run_optimizer(
                    of length num_periods with positive values. Get baseline CPM from
                    get_scenario_template (avg_cpu_by_channel field).
                    Example: {"TV_Impressions": [10.5, 10.5, 10.5, 10.5]}
-        objective: "revenue" (default) or "profit". See PROFIT OBJECTIVE above.
+        objective: "revenue" (default), "profit", "target_revenue", or
+                   "target_roi". See PROFIT OBJECTIVE and GOAL-SEEKING TARGET
+                   OBJECTIVES above.
         forward_margin: Decimal margin in (0, 1], e.g. 0.18 = 18%. Only used with
                        objective="profit"; required when the model has no stored
                        operating margin.
+        target_value: Positive numeric target required when objective is
+                     "target_revenue" (incremental revenue target in model
+                     currency) or "target_roi" (minimum blended ROI floor).
+                     Rejected for "revenue" and "profit".
+        min_budget: Optional non-negative budget floor strictly less than
+                   total_budget, only used with "target_revenue" or "target_roi".
         period_multiplier: Optional array of length num_periods converting KPI
                           units to revenue per period over the planning horizon
                           (mirrors the model's multiplier_column, e.g. price).
@@ -124,6 +147,10 @@ async def run_optimizer(
         payload["objective"] = objective
     if forward_margin is not None:
         payload["forward_margin"] = forward_margin
+    if target_value is not None:
+        payload["target_value"] = target_value
+    if min_budget is not None:
+        payload["min_budget"] = min_budget
     if period_multiplier is not None:
         payload["period_multiplier"] = period_multiplier
     if not include_historical_effect:

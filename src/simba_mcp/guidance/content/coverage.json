@@ -136,13 +136,14 @@
     "family": "campaign_budgets_marketer_reviewer",
     "tools": [
       "get_campaign_marginal_returns",
-      "recommend_campaign_budgets"
+      "recommend_campaign_budgets",
+      "recommend_campaign_bid_targets"
     ],
     "roles": [
       "marketer",
       "reviewer"
     ],
-    "reason": "Both evidence roles inspect marginal evidence and conditional read-only budget calculations. POST is read-only, not platform spend authority.",
+    "reason": "Both evidence roles inspect marginal evidence and conditional read-only budget or Target ROAS/CPA bidding calculations. POST is read-only, not platform spend or bid authority.",
     "guidance": [
       "campaigns"
     ],

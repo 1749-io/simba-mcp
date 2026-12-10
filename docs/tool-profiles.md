@@ -9,10 +9,10 @@ can narrow that view per caller. Neither grants backend permissions.
 
 | Profile | Current tools | Intended work |
 | --- | ---: | --- |
-| `full` | 95 | Mixed jobs and explicit fallback |
-| `data_scientist` | 95 | All data, modeling, Studies, review and planning work |
-| `marketer` | 55 | Actual-data/campaign reporting, saved evidence, comparisons, authorized plans and run curation |
-| `reviewer` | 51 | Scientific evidence/provenance, assessments, declarations and evidence-bound recommendations |
+| `full` | 96 | Mixed jobs and explicit fallback |
+| `data_scientist` | 96 | All data, modeling, Studies, review and planning work |
+| `marketer` | 56 | Actual-data/campaign reporting, saved evidence, comparisons, authorized plans and run curation |
+| `reviewer` | 52 | Scientific evidence/provenance, assessments, declarations and evidence-bound recommendations |
 
 <!-- current-role-coverage:end -->
 

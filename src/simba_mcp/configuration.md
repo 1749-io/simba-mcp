@@ -67,6 +67,7 @@ policy from this document; none is recommended here.
 | `GET /api/v1/mcp/preferences` | account preference | `simba_mcp.user_profiles` | authenticated user and administrators; backend owns persistence | hosted caller | default full; requires a supporting backend |
 | `SIMBA_MCP_PREFERENCES_FAIL_CLOSED` | environment | `simba_mcp.user_profiles` | operator | process (hosted HTTP mode) | off unless 1, true, yes or on |
 | `--profile` | argument | `simba_mcp.__main__` | operator | process | optional; absence leaves the environment or default |
+| `--demo` | argument | `simba_mcp.__main__` | operator | process | off by default |
 | `--transport` | argument | `simba_mcp.__main__` | operator | process | default stdio |
 | `--host` | argument | `simba_mcp.__main__` | operator | process | default 0.0.0.0; unused for stdio |
 | `--port` | argument | `simba_mcp.__main__` | operator | process | default 8100; unused for stdio |
@@ -160,6 +161,14 @@ policy from this document; none is recommended here.
 - Resolution: Wins over SIMBA_TOOL_PROFILE. Ignored by uvicorn simba_mcp.server:app.
 - Authority: Operator launch configuration.
 - Evidence: Same names as the environment variable.
+
+### `--demo`
+
+- Purpose: Launch the zero-auth read-only synthetic demo sandbox (offline fixtures, no API key or backend calls).
+- Lifecycle: Launch argument. Ignores SIMBA_API_KEY, SIMBA_API_URL, and --profile; registers strictly read-only demo tools.
+- Resolution: Overrides --profile and SIMBA_TOOL_PROFILE for that CLI process. Hosted ASGI equivalent is uvicorn simba_mcp.demo:app.
+- Authority: Operator. Agents cannot enable or disable demo mode.
+- Evidence: Zero-blast-radius read-only synthetic sandbox with 64 KiB HTTP body cap.
 
 ### `--transport`
 

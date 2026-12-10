@@ -47,6 +47,7 @@ READ_ONLY = frozenset(
         "get_campaign_incrementality",
         "get_campaign_marginal_returns",
         "recommend_campaign_budgets",
+        "recommend_campaign_bid_targets",
         "list_incrementality_tests",
         "recommend_incrementality_tests",
         "get_incrementality_test",
