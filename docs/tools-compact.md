@@ -398,11 +398,13 @@ Create and queue a Bayesian MMM fit; returns model_hash immediately. This writes
 state and can consume fitting resources. Poll get_model_status with backoff; inspect
 get_model on failure. Reconcile an uncertain submission before repeating a write.
 
-Required: uploaded_file_id, date_column, kpi_column, hierarchy_column (one unique
-value for standard models, or >= 2 values when hierarchical=true),
-channels=[{name, activity_column, spend_column}]. Use exact dataset columns.
-For hierarchical panels set hierarchical=true, optional pooling (hierarchical,
-tied, or none), and optional trademark_channels for shared corporate spend.
+Required: uploaded_file_id, date_column, kpi_column,
+channels=[{name, activity_column, spend_column?}]. Use exact dataset columns.
+Omit spend_column (or match activity_column) for spend-based media. Optional
+hierarchy_column (omit for single-series datasets; >= 2 unique values required
+when hierarchical=true). For hierarchical panels set hierarchical=true, optional
+pooling (hierarchical, tied, or none), and optional trademark_channels for shared
+corporate spend.
 For new data validate get_data_schema first. Supply requested settings explicitly;
 never drop unsupported settings to make a fit succeed. Unspecified priors use smart
 defaults based on configured assumptions, not independent scientific evidence.
@@ -426,7 +428,8 @@ overrides; read mmm/tool-reference for the complete parameter contract.
 link=log selects multiplicative modeling (defaults to aumann_shapley); non-removal_lift
 attribution requires log. Overlap under deprecated removal_lift is a reconciliation term, not a channel. For profit,
 operating_margin (fraction) or operating_margin_column belongs at the request root,
-not inside config. multiplier_column converts KPI units to revenue.
+not inside config. multiplier_column converts a volume KPI to revenue (may reuse a
+column from control_columns; omit for direct-revenue KPIs, defaulting to 1.0).
 control_columns selects exact controls; control_priors names control, not channel.
 Explicit control overrides require advertised support, enforced by this tool; use
 priors/conventions for transform units and family fields. Preserve requested settings.
@@ -443,8 +446,8 @@ Full guidance: get_workflow_guidance(topic=mmm, section=tool-reference).
 | `uploaded_file_id` | integer | yes |  |
 | `date_column` | string | yes |  |
 | `kpi_column` | string | yes |  |
-| `hierarchy_column` | string | yes |  |
 | `channels` | list of object | yes |  |
+| `hierarchy_column` | string |  | `""` |
 | `multiplier_column` | string |  | `""` |
 | `control_columns` | list of string (optional) |  | `null` |
 | `total_media_effect` | string |  | `"Other"` |
