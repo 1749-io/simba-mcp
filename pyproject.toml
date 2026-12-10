@@ -58,7 +58,7 @@ line-length = 100
 
 [project.optional-dependencies]
 performance = ["tiktoken>=0.12,<1"]
-telemetry = ["sentry-sdk>=2,<3"]
+telemetry = ["sentry-sdk>=2,<4"]
 dev = [
     "jsonschema>=4.20,<5",
     "pytest>=8.0",
