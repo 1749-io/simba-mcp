@@ -24,6 +24,7 @@ from .demo_fixtures import (
     build_model_config,
     build_model_results_full,
     build_optimizer_run,
+    build_scenario_run,
     compute_demo_bid_targets,
 )
 from .errors import api_error
@@ -294,7 +295,7 @@ class DemoSimbaAPIClient(SimbaAPIClient):
                     },
                     {
                         "run_id": DEMO_TARGET_OPT_RUN_ID,
-                        "label": "Q1 Target Revenue $900k (Synthetic)",
+                        "label": "Q1 Target Revenue $580k (Synthetic)",
                         "status": "complete",
                         "objective": "target_revenue",
                         "created_at": "2026-01-02T11:30:00Z",
@@ -335,17 +336,7 @@ class DemoSimbaAPIClient(SimbaAPIClient):
             f"/api/v1/models/{DEMO_MODEL_HASH}/scenario",
             f"/api/v1/models/{DEMO_MODEL_HASH}/scenario/runs/{DEMO_SCENARIO_RUN_ID}",
         ):
-            return {
-                "run_id": DEMO_SCENARIO_RUN_ID,
-                "model_hash": DEMO_MODEL_HASH,
-                "status": "complete",
-                "currency": DEMO_CURRENCY,
-                "predicted_total_revenue": 2584200.0,
-                "predicted_incremental_media_revenue": 782400.0,
-                "total_planned_spend": 250000.0,
-                "blended_roi": 3.1296,
-                "synthetic_demo": True,
-            }
+            return build_scenario_run()
 
         if path == "/api/v1/campaigns":
             return {
@@ -425,28 +416,31 @@ class DemoSimbaAPIClient(SimbaAPIClient):
                 "synthetic_demo": True,
             }
 
-        if path == "/api/v1/incrementality-tests":
+        if path in (
+            f"/api/v1/projects/{DEMO_PROJECT_ID}/incrementality-tests",
+            "/api/v1/incrementality-tests",
+        ):
+            demo_test = {
+                "id": "demo_test_1",
+                "name": "Q3 Paid Search Geo Holdout (Synthetic)",
+                "channel": "paid_search_clicks",
+                "status": "completed",
+                "start_date": "2025-07-07",
+                "end_date": "2025-08-03",
+                "incremental_revenue": 148000.0,
+                "spend": 42000.0,
+                "iroas": 3.52,
+                "synthetic_demo": True,
+            }
             return {
-                "tests": [
-                    {
-                        "id": 1,
-                        "name": "Q3 Paid Search Geo Holdout (Synthetic)",
-                        "channel": "paid_search_clicks",
-                        "status": "completed",
-                        "start_date": "2025-07-07",
-                        "end_date": "2025-08-03",
-                        "incremental_revenue": 148000.0,
-                        "spend": 42000.0,
-                        "iroas": 3.52,
-                        "synthetic_demo": True,
-                    }
-                ],
+                "items": [demo_test],
+                "next_cursor": None,
                 "synthetic_demo": True,
             }
 
-        if path == "/api/v1/incrementality-tests/1":
+        if path in ("/api/v1/incrementality-tests/demo_test_1", "/api/v1/incrementality-tests/1"):
             return {
-                "id": 1,
+                "id": "demo_test_1",
                 "name": "Q3 Paid Search Geo Holdout (Synthetic)",
                 "channel": "paid_search_clicks",
                 "status": "completed",

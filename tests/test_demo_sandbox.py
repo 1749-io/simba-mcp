@@ -116,6 +116,9 @@ def test_demo_asgi_app_works_without_auth_headers_end_to_end():
         opt_rows = opt["result"]["structuredContent"]["results"]
         total_row = next(r for r in opt_rows if r["Channel"] == "Total")
         assert total_row["Objective"] == "target_revenue"
+        assert total_row["TargetValue"] == 580000.0
+        assert total_row["Revenue"] >= total_row["TargetValue"]
+        assert total_row["TargetAchieved"] is True
         assert total_row["SolvedBudget"] == 218500.0
         assert DEMO_OPT_RUN_ID != DEMO_TARGET_OPT_RUN_ID
 
@@ -139,6 +142,57 @@ def test_demo_asgi_app_works_without_auth_headers_end_to_end():
         assert len(bids_body["rows"]) == 4
         assert all(r["recommended_target_platform_roas"] > 0 for r in bids_body["rows"])
         assert all(r["recommended_target_platform_cpa"] > 0 for r in bids_body["rows"])
+
+
+_DEMO_TOOL_CALL_ARGS: dict[str, dict] = {
+    "show_response_curves": {"model_hash": DEMO_MODEL_HASH},
+    "show_decomposition": {"model_hash": DEMO_MODEL_HASH},
+    "show_optimizer_allocation": {"model_hash": DEMO_MODEL_HASH, "run_id": DEMO_OPT_RUN_ID},
+    "get_workflow_guidance": {"topic": "results"},
+    "get_backend_capabilities": {},
+    "get_data_schema": {},
+    "get_data_report": {"dataset_id": 1},
+    "list_uploads": {},
+    "get_upload": {"file_id": 1},
+    "list_projects": {},
+    "list_models": {},
+    "get_model": {"model_hash": DEMO_MODEL_HASH},
+    "get_model_status": {"model_hash": DEMO_MODEL_HASH},
+    "get_model_results": {"model_hash": DEMO_MODEL_HASH, "sections": "channel_summary,financials"},
+    "get_contribution_groups": {"model_hash": DEMO_MODEL_HASH},
+    "list_runs": {"artifact": "optimizer", "model_hash": DEMO_MODEL_HASH},
+    "get_optimizer_results": {"model_hash": DEMO_MODEL_HASH, "run_id": DEMO_OPT_RUN_ID},
+    "get_scenario_results": {"model_hash": DEMO_MODEL_HASH},
+    "get_scenario_template": {"model_hash": DEMO_MODEL_HASH, "periods_forward": 4},
+    "list_campaigns": {"model_hash": DEMO_MODEL_HASH},
+    "get_campaign_report": {"model_hash": DEMO_MODEL_HASH},
+    "get_campaign_incrementality": {"model_hash": DEMO_MODEL_HASH},
+    "get_campaign_marginal_returns": {
+        "model_hash": DEMO_MODEL_HASH,
+        "start": "2025-11-01",
+        "end": "2025-12-22",
+    },
+    "recommend_campaign_bid_targets": {
+        "model_hash": DEMO_MODEL_HASH,
+        "observation_window": {"start": "2025-11-01", "end": "2025-12-22"},
+        "currency": "USD",
+        "target_iroas": 2.5,
+    },
+    "list_incrementality_tests": {"project_id": 1},
+    "get_incrementality_test": {"test_id": "demo_test_1"},
+    "recommend_incrementality_tests": {"model_hash": DEMO_MODEL_HASH},
+}
+
+
+def test_every_tool_in_demo_allowlist_succeeds_end_to_end():
+    assert set(_DEMO_TOOL_CALL_ARGS) == demo.DEMO_TOOL_NAMES
+    with TestClient(demo.create_demo_app()) as client:
+        for idx, (tool_name, args) in enumerate(sorted(_DEMO_TOOL_CALL_ARGS.items()), start=10):
+            res = _rpc(client, "tools/call", {"name": tool_name, "arguments": args}, req_id=idx)
+            result = res["result"]
+            assert not result.get("isError"), f"{tool_name} failed: {result}"
+            sc = result.get("structuredContent") or {}
+            assert sc.get("_status_code", 200) < 400, f"{tool_name} returned error: {sc}"
 
 
 @pytest.mark.parametrize(

@@ -199,6 +199,11 @@ def build_model_config() -> dict[str, Any]:
 
 
 def build_model_results_full() -> dict[str, Any]:
+    summary = build_channel_summary()
+    total_spend = sum(r["Spend"] for r in summary)
+    total_rev = sum(r["Revenue"] for r in summary)
+    blended_roi = round(total_rev / total_spend, 4) if total_spend > 0 else 0.0
+    operating_margin = 0.42
     return {
         "model_hash": DEMO_MODEL_HASH,
         "model_name": "Acme Retail MMM (Synthetic Demo)",
@@ -218,7 +223,7 @@ def build_model_results_full() -> dict[str, Any]:
             "model_config",
         ],
         "results": {
-            "channel_summary": build_channel_summary(),
+            "channel_summary": summary,
             "channel_map": build_channel_map(),
             "contributions": build_contributions(),
             "response_curves": build_response_curves(),
@@ -257,9 +262,9 @@ def build_model_results_full() -> dict[str, Any]:
             },
             "financials": {
                 "currency": DEMO_CURRENCY,
-                "operating_margin": 0.42,
-                "blended_media_roi": 2.93,
-                "blended_media_profit_roi": 1.23,
+                "operating_margin": operating_margin,
+                "blended_media_roi": blended_roi,
+                "blended_media_profit_roi": round(blended_roi * operating_margin, 4),
             },
             "model_config": build_model_config(),
         },
@@ -268,17 +273,18 @@ def build_model_results_full() -> dict[str, Any]:
 
 def build_optimizer_run(run_id: str = DEMO_OPT_RUN_ID) -> dict[str, Any]:
     if run_id == DEMO_TARGET_OPT_RUN_ID:
-        # Goal-seeking target_revenue run (minimum budget to reach $900,000 incremental revenue)
+        # Goal-seeking target_revenue run (minimum budget to reach $580,000 incremental revenue)
         alloc = {
             "paid_search_clicks": 92400.0,
             "paid_social_impressions": 68100.0,
             "video_impressions": 46500.0,
             "display_impressions": 11500.0,
         }
-        total_budget = 218500.0
+        total_budget = sum(alloc.values())
+        target_revenue = 580000.0
         inputs = {
             "objective": "target_revenue",
-            "target_value": 900000.0,
+            "target_value": target_revenue,
             "total_budget": 300000.0,
             "min_budget": 100000.0,
             "num_periods": 12,
@@ -286,17 +292,7 @@ def build_optimizer_run(run_id: str = DEMO_OPT_RUN_ID) -> dict[str, Any]:
             "currency": DEMO_CURRENCY,
             "planning_window": {"start": "2026-01-05", "end": "2026-03-23"},
         }
-        extra_cols = {
-            "Objective": "target_revenue",
-            "TargetValue": 900000.0,
-            "BudgetCeiling": 300000.0,
-            "BudgetFloor": 100000.0,
-            "SolvedBudget": total_budget,
-            "TargetAchieved": True,
-            "TargetStatus": "achieved",
-            "TargetIterations": 11,
-        }
-        label = "Q1 Target Revenue $900k (Synthetic)"
+        label = "Q1 Target Revenue $580k (Synthetic)"
     else:
         alloc = {
             "paid_search_clicks": 98500.0,
@@ -304,7 +300,8 @@ def build_optimizer_run(run_id: str = DEMO_OPT_RUN_ID) -> dict[str, Any]:
             "video_impressions": 62000.0,
             "display_impressions": 15000.0,
         }
-        total_budget = 250000.0
+        total_budget = sum(alloc.values())
+        target_revenue = None
         inputs = {
             "objective": "revenue",
             "total_budget": total_budget,
@@ -313,7 +310,6 @@ def build_optimizer_run(run_id: str = DEMO_OPT_RUN_ID) -> dict[str, Any]:
             "currency": DEMO_CURRENCY,
             "planning_window": {"start": "2026-01-05", "end": "2026-03-23"},
         }
-        extra_cols = {}
         label = "Q1 $250k Revenue Optimization (Synthetic)"
 
     hist_sum = sum(c["weekly_spend"] for c in _CHANNELS)
@@ -345,26 +341,38 @@ def build_optimizer_run(run_id: str = DEMO_OPT_RUN_ID) -> dict[str, Any]:
                 "HistoricalRevenue": hist_rev,
                 "HistoricalROI": round(hist_rev / hist_spend, 4),
                 "SpendShare": round(100.0 * opt_spend / total_budget, 2),
-                **extra_cols,
             }
         )
+    tot_opt_rev = round(tot_opt_rev, 2)
+    tot_hist_rev = round(tot_hist_rev, 2)
     rows.append(
         {
             "Channel": "Total",
             "OptimalSpend": total_budget,
             "HistoricalSpend": total_budget,
-            "Revenue": round(tot_opt_rev, 2),
+            "Revenue": tot_opt_rev,
             "ROI": round(tot_opt_rev / total_budget, 4),
             "ObjectiveMarginal": None,
             "MroiAtOptimized": None,
-            "OptimizedEvalRevenue": round(tot_opt_rev, 2),
+            "OptimizedEvalRevenue": tot_opt_rev,
             "OptimizedEvalROI": round(tot_opt_rev / total_budget, 4),
-            "HistoricalRevenue": round(tot_hist_rev, 2),
+            "HistoricalRevenue": tot_hist_rev,
             "HistoricalROI": round(tot_hist_rev / total_budget, 4),
             "SpendShare": 100.0,
-            **extra_cols,
         }
     )
+    if target_revenue is not None:
+        extra_cols = {
+            "Objective": "target_revenue",
+            "TargetValue": target_revenue,
+            "BudgetCeiling": 300000.0,
+            "BudgetFloor": 100000.0,
+            "SolvedBudget": total_budget,
+            "TargetAchieved": tot_opt_rev >= target_revenue,
+            "TargetStatus": "achieved" if tot_opt_rev >= target_revenue else "unmet",
+            "TargetIterations": 11,
+        }
+        rows = [{**row, **extra_cols} for row in rows]
     return {
         "run_id": run_id,
         "model_hash": DEMO_MODEL_HASH,
@@ -374,6 +382,32 @@ def build_optimizer_run(run_id: str = DEMO_OPT_RUN_ID) -> dict[str, Any]:
         "created_at": "2026-01-02T10:00:00Z",
         "inputs": inputs,
         "results": rows,
+        "synthetic_demo": True,
+    }
+
+
+def build_scenario_run() -> dict[str, Any]:
+    """Build a self-consistent 12-week scenario run directly from the demo curves."""
+    alloc = {
+        "paid_search_clicks": 95000.0,
+        "paid_social_impressions": 72000.0,
+        "video_impressions": 68000.0,
+        "display_impressions": 15000.0,
+    }
+    total_spend = sum(alloc.values())
+    inc_rev = round(
+        sum(_weekly_rev(c, alloc[c["activity_column"]] / 12.0) * 12.0 for c in _CHANNELS), 2
+    )
+    base_rev = 1740000.0
+    return {
+        "run_id": DEMO_SCENARIO_RUN_ID,
+        "model_hash": DEMO_MODEL_HASH,
+        "status": "complete",
+        "currency": DEMO_CURRENCY,
+        "predicted_total_revenue": round(base_rev + inc_rev, 2),
+        "predicted_incremental_media_revenue": inc_rev,
+        "total_planned_spend": total_spend,
+        "blended_roi": round(inc_rev / total_spend, 4),
         "synthetic_demo": True,
     }
 
@@ -558,6 +592,14 @@ def compute_demo_bid_targets(body: dict[str, Any]) -> dict[str, Any]:
     max_step = max(0.0, min(1.0, max_step))
 
     ch_lookup = {c["channel"]: c for c in inc["channels"]}
+    unknown_channels = sorted(set(ch_targets) - set(ch_lookup))
+    if unknown_channels:
+        return {
+            "error": f"Unknown demo channel(s): {', '.join(unknown_channels)}.",
+            "code": "unknown_channel",
+            "available_channels": sorted(ch_lookup),
+            "_status_code": 400,
+        }
     out_rows = []
     out_channels = []
     for ch_key, ch_info in ch_lookup.items():
