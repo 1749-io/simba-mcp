@@ -13,7 +13,7 @@ from typing import Any, ClassVar
 
 import httpx
 
-from . import telemetry
+from . import outcomes, telemetry
 from .errors import api_error
 from .request_budget import (
     RequestAdmission,
@@ -423,6 +423,8 @@ class SimbaAPIClient:
         # raising: SDK v2 masks unexpected exceptions to an info-free
         # "Error executing tool ..." at the client, which would hide the most
         # plausible production failure (backend unreachable during a deploy).
+        if isinstance(last_exc, httpx.TimeoutException):
+            outcomes.record_exception(timeout=True)
         return api_error(
             503,
             {

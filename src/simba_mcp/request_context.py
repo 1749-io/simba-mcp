@@ -73,6 +73,20 @@ def header_value(headers: Mapping[str, str] | None, name: str) -> str:
     return ""
 
 
+def bearer_token(ctx: Any) -> str:
+    """The caller's bearer token from this request's Authorization header.
+
+    Returns "" when the header is absent or malformed, never a fallback
+    credential. Header lookup is case-insensitive (HTTP/2 lowercases).
+    """
+    value = header_value(extract_headers(ctx), "authorization")
+    if value:
+        scheme, _, token = value.partition(" ")
+        if scheme.lower() == "bearer" and token.strip():
+            return token.strip()
+    return ""
+
+
 def resolve_request_id(headers: Mapping[str, str] | None) -> str:
     """Keep a valid inbound X-Request-ID header, otherwise mint a fresh 32-hex ID."""
     inbound = header_value(headers, REQUEST_ID_HEADER).strip()

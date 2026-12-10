@@ -9,7 +9,7 @@ from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import CallToolResult, TextContent
 from pydantic import ValidationError
 
-from . import error_tracking, runtime, telemetry
+from . import error_tracking, outcomes, runtime, telemetry
 from .auth import _bearer_token, _client, _local_files_allowed
 from .catalogue import description_for
 from .errors import api_error
@@ -186,10 +186,14 @@ class SimbaMCPServer(MCPServer):
     `_wire_errors` wraps tool bodies and so never sees it (simba-mcp#26)."""
 
     _simba_http_mode = False
+    _simba_outcomes_enabled = False
 
     def streamable_http_app(self, **kwargs):
         self._simba_http_mode = True
-        return super().streamable_http_app(**kwargs)
+        app = super().streamable_http_app(**kwargs)
+        if self._simba_outcomes_enabled:
+            app.add_middleware(outcomes.OutcomeCookieMiddleware)
+        return app
 
     def sse_app(self, **kwargs):
         self._simba_http_mode = True
@@ -221,6 +225,7 @@ class SimbaMCPServer(MCPServer):
         with telemetry.observe(name if name in _TOOL_NAMES else "other", sink) as observation:
             result = await self._call_tool(name, arguments, context)
             observation.result(result)
+            outcomes.record_response_bytes(observation.event["call_tool_result_json_bytes"])
             return result
 
     async def _call_tool(self, name, arguments, context=None):
@@ -229,6 +234,7 @@ class SimbaMCPServer(MCPServer):
             return await super().call_tool(name, arguments, context)
         except ToolError as exc:
             if isinstance(exc, UnexpectedToolError):
+                outcomes.record_exception()
                 error_tracking.capture_unexpected_tool_error(
                     exc.__cause__ or exc, tool_name=safe_tool
                 )
@@ -237,6 +243,7 @@ class SimbaMCPServer(MCPServer):
                 return _argument_refusal(name, exc.__cause__)
             raise
         except Exception as exc:
+            outcomes.record_exception()
             error_tracking.capture_unexpected_tool_error(exc, tool_name=safe_tool)
             raise
 
@@ -421,7 +428,11 @@ def create_server(description_mode: str = "legacy", *, profile: str = "full") ->
     # so the kwargs are byte-identical to today's.
     options.update(server_auth_options(os.environ.get("SIMBA_API_URL", "http://localhost:5005")))
     options["extensions"] = [chart_apps()]
+    observer = outcomes.configured_middleware(_TOOL_NAMES, profile, options["version"])
+    if observer is not None:
+        options["middleware"] = [observer, *options["middleware"]]
     instance = SimbaMCPServer(**options)
+    instance._simba_outcomes_enabled = observer is not None
     for tool in selected:
         instance.add_tool(
             _wire_errors(tool),

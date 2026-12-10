@@ -1,6 +1,6 @@
 [project]
 name = "simba-mcp"
-version = "0.20.0"
+version = "0.21.0"
 description = "Connect AI assistants and AI agents to Simba, the Bayesian marketing measurement platform."
 readme = "README.md"
 license = "MIT"
@@ -40,6 +40,14 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/simba_mcp"]
+
+# Ship the reviewed, public release references alongside the runtime catalogue so an
+# offline installation can verify the exact release without fetching a source branch.
+[tool.hatch.build.targets.wheel.force-include]
+"tests/tool_schema_snapshot.json" = "simba_mcp/evaluation/baseline/tool_schema_snapshot.json"
+"docs/tools.md" = "simba_mcp/evaluation/baseline/tools.md"
+"docs/tools-compact.md" = "simba_mcp/evaluation/baseline/tools-compact.md"
+"skills" = "simba_mcp/evaluation/baseline/skills"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

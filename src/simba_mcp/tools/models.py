@@ -344,10 +344,11 @@ async def create_model(
             return api_error(
                 400,
                 {
+                    "constraint": "pooling",
                     "error": (
                         f"Unsupported pooling '{pooling}'. Choose one of "
                         "'hierarchical', 'tied', or 'none'."
-                    )
+                    ),
                 },
             )
         payload["config"]["pooling"] = norm_pooling

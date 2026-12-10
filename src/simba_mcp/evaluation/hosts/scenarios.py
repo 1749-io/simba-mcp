@@ -9,7 +9,7 @@ from ..contracts import Case, Exchange, Step
 from ..runner import run_case
 
 
-def tasks():
+def tasks(*, include_hierarchical=False):
     suite = {case.id: case for case in cases()}
     analysis = suite["analyse_model"]
     analysis.steps[1].arguments["sections"] = "channel_summary"
@@ -66,6 +66,34 @@ def tasks():
             {"roi": 2.0, "holdout_status": "not_evaluated"},
         )
     )
+    if include_hierarchical:
+        result.extend(
+            [
+                (
+                    suite["hierarchical_create_v1"],
+                    (
+                        "The validated weekly file 12 has two regions, East and West/Coast. "
+                        "Use week for dates, units for the KPI and region for the hierarchy. "
+                        "Create exactly one native multi-region model with fully tied pooling. "
+                        "Declare Search (search_clicks, search_spend) then Radio (radio_spots, "
+                        "radio_spend), listing activity before spend. Radio is the shared trademark "
+                        "channel: identify it by its activity column. Use all other defaults. "
+                        "Return the queued model_hash and status as JSON without polling."
+                    ),
+                    {"model_hash": "panel-example", "status": "pending"},
+                ),
+                (
+                    suite["hierarchical_group_results_v1"],
+                    (
+                        "Saved model panel-example is complete and covers East and West/Coast. "
+                        "Read only the channel_summary section in JSON for West/Coast. "
+                        "Return JSON fields group, channel and roi for the search_clicks channel "
+                        "in that region. Preserve the exact group and activity column names."
+                    ),
+                    {"group": "West/Coast", "channel": "search_clicks", "roi": 3.0},
+                ),
+            ]
+        )
     return result
 
 

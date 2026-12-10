@@ -32,6 +32,8 @@ Unexpected writes, request mismatches and unconsumed expected requests fail.
 | --- | --- |
 | analyse_model | Status then results, exact activity keys, units, intervals, distinct ROI and contribution fields |
 | create_mmm | Requested sampler and column settings, one creation then status |
+| hierarchical_create_v1 | One native multi-region model with tied pooling and one shared trademark channel |
+| hierarchical_group_results_v1 | A single region's channel summary, including an exact group name containing a slash |
 | advanced_priors | Explicit channel priors forwarded unchanged |
 | optimiser_setup | Currency budget, percentage bounds, period arrays and profit objective |
 | draft_edit | Creation and versioned update preserve nested authoring fields; no implicit publication/fit |
@@ -64,6 +66,17 @@ transport framing bytes are null with an explicit reason. Zero discovery calls
 means the script invokes tools directly, not that an agent discovered them for
 free. Use `simba_mcp.performance` for actual catalogue measurements and
 `simba_mcp.benchmark` for instrumentation overhead comparisons.
+
+## Hierarchical host tasks
+
+The paired host harness accepts `--case hierarchical_create_v1` and
+`--case hierarchical_group_results_v1`. Select a case explicitly when running
+a budgeted comparison. This keeps the historical default and role cohorts
+reproducible. Each task uses the same synthetic HTTP exchanges as its deterministic
+case. The first requires a single accepted submission with tied pooling and
+one shared channel. The second requires the named group's summary and the ROI
+for Search (18 revenue / 6 spend = 3). Reading another region or the aggregate
+fails the request check, even if the final answer happens to match.
 
 ## Optional host-side evidence
 

@@ -14,6 +14,7 @@ from types import SimpleNamespace
 
 from mcp.types import CallToolResult, TextContent
 
+from . import outcomes
 from .auth import _bearer_token
 from .errors import api_error
 from .profiles import EVIDENCE, PROFILE_NAMES, PROFILES
@@ -241,6 +242,7 @@ class UserProfileMiddleware:
                     return await call_next(ctx)
                 decision = _ProfileDecision(profile=READ_ONLY_PROFILE, fail_closed_fallback=True)
 
+        outcomes.record_profile("disabled" if decision.disabled else decision.profile)
         if decision.disabled:
             if ctx.method == "tools/call":
                 params = ctx.params

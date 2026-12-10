@@ -232,6 +232,19 @@ def controls():
             "evidence": "Network default is deny because the path is the server's, not the caller's.",
         },
         {
+            "identity": "SIMBA_MCP_OUTCOMES_DIR",
+            "kind": "environment",
+            "owner_module": "simba_mcp.outcomes",
+            "purpose": "Record allowlisted hosted tool outcomes in a private local directory.",
+            "owner": "operator",
+            "scope": "hosted server workers",
+            "state": "off by default",
+            "lifecycle": "Read on server creation. Restart workers to change it.",
+            "precedence": "Set a dedicated owner-only directory on shared local disk.",
+            "authority": "Operator. Requires restricted filesystem access.",
+            "evidence": "DNT: 1 opts a request out of collection. A short-lived secure cookie can associate calls after initialization. Calls without a valid receipt remain unlinked. Dated records expire after 65 days of active collection.",
+        },
+        {
             "identity": "SIMBA_MCP_METRICS",
             "kind": "environment",
             "owner_module": "simba_mcp.telemetry",
@@ -524,6 +537,9 @@ def effective_configuration(argv: argparse.Namespace | None = None) -> dict:
     network = serving_http and args.deployment == "cli"
     return {
         "deployment": args.deployment,
+        "hosted_outcomes": {
+            "enabled": serving_http and bool(os.environ.get("SIMBA_MCP_OUTCOMES_DIR"))
+        },
         "transport": {
             "value": "asgi-streamable-http" if args.deployment == "asgi" else args.transport,
             "source": "asgi" if args.deployment == "asgi" else "argument",

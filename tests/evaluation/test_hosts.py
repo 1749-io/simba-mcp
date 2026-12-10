@@ -539,3 +539,60 @@ async def test_role_cli_pairs_identical_tasks_and_alternates_order(tmp_path, mon
     assert len(requests[0]["tools"]) > len(requests[2]["tools"])
     assert report["budget"]["prior"] == 7
     assert report["budget"]["charged"] > 0 and report["budget"]["reserved"] == 0
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("case_id", "changed_arguments", "wrong_roi"),
+    [
+        ("hierarchical_create_v1", {}, False),
+        ("hierarchical_create_v1", {"hierarchical": False}, False),
+        ("hierarchical_create_v1", {"pooling": "hierarchical"}, False),
+        ("hierarchical_create_v1", {"trademark_channels": []}, False),
+        ("hierarchical_group_results_v1", {}, False),
+        ("hierarchical_group_results_v1", {"group": ""}, False),
+        ("hierarchical_group_results_v1", {"group": "East"}, False),
+        ("hierarchical_group_results_v1", {}, True),
+    ],
+)
+async def test_hierarchical_host_tasks_grade_the_request_and_answer(
+    tmp_path, monkeypatch, case_id, changed_arguments, wrong_roi
+):
+    from simba_mcp.evaluation.hosts import __main__ as command
+    from simba_mcp.evaluation.hosts.scenarios import tasks
+
+    assert case_id not in {case.id for case, _, _ in tasks()}
+    case, _, expected = next(
+        item for item in tasks(include_hierarchical=True) if item[0].id == case_id
+    )
+
+    async def scripted_session(client, tools, prompt, dispatch, budget, checkpoint):
+        step = case.steps[0]
+        args = {**step.arguments, **changed_arguments}
+        observed, error = await dispatch(step.tool, args)
+        # A guessed answer after a refused request must still fail the task.
+        returned = expected
+        if not error and step.tool == "create_model":
+            returned = {key: observed[key] for key in ("model_hash", "status")}
+        elif not error:
+            channel = "radio_spots" if wrong_roi else "search_clicks"
+            row = next(r for r in observed["results"]["channel_summary"] if r["Channel"] == channel)
+            returned = {
+                "group": args["group"],
+                "channel": row["Channel"],
+                "roi": row["Revenue"] / row["Spend"],
+            }
+        return {"final_text": json.dumps(returned), "stop": "end_turn"}
+
+    monkeypatch.setattr(command, "session", scripted_session)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "synthetic-key")
+    output = tmp_path / "hierarchical.json"
+    await command.run(
+        SimpleNamespace(output=output, cap_usd=1, prior_usd=0, case=case_id, samples=1, mode="both")
+    )
+    report = json.loads(output.read_text())
+    assert {row["mode"] for row in report["trials"]} == {"eager", "deferred"}
+    for row in report["trials"]:
+        assert row["answer_correct"] == (not wrong_roi)
+        assert row["steps_completed"] == (0 if changed_arguments else 1)
+        assert row["passed"] == (not changed_arguments and not wrong_roi)
