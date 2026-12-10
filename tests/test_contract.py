@@ -432,6 +432,13 @@ class TestContract:
         assert "at least 2" in doc and "hierarchical=True" in doc
         assert "Only valid when hierarchical=True" in doc
         assert "trademark_channels" in doc
+        assert '"aumann_shapley"' in doc
+        assert "removal_lift (the API" not in doc and '"removal_lift" (the API' not in doc
+        assert 'require attribution="removal_lift"' not in doc
+
+        results_doc = inspect.getdoc(server.get_model_results) or ""
+        assert "aumann_shapley" in results_doc
+        assert 'attribution="removal_lift" (the API' not in results_doc
 
         for help_text in (api_client.AUTH_HELP, api_client.HTTP_AUTH_HELP):
             assert "require team approval" in help_text

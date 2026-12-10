@@ -44,8 +44,8 @@ mean/sd or half_saturation_*. Check get_model model_config.priors_resolved and
 overridden_fields after creation. Read priors/conventions guidance before advanced
 overrides; read mmm/tool-reference for the complete parameter contract.
 
-link=log selects multiplicative modeling; non-removal_lift attribution requires
-log. Overlap under removal_lift is a reconciliation term, not a channel. For profit,
+link=log selects multiplicative modeling (defaults to aumann_shapley); non-removal_lift
+attribution requires log. Overlap under deprecated removal_lift is a reconciliation term, not a channel. For profit,
 operating_margin (fraction) or operating_margin_column belongs at the request root,
 not inside config. multiplier_column converts KPI units to revenue.
 control_columns selects exact controls; control_priors names control, not channel.
@@ -80,7 +80,7 @@ against the declared policy; missing diagnostics do not establish convergence.
 start/end are inclusive ISO dates. granularity windows per-period sections and
 recomputes channel_summary: ROI is summed revenue / summed spend, not averaged ROI.
 Never sum mROI; read meta.aggregation. Contribution/coefficient dates are epoch
-milliseconds. Overlap only occurs for log + removal_lift: it is reconciliation,
+milliseconds. Overlap only occurs for log + deprecated removal_lift: it is reconciliation,
 never a channel to rank, share or optimize. Its absence does not imply additive form.
 
 sections_available is authoritative. response_curves/decay_curves/marginal_curves
