@@ -211,3 +211,37 @@ def test_demo_client_fails_closed_on_all_writes(method: str, path: str):
     res = anyio.run(client._request, method, path)
     assert res["_status_code"] == 403
     assert res["code"] == "demo_read_only"
+
+
+def test_demo_wires_errors_titles_readonly_hints_and_chart_resource():
+    with TestClient(demo.create_demo_app()) as client:
+        listed = _rpc(client, "tools/list", {}, req_id=100)
+        tools = listed["result"]["tools"]
+        assert len(tools) == len(demo.DEMO_TOOL_NAMES)
+        for tool in tools:
+            assert tool.get("title"), f"missing title on {tool['name']}"
+            assert tool["annotations"]["readOnlyHint"] is True
+            assert tool["annotations"]["destructiveHint"] is False
+
+        # Unknown run_id must surface as isError=True via _wire_errors
+        missing = _rpc(
+            client,
+            "tools/call",
+            {
+                "name": "get_optimizer_results",
+                "arguments": {"model_hash": DEMO_MODEL_HASH, "run_id": "nonexistent_run"},
+            },
+            req_id=101,
+        )
+        assert missing["result"].get("isError") is True
+        assert missing["result"]["structuredContent"]["_status_code"] == 404
+
+        # Chart UI resource served by chart_apps() extension must return HTML
+        res_read = _rpc(
+            client,
+            "resources/read",
+            {"uri": "ui://simba/charts.html"},
+            req_id=102,
+        )
+        html = res_read["result"]["contents"][0]["text"]
+        assert "<html" in html.lower() or "<!doctype html" in html.lower()

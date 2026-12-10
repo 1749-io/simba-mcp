@@ -16,14 +16,15 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from mcp.server.mcpserver import MCPServer
+from mcp.types import ToolAnnotations
 
 from . import runtime
 from .catalogue import description_for
 from .demo_client import DemoSimbaAPIClient
 from .demo_fixtures import DEMO_MODEL_HASH, DEMO_OPT_RUN_ID, DEMO_TARGET_OPT_RUN_ID
-from .metadata import DESTRUCTIVE, READ_ONLY, annotations_for
+from .metadata import DESTRUCTIVE, READ_ONLY
 from .runtime import AppContext
-from .server import TOOLS, SimbaMCPServer
+from .server import TOOLS, SimbaMCPServer, _wire_errors
 from .visuals import RESOURCE_URI, VISUAL_TOOLS, chart_apps
 
 DEMO_MAX_REQUEST_BODY_BYTES = 64 * 1024
@@ -110,21 +111,22 @@ def create_demo_server(description_mode: str = "legacy") -> SimbaMCPServer:
         version=runtime._own_version(),
         instructions=DEMO_INSTRUCTIONS,
         lifespan=demo_lifespan,
+        extensions=[chart_apps()],
     )
-    instance.resource(
-        RESOURCE_URI,
-        name="simba-result-charts",
-        title="Simba result charts",
-        description="Read-only native charts for served Simba MMM results.",
-        mime_type="text/html;profile=mcp-app",
-        meta={"ui": {"csp": {}}},
-    )(chart_apps)
+    demo_annotations = ToolAnnotations(
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    )
     for tool in select_demo_tools(TOOLS):
-        instance.tool(
+        instance.add_tool(
+            _wire_errors(tool),
+            title=tool.__name__.replace("_", " ").title(),
             description=description_for(tool, mode),
-            annotations=annotations_for(tool.__name__),
+            annotations=demo_annotations,
             meta={"ui": {"resourceUri": RESOURCE_URI}} if tool.__name__ in VISUAL_TOOLS else None,
-        )(tool)
+        )
     return instance
 
 
