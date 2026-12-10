@@ -1,36 +1,39 @@
 # Native result charts
 
-Three read-only tools display existing results in hosts that support MCP Apps:
+Three read-only tools render saved Simba results in clients that support MCP Apps. For a walkthrough and ChatGPT screenshots, see [Native result charts in the Simba docs](https://docs.simba-mmm.com/docs/integrations/native-result-charts.html).
+
+## Requirements
+
+Use `simba-mcp` 0.16.0 or later with a compatible Simba backend. Check the connected server's tool list for the chart tools. A hosted server's version is set by its deployment.
 
 | Tool | Inputs | View |
 | --- | --- | --- |
-| `show_response_curves` | `model_hash` | Response curves, served uncertainty and current spend where available |
-| `show_decomposition` | `model_hash` | Contribution series in KPI units, with Overlap separately identified |
-| `show_optimizer_allocation` | `model_hash`, optional `run_id` | Saved allocation spend and separate decision/comparison tables |
+| [`show_response_curves`](tools.md#show_response_curves) | `model_hash` | Response curves, served uncertainty, and current spend where available |
+| [`show_decomposition`](tools.md#show_decomposition) | `model_hash` | Contribution series in KPI units, with Overlap shown separately when available |
+| [`show_optimizer_allocation`](tools.md#show_optimizer_allocation) | `model_hash`, optional `run_id` | Allocated and historical mix spend, plus separate decision and accounting tables |
 
-Example prompts:
+The three chart tools require `read:results`. Use [`list_models`](tools.md#list_models) with `read:models` to find an authorized model. Use [`list_runs`](tools.md#list_runs) with `artifact="optimizer"` to find a completed allocation. Pass its `run_id` to select it explicitly. Omitting `run_id` reads the latest model-level result. Opening an allocation does not require the `optimize` scope used to start an optimization.
 
-- "Show the response curves for model SYNTHETIC_MODEL. Explain any missing data."
-- "Show the contribution decomposition for model SYNTHETIC_MODEL. Keep reconciliation terms separate."
-- "Show allocation run SYNTHETIC_RUN for model SYNTHETIC_MODEL. Distinguish decision revenue from accounting comparison."
+Expand **Inspect exact served values** where available to read individual chart values. Missing curve observations remain gaps. Sparse legacy grids are identified in the view. Current spend is a historical reference point. Decomposition is in KPI units and shows `Overlap` as a separate reconciliation term when the model supplies it.
 
-Replace these placeholders with authorized identifiers returned by `list_models` and `list_runs`. The tools do not create models, fit results or change budgets. Supplying a run ID selects that saved run; omitting it reads the model's latest allocation result.
+In the allocation view, `HistoricalSpend` is the recorded historical mix scaled to the run budget. **Decision quantities** report `Revenue` and `ROI` used for the optimizer decision. **Comparison quantities** reports `OptimizedEvalRevenue`, `OptimizedEvalROI`, `HistoricalRevenue`, and `HistoricalROI` on the fitted-model comparison basis.
 
-The view uses only returned values. Missing observations remain gaps. Legacy response grids with fewer than three finite points are disclosed rather than repaired or interpolated. Exact-value tables expose the supplied numbers. A current-spend marker is not an allocation recommendation. Response-curve reference levels and headline mROI can differ, so the view does not substitute one for the other.
+## Client verification
 
-Decomposition values are KPI units, not revenue. `Overlap` is a reconciliation term, not a channel. Allocation `Revenue` and `ROI` are decision quantities; `OptimizedEvalRevenue`, `OptimizedEvalROI`, `HistoricalRevenue` and `HistoricalROI` are accounting comparison quantities. These are presented in separate tables without computing uplift. `HistoricalSpend` is the historical channel mix scaled to the saved budget, not actual observed spend.
+| Client | Evidence |
+| --- | --- |
+| ChatGPT on the web | Verified December 10, 2026, through the [hosted Simba MCP](https://demo.simba-mmm.com/mcp). All three native views rendered on synthetic data. The viewer values matched the returned results at a TV curve point, a dated baseline contribution, and a channel's saved allocation. |
+| Local synthetic browser fixture | Automated rendering checks cover all three views and the handling of missing data. The fixture screenshots below show the local test host. |
 
-## Compatibility and security
+Clients without MCP Apps support can use the same structured and text results. Use the [underlying model result sections](tools.md#get_model_results) and [saved optimizer results](tools.md#get_optimizer_results) if you need the values without an interactive view.
 
-The server advertises `ui://simba/charts.html` with the MCP Apps MIME type `text/html;profile=mcp-app`. The packaged HTML contains inline SVG and script, requires no external resources and declares an empty resource CSP. No credentials enter the iframe. The existing structured and text results remain useful on clients without Apps rendering support.
+## Resource and host compatibility
 
-The implementation follows the [MCP Apps lifecycle](https://apps.extensions.modelcontextprotocol.io/api/documents/Overview.html) and the [shared MCP Apps UI protocol supported by ChatGPT](https://developers.openai.com/plugins/build/chatgpt-ui). Documented protocol support is distinct from acceptance in a particular account or client version.
+The tools advertise `ui://simba/charts.html` as `text/html;profile=mcp-app`. The packaged resource uses inline SVG and script, requests no external resources, and declares an empty resource CSP. Credentials stay outside the iframe.
 
-Automated fixture rendering covers the three views and missing-data conventions. Actual native-host acceptance is recorded separately. Do not describe an ordinary browser fixture screenshot as a live client screenshot.
+The resource follows the [MCP Apps lifecycle](https://apps.extensions.modelcontextprotocol.io/api/documents/Overview.html). In the ChatGPT verification, the active iframe used the [generated origin for the configured MCP endpoint](https://developers.openai.com/plugins/guides/widget-origin-migration). The current chart resource does not depend on a fixed widget origin.
 
-## Synthetic browser examples
-
-These screenshots show the packaged view in a **local synthetic test host at a measured 1280-pixel viewport**. They are fixture evidence, not screenshots of native rendering in Claude or ChatGPT. Values are synthetic and do not represent a fitted customer model.
+## Local synthetic fixture examples
 
 ![Response curves in the local synthetic test host](images/native-curves-synthetic.png)
 
@@ -38,4 +41,4 @@ The response view keeps missing values as gaps and exposes the served numeric va
 
 ![Decomposition in the local synthetic test host](images/native-decomposition-synthetic.png)
 
-The decomposition view separates Overlap into a reconciliation panel rather than presenting it as a channel.
+The decomposition view separates Overlap into a reconciliation panel when it is present.
