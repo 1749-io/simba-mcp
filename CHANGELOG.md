@@ -4,6 +4,14 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.21.1 (2026-12-10)
+
+### Changed
+
+- Sync `create_model` and `get_model_results` tool descriptions, generated references, workflow skill guidance, and contract tests with the Aumann-Shapley log-link default and hierarchical attribution decomposition (#148).
+- Support `sentry-sdk` 3 (`>=2,<4`) for optional error telemetry while preserving privacy redaction and disabling non-error signal collection (#141).
+- Record ChatGPT native chart compatibility guidance in `docs/native-charts.md` (#147).
+
 ## 0.21.0 (2026-12-10)
 
 ### Added
