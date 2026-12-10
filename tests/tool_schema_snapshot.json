@@ -67,6 +67,11 @@
         ],
         "default": null,
         "title": "Roles"
+      },
+      "dataset_kind": {
+        "default": "",
+        "title": "Dataset Kind",
+        "type": "string"
       }
     },
     "required": [
@@ -80,6 +85,11 @@
       "dataset_id": {
         "title": "Dataset Id",
         "type": "integer"
+      },
+      "dataset_kind": {
+        "default": "",
+        "title": "Dataset Kind",
+        "type": "string"
       }
     },
     "required": [

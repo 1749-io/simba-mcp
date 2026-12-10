@@ -5,10 +5,12 @@ and `get_data_report`. Full/data_scientist retain all tools. The upload listing 
 pipeline-ingested datasets, so no pipeline execution or upload permission is needed
 to select an existing stored file. Pipeline administration remains full-only.
 
-Use known dataset_id directly. Otherwise page `list_uploads` using offset and count;
-get_upload gives exact columns/source identity. Inspect get_data_schema for declared
-role vocabulary when needed. A schema role list does not declare the meaning of a
-particular dataset's columns. Retain stored roles or explicit user declarations.
+Use known dataset_id directly, or pass dataset_kind="pipeline_version" with a saved
+pipeline version_id from list_pipeline_versions / get_pipeline_run. Otherwise page
+`list_uploads` using offset and count; get_upload gives exact columns/source identity.
+Inspect get_data_schema for declared role vocabulary when needed. A schema role list
+does not declare the meaning of a particular dataset's columns. Retain stored roles or
+explicit user declarations.
 
 Call get_data_report with inclusive start/end, native/week/month/quarter, the requested
 group_by/hierarchy/metrics and declared roles overrides. Exact schema conventions

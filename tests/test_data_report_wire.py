@@ -116,6 +116,65 @@ def test_get_data_report_defaults_send_only_granularity(monkeypatch):
     assert seen["params"] == {"granularity": "native"}
 
 
+def test_get_data_report_supports_pipeline_version_kind(monkeypatch):
+    seen = {}
+    pipeline_report = {
+        **REPORT,
+        "dataset": {
+            **REPORT["dataset"],
+            "id": 212,
+            "source": "pipeline",
+            "pipeline_version_id": 212,
+            "version": 3,
+        },
+    }
+
+    def handle(request):
+        seen["path"] = request.url.path
+        seen["params"] = dict(request.url.params)
+        return httpx.Response(200, json=pipeline_report)
+
+    result = _call(
+        monkeypatch,
+        handle,
+        "get_data_report",
+        {
+            "dataset_id": 212,
+            "dataset_kind": "pipeline_version",
+            "start": "2024-08-01",
+            "end": "2024-08-31",
+            "granularity": "week",
+            "roles": {"store_sales": "outcome:store_sales"},
+        },
+    )
+    assert not result.get("isError", False)
+    assert result["structuredContent"] == pipeline_report
+    assert seen["path"].endswith("/api/v1/datasets/212/report")
+    assert seen["params"]["kind"] == "pipeline_version"
+    assert seen["params"]["granularity"] == "week"
+
+
+def test_validate_dataset_supports_pipeline_version_kind(monkeypatch):
+    seen = {}
+    payload = {"dataset_id": 212, "dataset_name": "warehouse_v3.csv", "valid": True, "report": {}}
+
+    def handle(request):
+        seen["path"] = request.url.path
+        seen["params"] = dict(request.url.params)
+        return httpx.Response(200, json=payload)
+
+    result = _call(
+        monkeypatch,
+        handle,
+        "validate_dataset",
+        {"dataset_id": 212, "dataset_kind": "pipeline_version"},
+    )
+    assert not result.get("isError", False)
+    assert result["structuredContent"] == payload
+    assert seen["path"].endswith("/api/v1/datasets/212/validate")
+    assert seen["params"] == {"kind": "pipeline_version"}
+
+
 def test_get_data_report_errors_keep_the_backend_code(monkeypatch):
     def handle(request):
         return httpx.Response(413, json={"error": "too many rows", "code": "report_too_large"})
