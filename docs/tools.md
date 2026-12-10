@@ -456,16 +456,15 @@ Args:
                      saturates) or "saturation_first" (each period's spend
                      saturates, then the effect spreads over time through the
                      normalized adstock kernel).
-    link: Model Form. "identity" (default) fits an additive model — components
-          add on the outcome scale. "log" fits a multiplicative model —
+    link: Model Form. "identity" (default) fits an additive model: components
+          add on the outcome scale. "log" fits a multiplicative model:
           components add on the log scale and media effects are percentage
-          lifts. Under the removal_lift attribution convention (the API
-          default), contributions then include an Overlap reconciliation
-          column; the other conventions (aumann_shapley — the dashboard
-          default for multiplicative models since #509 —
-          shapley, and proportional_normalized) allocate the interaction
-          across components and close exactly WITHOUT an Overlap column
-          (see get_model_results).
+          lifts. Multiplicative models default to "aumann_shapley" (along
+          with "shapley" and "proportional_normalized", these allocate the
+          interaction across components and close exactly WITHOUT an Overlap
+          column). Deprecated "removal_lift" remains accepted for legacy
+          compatibility and adds an Overlap reconciliation column (see
+          get_model_results).
     channel_groups: Optional adstock groups: [{"name": ..., "channels":
                     [...], "share_saturation": bool}]. Member channels tie
                     their carryover parameters (decay/theta/dual-weight —
@@ -523,16 +522,16 @@ Args:
           margin keys from the request root; placing a margin key inside
           config is rejected with HTTP 400 naming the unknown config key.
     attribution: Attribution convention for the contribution decomposition,
-          resolved at fit time: "removal_lift" (the API default;
-          one-at-a-time removal — multiplicative models then emit the
-          Overlap column), "aumann_shapley" (the dashboard default for
-          multiplicative models since #509), "shapley", or
-          "proportional_normalized". Any value other than "removal_lift"
-          requires link="log" (the API rejects it on additive models).
-          The non-removal conventions allocate the interaction across
-          components and close exactly WITHOUT an Overlap column. To
-          reconcile with a dashboard-built multiplicative model, use
-          "aumann_shapley".
+          resolved at fit time: "aumann_shapley" (default for multiplicative
+          link="log" models on both the dashboard and the API; closes
+          exactly WITHOUT an Overlap column), "shapley",
+          "proportional_normalized", or deprecated "removal_lift"
+          (one-at-a-time removal, which emits an Overlap reconciliation
+          column; kept for legacy compatibility). Any value other than
+          "removal_lift" requires link="log" (the API rejects it on additive
+          models). The non-removal conventions allocate the interaction
+          across all non-base components (media, controls, seasonality, and
+          events) and close exactly WITHOUT an Overlap column.
     annual_discount_rate: Annual discount rate (decimal >= 0, e.g. 0.08)
           used by the display-time financial bridge and cohort ledger PV
           discounting. Display-time only — does not change the fit.
@@ -580,8 +579,10 @@ calibration: Optional lift-test calibration: likelihood observations the
 hierarchical: Set True to fit one pooled native hierarchical MMM across
     multiple groups in hierarchy_column (requires at least 2 unique values;
     leave False for standard single-brand models). Hierarchical models do
-    not support channel_groups or lift-test calibration, and multiplicative
-    (link="log") hierarchical fits require attribution="removal_lift".
+    not support channel_groups or lift-test calibration. Multiplicative
+    (link="log") hierarchical fits support the same attribution conventions
+    as single-brand models (defaulting to "aumann_shapley") and decompose
+    controls, Seasonality, and Event Effect out of Base.
 pooling: Cross-group pooling mode for hierarchical models: "hierarchical"
     (partial pooling, default), "tied" (shared parameters across groups),
     or "none" (unpooled per group). Only valid when hierarchical=True
@@ -968,25 +969,23 @@ Get results from a completed model.
 
 Available sections:
 - channel_summary: per-channel aggregates {Channel, Sales, Spend, Revenue, ROI}.
-- contributions: per-period decomposition (Date, one column per channel, plus
-  Base, Seasonality, Event Effect, Model, Fit Actual, Actual). Values are in
-  KPI/unit space — the multiplier is NOT applied. Use `coefficients` for
-  per-period revenue. Multiplicative (link="log") models fitted with the
-  removal_lift attribution convention add an `Overlap` column: a balancing
-  residual, which can have either sign when effects are signed, so that
-  Base + components + Overlap = Model. Overlap is NOT a channel — never
-  rank it, share it, or feed it to the optimizer/scenarios. Overlap
-  requires BOTH link="log" AND attribution="removal_lift" (the API
-  default): under aumann_shapley (the dashboard default for
-  multiplicative models since #509), shapley, or
-  proportional_normalized, the interaction is allocated across
-  components, which close exactly with NO Overlap column — its absence
-  does NOT mean the model is additive or predates the feature.
+- contributions: per-period decomposition (Date, one column per channel and
+  control, plus Base, Seasonality, Event Effect, Model, Fit Actual, Actual;
+  Base is Intercept + Trend for both single-brand and hierarchical models).
+  Values are in KPI/unit space; the multiplier is NOT applied. Use
+  `coefficients` for per-period revenue. Multiplicative (link="log") models
+  default to aumann_shapley (and shapley or proportional_normalized are also
+  selectable), which allocate the interaction across components and close
+  exactly with NO Overlap column; its absence does NOT mean the model is
+  additive or predates the feature. Only models fitted with BOTH link="log"
+  AND deprecated attribution="removal_lift" add an `Overlap` column: a
+  balancing residual, which can have either sign when effects are signed, so
+  that Base + components + Overlap = Model. Overlap is NOT a channel; never
+  rank it, share it, or feed it to the optimizer/scenarios.
   Control columns are measured against the reference point resolved at
-  fit time (#452, see model_config.control_references) — e.g. "vs.
-  average conditions" for a control that never reaches zero — not
-  necessarily against zero, so a referenced control's series
-  legitimately spans zero.
+  fit time (#452, see model_config.control_references), e.g. "vs. average
+  conditions" for a control that never reaches zero, not necessarily against
+  zero, so a referenced control's series legitimately spans zero.
 - coefficients: per-period per-channel media results table (Date, Channel,
   Sales, Revenue, Spend, Media Units, ROI, Cost/Revenue/Sales per Media Unit).
   This is the only per-period revenue-space decomposition.

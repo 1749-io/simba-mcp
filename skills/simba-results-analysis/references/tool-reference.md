@@ -6,25 +6,23 @@ Get results from a completed model.
 
 Available sections:
 - channel_summary: per-channel aggregates {Channel, Sales, Spend, Revenue, ROI}.
-- contributions: per-period decomposition (Date, one column per channel, plus
-  Base, Seasonality, Event Effect, Model, Fit Actual, Actual). Values are in
-  KPI/unit space — the multiplier is NOT applied. Use `coefficients` for
-  per-period revenue. Multiplicative (link="log") models fitted with the
-  removal_lift attribution convention add an `Overlap` column: a balancing
-  residual, which can have either sign when effects are signed, so that
-  Base + components + Overlap = Model. Overlap is NOT a channel — never
-  rank it, share it, or feed it to the optimizer/scenarios. Overlap
-  requires BOTH link="log" AND attribution="removal_lift" (the API
-  default): under aumann_shapley (the dashboard default for
-  multiplicative models since #509), shapley, or
-  proportional_normalized, the interaction is allocated across
-  components, which close exactly with NO Overlap column — its absence
-  does NOT mean the model is additive or predates the feature.
+- contributions: per-period decomposition (Date, one column per channel and
+  control, plus Base, Seasonality, Event Effect, Model, Fit Actual, Actual;
+  Base is Intercept + Trend for both single-brand and hierarchical models).
+  Values are in KPI/unit space; the multiplier is NOT applied. Use
+  `coefficients` for per-period revenue. Multiplicative (link="log") models
+  default to aumann_shapley (and shapley or proportional_normalized are also
+  selectable), which allocate the interaction across components and close
+  exactly with NO Overlap column; its absence does NOT mean the model is
+  additive or predates the feature. Only models fitted with BOTH link="log"
+  AND deprecated attribution="removal_lift" add an `Overlap` column: a
+  balancing residual, which can have either sign when effects are signed, so
+  that Base + components + Overlap = Model. Overlap is NOT a channel; never
+  rank it, share it, or feed it to the optimizer/scenarios.
   Control columns are measured against the reference point resolved at
-  fit time (#452, see model_config.control_references) — e.g. "vs.
-  average conditions" for a control that never reaches zero — not
-  necessarily against zero, so a referenced control's series
-  legitimately spans zero.
+  fit time (#452, see model_config.control_references), e.g. "vs. average
+  conditions" for a control that never reaches zero, not necessarily against
+  zero, so a referenced control's series legitimately spans zero.
 - coefficients: per-period per-channel media results table (Date, Channel,
   Sales, Revenue, Spend, Media Units, ROI, Cost/Revenue/Sales per Media Unit).
   This is the only per-period revenue-space decomposition.

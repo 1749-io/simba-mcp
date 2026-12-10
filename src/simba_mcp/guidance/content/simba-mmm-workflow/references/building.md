@@ -28,16 +28,18 @@
   `"none"`), and optional `trademark_channels` for shared spend drivers
   (both `pooling` and `trademark_channels` are rejected with HTTP 400 unless
   `hierarchical=true`; hierarchical models do not support `channel_groups` or
-  lift-test `calibration`, require `attribution="removal_lift"` under
-  `link="log"`, and must keep at least one non-trademark channel).
+  lift-test `calibration`, support all log-link attribution conventions
+  defaulting to `aumann_shapley`, decompose controls, `Seasonality`, and
+  `Event Effect` out of `Base`, and must keep at least one non-trademark
+  channel).
 - Decide **at create time** if profit analysis is ever wanted: pass
   `operating_margin` (scalar fraction) or `operating_margin_column`. These
   are TOP-LEVEL parameters; a margin key placed inside `config` is
   rejected with HTTP 400 naming the unknown config key. Without a stored margin,
   `financials` never appears and every profit optimization must re-supply
   `forward_margin`.
-- Multiplicative form: `link="log"`; attribution conventions other than
-  `removal_lift` require it. Priors: read the bundled prior reference before overriding anything.
+- Multiplicative form: `link="log"` defaults to `aumann_shapley`; attribution
+  conventions other than deprecated `removal_lift` require `link="log"`. Priors: read the bundled prior reference before overriding anything.
 - The response is a `model_hash` immediately; fitting is async.
 - **Calibrate with recorded incrementality tests.** `list_incrementality_tests`
   shows the project's geo, owned-media and platform-lift results (Simba records
