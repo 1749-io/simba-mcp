@@ -233,7 +233,7 @@ def test_real_hosted_concurrent_callers_refusal_and_cache(monkeypatch):
             ]
             reviewer, full = [future.result() for future in futures]
         assert {t["name"] for t in reviewer["tools"]} == PROFILES["reviewer"]
-        assert len(reviewer["tools"]) == 51 and len(full["tools"]) == 95
+        assert len(reviewer["tools"]) == 52 and len(full["tools"]) == 96
         excluded = wire(
             client, "tools/call", "synthetic-reviewer", {"name": "create_model", "arguments": {}}
         )
@@ -270,7 +270,7 @@ def test_real_hosted_fallback_or_operator_upper_bound(monkeypatch, status, profi
     with TestClient(runtime.create_app(create_server(profile=profile))) as client:
         result = wire(client, "tools/list", "synthetic")
         names = {t["name"] for t in result["tools"]}
-        assert len(names) == (55 if profile == "marketer" else 95)
+        assert len(names) == (56 if profile == "marketer" else 96)
         no_bearer = wire(client, "tools/list")
         assert len(no_bearer["tools"]) == len(names)
         refusal = wire(client, "tools/call", "synthetic", {"name": "list_models", "arguments": {}})
@@ -625,4 +625,4 @@ def test_real_hosted_fail_closed_enforced_and_disabled_wire(monkeypatch):
 
         # Normal full caller on the same shared server is completely unaffected.
         full_list = wire(client, "tools/list", "synthetic-full")
-        assert len(full_list["tools"]) == 95
+        assert len(full_list["tools"]) == 96

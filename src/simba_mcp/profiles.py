@@ -46,6 +46,7 @@ EVIDENCE = frozenset(
         "get_campaign_incrementality",
         "get_campaign_marginal_returns",
         "recommend_campaign_budgets",
+        "recommend_campaign_bid_targets",
         "list_runs",
         "get_optimizer_results",
         "get_scenario_results",

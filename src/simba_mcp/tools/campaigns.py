@@ -112,6 +112,70 @@ async def recommend_campaign_budgets(
     return await _client(ctx).workflow_request("POST", "/campaigns/daily-budgets", body)
 
 
+async def recommend_campaign_bid_targets(
+    model_hash: str,
+    observation_window: dict[str, str],
+    currency: str,
+    target_iroas: float | None = None,
+    channel_target_iroas: dict[str, float] | None = None,
+    level: Literal["campaign", "adset"] = "campaign",
+    max_step_fraction: float = 0.25,
+    bounds: list[dict[str, Any]] | None = None,
+    expected_context_key: str | None = None,
+    ctx: Context[AppContext, Any] = None,
+) -> APIResult:
+    """Calculate implied platform Target ROAS and Target CPA bidding bounds. Requires read:models.
+
+    Translates a target incremental ROAS hurdle into implied ad-platform Target ROAS
+    (target_iroas / incrementality_factor) and, when complete positive platform_conversions
+    exist, implied Target CPA (AOV / implied_target_platform_roas). Results are step-bounded
+    around observed platform ROAS/CPA to avoid destabilizing platform bidding algorithms.
+
+    This POST is a read-only calculation: it creates no saved run, starts no fit or posterior
+    job, and never pushes bid changes to ad platforms. Single channel incrementality factors
+    assume uniform over-crediting within a channel; inspect retargeting and brand warnings
+    before acting.
+
+    Args:
+        model_hash: Owned, completed MMM with declared currency and mapped campaign facts.
+        observation_window: {start: YYYY-MM-DD, end: YYYY-MM-DD}, inclusive fact dates.
+        currency: Explicit currency matching the model and facts, for example USD.
+        target_iroas: Global positive target incremental ROAS hurdle applied to eligible channels.
+            Supply target_iroas, channel_target_iroas, or both (channel overrides global).
+        channel_target_iroas: Optional mapping of exact model channel names to positive target
+            incremental ROAS hurdles.
+        level: campaign or adset.
+        max_step_fraction: Maximum fractional step relative to observed platform ROAS/CPA
+            (0 to 1; default 0.25).
+        bounds: Optional rows keyed by full identity {platform, account_id, campaign_id,
+            adset_id} with min_target_roas and/or max_target_roas bounds.
+        expected_context_key: Optional context_key from a prior read; refuses with 409 if
+            campaign facts, mapping, or model attribution changed since review.
+
+    Returns {model, context_key, window, level, currency, minor_digits, max_step_fraction,
+    channels, rows, unmapped, warnings, assumptions, provenance}. Ready rows include
+    observed/raw/recommended Target ROAS, optional 94% HDI bands, direction
+    (tighten_roas/relax_roas/hold), binding constraint, and implied Target CPA when
+    platform_conversions are complete.
+    """
+    body: dict[str, Any] = {
+        "model": model_hash,
+        "observation_window": observation_window,
+        "currency": currency,
+        "level": level,
+        "max_step_fraction": max_step_fraction,
+    }
+    if target_iroas is not None:
+        body["target_iroas"] = target_iroas
+    if channel_target_iroas is not None:
+        body["channel_target_iroas"] = channel_target_iroas
+    if bounds is not None:
+        body["bounds"] = bounds
+    if expected_context_key is not None:
+        body["expected_context_key"] = expected_context_key
+    return await _client(ctx).workflow_request("POST", "/campaigns/bid-targets", body)
+
+
 async def list_campaigns(
     model_hash: str,
     platform: Platform | None = None,

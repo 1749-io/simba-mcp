@@ -117,8 +117,10 @@ bounds, laydown_weights and period_cpm must name the same channels. bounds maps 
 Each laydown/CPM value is an array of length num_periods; CPMs are positive.
 gamma controls uncertainty aversion: zero maximizes expected return.
 objective=revenue is default; profit needs a stored operating margin or
-forward_margin (scalar fraction). period_multiplier is a num_periods
-array converting KPI to revenue. Preserve requested objective/settings on refusal.
+forward_margin (scalar fraction). target_revenue finds the minimum budget in
+[min_budget, total_budget] achieving revenue >= target_value; target_roi finds
+the maximum budget keeping blended ROI >= target_value. period_multiplier is a
+num_periods array converting KPI to revenue. Preserve requested settings on refusal.
 
 optimizer_engine=slsqp is default; marginal supports water-filling with SLSQP
 fallback. sigma_penalty defaults to std. group_bounds uses disjoint feasible

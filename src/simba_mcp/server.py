@@ -35,6 +35,7 @@ from .tools.campaigns import (
     get_campaign_marginal_returns,
     get_campaign_report,
     list_campaigns,
+    recommend_campaign_bid_targets,
     recommend_campaign_budgets,
     set_campaign_mapping,
 )
@@ -299,6 +300,7 @@ TOOLS = (
     get_campaign_incrementality,
     get_campaign_marginal_returns,
     recommend_campaign_budgets,
+    recommend_campaign_bid_targets,
     set_campaign_mapping,
     list_incrementality_tests,
     recommend_incrementality_tests,
@@ -532,6 +534,7 @@ __all__ = [
     "list_study_recipes",
     "list_study_runs",
     "list_uploads",
+    "recommend_campaign_bid_targets",
     "recommend_campaign_budgets",
     "recommend_incrementality_tests",
     "recommend_study_run",

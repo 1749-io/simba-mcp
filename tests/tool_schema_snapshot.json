@@ -1268,6 +1268,30 @@
         "default": null,
         "title": "Forward Margin"
       },
+      "target_value": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Target Value"
+      },
+      "min_budget": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Min Budget"
+      },
       "period_multiplier": {
         "anyOf": [
           {
@@ -4803,6 +4827,101 @@
       "calculation_id"
     ],
     "title": "save_incrementality_test_designArguments",
+    "type": "object"
+  },
+  "recommend_campaign_bid_targets": {
+    "properties": {
+      "model_hash": {
+        "title": "Model Hash",
+        "type": "string"
+      },
+      "observation_window": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Observation Window",
+        "type": "object"
+      },
+      "currency": {
+        "title": "Currency",
+        "type": "string"
+      },
+      "target_iroas": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Target Iroas"
+      },
+      "channel_target_iroas": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Channel Target Iroas"
+      },
+      "level": {
+        "default": "campaign",
+        "enum": [
+          "campaign",
+          "adset"
+        ],
+        "title": "Level",
+        "type": "string"
+      },
+      "max_step_fraction": {
+        "default": 0.25,
+        "title": "Max Step Fraction",
+        "type": "number"
+      },
+      "bounds": {
+        "anyOf": [
+          {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Bounds"
+      },
+      "expected_context_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Context Key"
+      }
+    },
+    "required": [
+      "model_hash",
+      "observation_window",
+      "currency"
+    ],
+    "title": "recommend_campaign_bid_targetsArguments",
     "type": "object"
   }
 }

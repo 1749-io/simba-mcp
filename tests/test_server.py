@@ -114,6 +114,7 @@ EXPECTED_TOOLS = [
     "get_campaign_incrementality",
     "get_campaign_marginal_returns",
     "recommend_campaign_budgets",
+    "recommend_campaign_bid_targets",
     "set_campaign_mapping",
 ]
 
