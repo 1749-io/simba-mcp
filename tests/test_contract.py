@@ -432,6 +432,9 @@ class TestContract:
         assert "at least 2" in doc and "hierarchical=True" in doc
         assert "Only valid when hierarchical=True" in doc
         assert "trademark_channels" in doc
+        assert "unit multiplier 1.0" in doc
+        assert "may reuse a column from control_columns" in doc
+        assert "optional spend_column" in " ".join(doc.split())
         assert '"aumann_shapley"' in doc
         assert "removal_lift (the API" not in doc and '"removal_lift" (the API' not in doc
         assert 'require attribution="removal_lift"' not in doc

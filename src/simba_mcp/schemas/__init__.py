@@ -268,13 +268,16 @@ Channel = Annotated[
     dict,
     Field(
         json_schema_extra={
-            "description": "Media channel binding. Exact activity-column keys identify channels in result/optimizer calls.",
+            "description": "Media channel binding. Exact activity-column keys identify channels in result/optimizer calls. Omit spend_column when activity_column is already in spend.",
             "properties": {
                 "name": {"type": "string"},
                 "activity_column": {"type": "string"},
-                "spend_column": {"type": "string"},
+                "spend_column": {
+                    "type": "string",
+                    "description": "Optional when activity_column is already in spend (defaults to activity_column).",
+                },
             },
-            "required": ["name", "activity_column", "spend_column"],
+            "required": ["name", "activity_column"],
         }
     ),
 ]

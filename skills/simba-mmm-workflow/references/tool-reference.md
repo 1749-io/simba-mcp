@@ -15,13 +15,16 @@ Args:
     uploaded_file_id: The file ID returned by upload_data.
     date_column: Name of the date column in the CSV.
     kpi_column: Name of the KPI/dependent variable column.
-    hierarchy_column: Name of the brand/segment column. Standard single-brand
-                      models require exactly 1 unique value; set
-                      hierarchical=True for multi-group panels (at least 2
-                      unique values).
-    channels: List of channel definitions, each with keys: name, activity_column, spend_column.
+    channels: List of channel definitions, each with keys: name, activity_column, and optional
+              spend_column (omit spend_column or set it equal to activity_column when modeling
+              media directly in spend).
               Example: [{"name": "TV", "activity_column": "tv_grps", "spend_column": "tv_spend"}]
-    multiplier_column: Column to convert KPI to revenue. Defaults to kpi_column.
+    hierarchy_column: Optional name of the brand/segment column. Omit for single-series datasets;
+                      standard single-brand models require 1 unique value when supplied, and
+                      hierarchical=True requires at least 2 unique values.
+    multiplier_column: Optional column to convert a volume KPI into revenue (for example unit
+                       price; may reuse a column from control_columns). Omit when the KPI is
+                       already revenue (defaults to unit multiplier 1.0).
     control_columns: Non-media control variable column names (e.g. ["price", "distribution"]).
     total_media_effect: Controls prior strength. Either an industry name for a benchmark
                        ("FMCG"=6%, "Retail"=9%, "TelCo"=30%, "Financial Services"=19%,

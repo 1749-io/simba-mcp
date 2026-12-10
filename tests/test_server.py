@@ -772,6 +772,77 @@ class TestCreateModelPayload:
         for key in ("attribution", "annual_discount_rate", "sampler", "reporting_kernel"):
             assert key not in payload["config"], key
 
+    @pytest.mark.anyio
+    async def test_omitted_hierarchy_column_omitted_from_payload(self):
+        """Single-series models may omit hierarchy_column completely."""
+        from simba_mcp.server import create_model
+
+        ctx, client = self._ctx_capturing()
+        await create_model(
+            uploaded_file_id=7,
+            date_column="date",
+            kpi_column="sales",
+            channels=[{"name": "TV", "activity_column": "tv_activity", "spend_column": "tv_spend"}],
+            ctx=ctx,
+        )
+        (payload,) = client.create_model.call_args.args
+        assert "hierarchy_column" not in payload
+
+        ctx, client = self._ctx_capturing()
+        await create_model(
+            uploaded_file_id=7,
+            date_column="date",
+            kpi_column="sales",
+            hierarchy_column="   ",
+            channels=[{"name": "TV", "activity_column": "tv_activity", "spend_column": "tv_spend"}],
+            ctx=ctx,
+        )
+        (payload,) = client.create_model.call_args.args
+        assert "hierarchy_column" not in payload
+
+    @pytest.mark.anyio
+    async def test_omitted_spend_column_defaults_to_activity_column(self):
+        """Channels omitting or blanking spend_column normalize spend_column to activity_column."""
+        from simba_mcp.server import create_model
+
+        ctx, client = self._ctx_capturing()
+        await create_model(
+            uploaded_file_id=7,
+            date_column="date",
+            kpi_column="sales",
+            channels=[
+                {"name": "Search", "activity_column": "search_spend"},
+                {"name": "Social", "activity_column": "social_spend", "spend_column": "  "},
+                {"name": "TV", "activity_column": "tv_grps", "spend_column": "tv_spend"},
+            ],
+            ctx=ctx,
+        )
+        (payload,) = client.create_model.call_args.args
+        assert payload["channels"] == [
+            {"name": "Search", "activity_column": "search_spend", "spend_column": "search_spend"},
+            {"name": "Social", "activity_column": "social_spend", "spend_column": "social_spend"},
+            {"name": "TV", "activity_column": "tv_grps", "spend_column": "tv_spend"},
+        ]
+
+    @pytest.mark.anyio
+    async def test_multiplier_column_reusing_control_column_forwarded(self):
+        """Reusing a control column as multiplier_column forwards both fields intact."""
+        from simba_mcp.server import create_model
+
+        ctx, client = self._ctx_capturing()
+        await create_model(
+            uploaded_file_id=7,
+            date_column="date",
+            kpi_column="volume",
+            channels=[{"name": "Search", "activity_column": "search_spend"}],
+            multiplier_column="price_per_unit",
+            control_columns=["price_per_unit", "promo_flag"],
+            ctx=ctx,
+        )
+        (payload,) = client.create_model.call_args.args
+        assert payload["multiplier_column"] == "price_per_unit"
+        assert payload["control_columns"] == ["price_per_unit", "promo_flag"]
+
 
 class TestNewResourceTools:
     """#45/#21: get_model / delete_model / list_runs / list_uploads /

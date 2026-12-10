@@ -358,14 +358,10 @@
         "title": "Kpi Column",
         "type": "string"
       },
-      "hierarchy_column": {
-        "title": "Hierarchy Column",
-        "type": "string"
-      },
       "channels": {
         "items": {
           "additionalProperties": true,
-          "description": "Media channel binding. Exact activity-column keys identify channels in result/optimizer calls.",
+          "description": "Media channel binding. Exact activity-column keys identify channels in result/optimizer calls. Omit spend_column when activity_column is already in spend.",
           "properties": {
             "name": {
               "type": "string"
@@ -374,18 +370,23 @@
               "type": "string"
             },
             "spend_column": {
+              "description": "Optional when activity_column is already in spend (defaults to activity_column).",
               "type": "string"
             }
           },
           "required": [
             "name",
-            "activity_column",
-            "spend_column"
+            "activity_column"
           ],
           "type": "object"
         },
         "title": "Channels",
         "type": "array"
+      },
+      "hierarchy_column": {
+        "default": "",
+        "title": "Hierarchy Column",
+        "type": "string"
       },
       "multiplier_column": {
         "default": "",
@@ -739,7 +740,6 @@
       "uploaded_file_id",
       "date_column",
       "kpi_column",
-      "hierarchy_column",
       "channels"
     ],
     "title": "create_modelArguments",

@@ -20,10 +20,13 @@
 
 ## 2. Create
 
-- Minimal call: `uploaded_file_id`, `date_column`, `kpi_column`,
-  `hierarchy_column` (1 unique value for standard models; at least 2 unique
-  values when `hierarchical=true`), `channels`
-  ([{name, activity_column, spend_column}]). For multi-group panels, set
+- Minimal call: `uploaded_file_id`, `date_column`, `kpi_column`, `channels`
+  (`[{name, activity_column, spend_column?}]`; omit `spend_column` or set it
+  equal to `activity_column` for spend-based media). `hierarchy_column` is
+  optional for single-series datasets (1 unique value when supplied for
+  standard models; at least 2 unique values required when `hierarchical=true`).
+  `multiplier_column` is optional for direct-revenue KPIs (defaults to 1.0) and
+  may reuse a price column from `control_columns`. For multi-group panels, set
   `hierarchical=true`, optional `pooling` (`"hierarchical"`, `"tied"`, or
   `"none"`), and optional `trademark_channels` for shared spend drivers
   (both `pooling` and `trademark_channels` are rejected with HTTP 400 unless
