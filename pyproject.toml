@@ -1,12 +1,22 @@
 [project]
 name = "simba-mcp"
 version = "0.21.1"
-description = "Connect AI assistants and AI agents to Simba, the Bayesian marketing measurement platform."
+description = "Open-source Model Context Protocol (MCP) server for Bayesian marketing mix modeling (MMM) on PyMC-Marketing and Simba. Connect Claude, ChatGPT, Cursor, or AI agents."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 authors = [{ email = "info@1749.io" }]
-keywords = ["mcp", "marketing-mix-model", "mmm", "bayesian"]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "marketing-mix-modeling",
+    "marketing-mix-model",
+    "mmm",
+    "bayesian",
+    "pymc-marketing",
+    "agentic-mmm",
+    "ai-agents",
+]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
