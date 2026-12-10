@@ -244,19 +244,23 @@ async def get_data_report(
     hierarchy: str = "",
     metrics: list[str] | None = None,
     roles: dict[str, Any] | None = None,
+    dataset_kind: str = "",
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
-    """Report actual data from a stored dataset: any window, any grain, by brand, channel or dimension.
+    """Report actual data from a stored dataset or pipeline version: any window, any grain, by brand, channel or dimension.
 
     Reads the dataset itself (every column, any date range) rather than a fitted model's
     training window. Use it for "sales and TV spend in the North region for August, by week".
+    Supports both uploaded files (default) and saved pipeline versions (set
+    dataset_kind="pipeline_version" with dataset_id set to version_id from list_pipeline_versions
+    or get_pipeline_run).
 
     Roles are DECLARED, never guessed from column names. Declare them with upload_data(roles=...)
     or per request with `roles`. Without a declaration only the schema's own naming rules apply:
     a column named `date`, `{channel}_spend` and `{channel}_activity`. Every other column is
-    reported as role "unknown" and is not aggregated — declare the KPI and hierarchy columns.
+    reported as role "unknown" and is not aggregated: declare the KPI and hierarchy columns.
 
-    Role vocabulary (aggregation, unit) — also in get_data_schema under x-simba-roles:
+    Role vocabulary (aggregation, unit), also in get_data_schema under x-simba-roles:
     - kpi (sum), spend (sum, currency), activity (sum), multiplier (mean)
     - outcome:online_sales|store_sales|margin (sum, currency), outcome:orders|new_customers (sum)
     - media:impressions|clicks|grps (sum; give a channel: {"role": "media:grps", "channel": "tv"})
@@ -268,8 +272,9 @@ async def get_data_report(
     month of its week-start date. The response's meta.aggregation states every rule applied.
 
     Args:
-        dataset_id: The uploaded file id (from upload_data or list_uploads). Registered
-                    pipeline outputs are uploaded files too.
+        dataset_id: The uploaded file id (from upload_data or list_uploads), or a pipeline
+                    version id (from list_pipeline_versions or get_pipeline_run) when
+                    dataset_kind="pipeline_version".
         start, end: Optional ISO dates (YYYY-MM-DD), inclusive.
         granularity: "native" (default), "week", "month" or "quarter".
         group_by: "hierarchy", "channel", or a dimension role such as "dimension:market".
@@ -277,12 +282,14 @@ async def get_data_report(
         metrics: Roles or role families to include, e.g. ["kpi", "spend", "outcome:orders"] or
                  ["control"]. Default: every metric role present.
         roles: {column: role | {"role", "channel"}} overriding roles stored at upload.
+        dataset_kind: Optional dataset kind: "uploaded_file" (default when omitted) or
+                      "pipeline_version" to report directly from a saved pipeline version id.
 
-    Returns {dataset: {id, name, source, version, sha256, data_through}, granularity,
-    rows: [{period_start, period_end, group, metric, value, unit}], meta: {basis: "dataset",
-    aggregation, roles, channels}}. Errors carry a code: dataset_not_found (404),
-    invalid_report_request (400), report_too_large (413, over 10,000 rows — narrow the window
-    or coarsen the granularity).
+    Returns {dataset: {id, name, source, pipeline_version_id, version, sha256, data_through},
+    granularity, rows: [{period_start, period_end, group, metric, value, unit}], meta:
+    {basis: "dataset", aggregation, roles, channels}}. Errors carry a code: dataset_not_found
+    (404), invalid_report_request (400), report_too_large (413, over 10,000 rows: narrow the
+    window or coarsen the granularity).
     """
     params: dict[str, str] = {"granularity": granularity or "native"}
     for key, value in (
@@ -293,6 +300,8 @@ async def get_data_report(
     ):
         if value:
             params[key] = value
+    if dataset_kind and dataset_kind.strip():
+        params["kind"] = dataset_kind.strip()
     if metrics:
         params["metrics"] = ",".join(metrics)
     if roles:
@@ -302,21 +311,26 @@ async def get_data_report(
 
 async def validate_dataset(
     dataset_id: int,
+    dataset_kind: str = "",
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
-    """Run deterministic Data Validator checks on a stored dataset before modeling.
+    """Run deterministic Data Validator checks on a stored dataset or pipeline version before modeling.
 
-    Inspects the uploaded CSV (or saved pipeline output) for common MMM data issues
+    Inspects the uploaded CSV or saved pipeline version for common MMM data issues
     such as missing dates, duplicate periods, negative or constant columns, zero-spend
     mismatches, collinearity, and extreme outliers. Runs deterministically in-process
     with no side effects and requires the read:models scope.
 
     Args:
-        dataset_id: The uploaded file id (from upload_data or list_uploads). Registered
-                    pipeline outputs are uploaded files too.
+        dataset_id: The uploaded file id (from upload_data or list_uploads), or a pipeline
+                    version id (from list_pipeline_versions or get_pipeline_run) when
+                    dataset_kind="pipeline_version".
+        dataset_kind: Optional dataset kind: "uploaded_file" (default when omitted) or
+                      "pipeline_version" to validate a saved pipeline version directly.
 
     Returns {dataset_id, dataset_name, valid, report: {dataset, verdict, counts,
     groups, overview, copy_text}}. Errors carry a code: dataset_not_found (404),
     dataset_unreadable (400), or dataset_validation_failed (400).
     """
-    return await _client(ctx).validate_dataset(dataset_id)
+    params = {"kind": dataset_kind.strip()} if dataset_kind and dataset_kind.strip() else None
+    return await _client(ctx).validate_dataset(dataset_id, params=params)

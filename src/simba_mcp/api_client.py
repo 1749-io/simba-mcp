@@ -599,8 +599,12 @@ class SimbaAPIClient:
     async def get_data_report(self, dataset_id: int, params: dict[str, str]) -> dict:
         return await self._request("GET", f"/api/v1/datasets/{dataset_id}/report", params=params)
 
-    async def validate_dataset(self, dataset_id: int) -> dict:
-        return await self._request("GET", f"/api/v1/datasets/{dataset_id}/validate")
+    async def validate_dataset(self, dataset_id: int, params: dict[str, str] | None = None) -> dict:
+        return await self._request(
+            "GET",
+            f"/api/v1/datasets/{dataset_id}/validate",
+            params=params or None,
+        )
 
     # -- Optimizer --
 
