@@ -484,6 +484,7 @@ Full guidance: get_workflow_guidance(topic=mmm, section=tool-reference).
 | `hierarchical` | boolean |  | `false` |
 | `pooling` | string |  | `""` |
 | `trademark_channels` | list of string (optional) |  | `null` |
+| `variable_group_scopes` | object (optional) |  | `null` |
 
 ### `create_var_model`
 

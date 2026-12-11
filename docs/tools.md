@@ -592,11 +592,16 @@ calibration: Optional lift-test calibration: likelihood observations the
 
 hierarchical: Set True to fit one pooled native hierarchical MMM across
     multiple groups in hierarchy_column (requires at least 2 unique values;
-    leave False for standard single-brand models). Hierarchical models do
-    not support channel_groups or lift-test calibration. Multiplicative
-    (link="log") hierarchical fits support the same attribution conventions
-    as single-brand models (defaulting to "aumann_shapley") and decompose
-    controls, Seasonality, and Event Effect out of Base.
+    leave False for standard single-brand models). Hierarchical models
+    support channel_groups (shared carryover and optional shared
+    saturation, with homogeneous priors within a shared group), direct
+    calibration.observations (optional group per row, or blank/"all" for
+    national aggregate lift tests; automatic derivation from recorded tests
+    via calibration.tests remains single-brand only), and
+    variable_group_scopes. Multiplicative (link="log") hierarchical fits
+    support the same attribution conventions as single-brand models
+    (defaulting to "aumann_shapley") and decompose controls, Seasonality,
+    and Event Effect out of Base.
 pooling: Cross-group pooling mode for hierarchical models: "hierarchical"
     (partial pooling, default), "tied" (shared parameters across groups),
     or "none" (unpooled per group). Only valid when hierarchical=True
@@ -606,6 +611,11 @@ trademark_channels: Optional list of shared corporate/trademark channel
     models where one shared spend series lifts every group; at least one
     non-trademark media channel must remain. Only valid when
     hierarchical=True (rejected with HTTP 400 otherwise).
+variable_group_scopes: Optional per-variable group scoping map for
+    hierarchical models ({column: {mode: "all" | "include" |
+    "allocate_national", groups?: [...]}}). National allocation splits
+    values across active groups using fixed training-period KPI shares.
+    Only valid when hierarchical=True (rejected with HTTP 400 otherwise).
 
 Returns the model_hash for status polling.
 
@@ -641,6 +651,7 @@ Returns the model_hash for status polling.
 | `hierarchical` | boolean |  | `false` |
 | `pooling` | string |  | `""` |
 | `trademark_channels` | list of string (optional) |  | `null` |
+| `variable_group_scopes` | object (optional) |  | `null` |
 
 ### `create_var_model`
 

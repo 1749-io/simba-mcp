@@ -94,6 +94,7 @@ CONTRACT = {
         "config.hierarchical": "create_model.hierarchical",
         "config.pooling": "create_model.pooling",
         "config.trademark_channels": "create_model.trademark_channels",
+        "config.variable_group_scopes": "create_model.variable_group_scopes",
         "operating_margin": "create_model.operating_margin",
         "operating_margin_column": "create_model.operating_margin_column",
         "name": "create_model.name",
@@ -445,6 +446,8 @@ class TestContract:
         assert "at least 2" in doc and "hierarchical=True" in doc
         assert "Only valid when hierarchical=True" in doc
         assert "trademark_channels" in doc
+        assert "variable_group_scopes" in doc
+        assert "do not support channel_groups or lift-test calibration" not in doc
         assert "unit multiplier 1.0" in doc
         assert "may reuse a column from control_columns" in doc
         assert "optional spend_column" in " ".join(doc.split())

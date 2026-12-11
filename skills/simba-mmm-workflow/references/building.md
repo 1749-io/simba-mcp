@@ -28,10 +28,13 @@
   `multiplier_column` is optional for direct-revenue KPIs (defaults to 1.0) and
   may reuse a price column from `control_columns`. For multi-group panels, set
   `hierarchical=true`, optional `pooling` (`"hierarchical"`, `"tied"`, or
-  `"none"`), and optional `trademark_channels` for shared spend drivers
-  (both `pooling` and `trademark_channels` are rejected with HTTP 400 unless
-  `hierarchical=true`; hierarchical models do not support `channel_groups` or
-  lift-test `calibration`, support all log-link attribution conventions
+  `"none"`), optional `trademark_channels` for shared spend drivers, and
+  optional `variable_group_scopes` to restrict or allocate variables across
+  groups (`pooling`, `trademark_channels`, and `variable_group_scopes` are
+  rejected with HTTP 400 unless `hierarchical=true`; hierarchical models
+  support `channel_groups` with homogeneous group priors, direct lift-test
+  `calibration.observations` at group or national scope while recorded-test
+  derivation remains single-brand only, all log-link attribution conventions
   defaulting to `aumann_shapley`, decompose controls, `Seasonality`, and
   `Event Effect` out of `Base`, and must keep at least one non-trademark
   channel).
