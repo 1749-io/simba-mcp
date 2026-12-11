@@ -4,6 +4,19 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.22.0 (2026-12-11)
+
+### Added
+
+- Add `recommend_campaign_bid_targets` tool (`POST /api/v1/campaigns/bid-targets`) to derive step-bounded implied platform Target ROAS and Target CPA recommendations from channel incrementality factors and target iROAS (#153).
+- Add goal-seeking optimizer modes (`objective="target_revenue"` and `objective="target_roi"` with `target_value` and optional `min_budget`) on `run_optimizer`, preserving exact default payloads for `revenue` and `profit` runs (#153).
+- Add a zero-auth, offline, strictly read-only synthetic MCP demo sandbox (`simba_mcp.demo:app` for `/mcp/demo` and `simba-mcp --demo` locally) exposing 27 read-only tools and all 3 native interactive MCP Apps charts with a 64 KiB body cap (#153).
+- Add optional `dataset_kind="pipeline_version"` support on `get_data_report` and `validate_dataset` (#152).
+
+### Changed
+
+- Make `hierarchy_column` and `Channel.spend_column` optional in `create_model` (#150) and clarify Bayesian marketing mix modeling metadata in `README.md` (#151).
+
 ## 0.21.1 (2026-12-10)
 
 ### Changed
