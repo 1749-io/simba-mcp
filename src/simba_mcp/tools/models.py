@@ -66,6 +66,7 @@ async def create_model(
     hierarchical: bool = False,
     pooling: str = "",
     trademark_channels: list[str] | None = None,
+    variable_group_scopes: dict | None = None,
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
     """Create and start fitting a new Bayesian Marketing Mix Model.
@@ -289,11 +290,16 @@ async def create_model(
 
     hierarchical: Set True to fit one pooled native hierarchical MMM across
         multiple groups in hierarchy_column (requires at least 2 unique values;
-        leave False for standard single-brand models). Hierarchical models do
-        not support channel_groups or lift-test calibration. Multiplicative
-        (link="log") hierarchical fits support the same attribution conventions
-        as single-brand models (defaulting to "aumann_shapley") and decompose
-        controls, Seasonality, and Event Effect out of Base.
+        leave False for standard single-brand models). Hierarchical models
+        support channel_groups (shared carryover and optional shared
+        saturation, with homogeneous priors within a shared group), direct
+        calibration.observations (optional group per row, or blank/"all" for
+        national aggregate lift tests; automatic derivation from recorded tests
+        via calibration.tests remains single-brand only), and
+        variable_group_scopes. Multiplicative (link="log") hierarchical fits
+        support the same attribution conventions as single-brand models
+        (defaulting to "aumann_shapley") and decompose controls, Seasonality,
+        and Event Effect out of Base.
     pooling: Cross-group pooling mode for hierarchical models: "hierarchical"
         (partial pooling, default), "tied" (shared parameters across groups),
         or "none" (unpooled per group). Only valid when hierarchical=True
@@ -303,6 +309,11 @@ async def create_model(
         models where one shared spend series lifts every group; at least one
         non-trademark media channel must remain. Only valid when
         hierarchical=True (rejected with HTTP 400 otherwise).
+    variable_group_scopes: Optional per-variable group scoping map for
+        hierarchical models ({column: {mode: "all" | "include" |
+        "allocate_national", groups?: [...]}}). National allocation splits
+        values across active groups using fixed training-period KPI shares.
+        Only valid when hierarchical=True (rejected with HTTP 400 otherwise).
 
     Returns the model_hash for status polling.
     """
@@ -371,6 +382,8 @@ async def create_model(
         payload["config"]["hierarchical"] = True
     if trademark_channels:
         payload["config"]["trademark_channels"] = trademark_channels
+    if variable_group_scopes:
+        payload["config"]["variable_group_scopes"] = variable_group_scopes
     if multiplier_column:
         payload["multiplier_column"] = multiplier_column
     if priors:

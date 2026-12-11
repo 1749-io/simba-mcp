@@ -58,6 +58,7 @@ CONSTRAINTS = {
     "group",
     "hierarchical",
     "trademark_channels",
+    "variable_group_scopes",
     "link",
     "priors",
     "max_response_bytes",

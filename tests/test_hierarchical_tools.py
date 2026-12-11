@@ -44,6 +44,7 @@ def test_create_model_default_and_whitespace_pooling_omit_hierarchical_keys():
     assert "hierarchical" not in sent_payload["config"]
     assert "pooling" not in sent_payload["config"]
     assert "trademark_channels" not in sent_payload["config"]
+    assert "variable_group_scopes" not in sent_payload["config"]
 
 
 def test_create_model_sends_hierarchical_pooling_and_trademark_channels():
@@ -62,6 +63,9 @@ def test_create_model_sends_hierarchical_pooling_and_trademark_channels():
             hierarchical=True,
             pooling="TIED",
             trademark_channels=["corp_act"],
+            variable_group_scopes={
+                "tv_act": {"mode": "include", "groups": ["EMEA/UK"]},
+            },
             ctx=ctx,
         )
     )
@@ -70,6 +74,9 @@ def test_create_model_sends_hierarchical_pooling_and_trademark_channels():
     assert cfg["hierarchical"] is True
     assert cfg["pooling"] == "tied"
     assert cfg["trademark_channels"] == ["corp_act"]
+    assert cfg["variable_group_scopes"] == {
+        "tv_act": {"mode": "include", "groups": ["EMEA/UK"]},
+    }
 
 
 def test_create_model_forwards_pooling_and_trademark_when_hierarchical_false():
@@ -86,6 +93,7 @@ def test_create_model_forwards_pooling_and_trademark_when_hierarchical_false():
             hierarchical=False,
             pooling="tied",
             trademark_channels=["corp_act"],
+            variable_group_scopes={"tv_act": {"mode": "include", "groups": ["US"]}},
             ctx=ctx,
         )
     )
@@ -93,6 +101,7 @@ def test_create_model_forwards_pooling_and_trademark_when_hierarchical_false():
     assert "hierarchical" not in cfg
     assert cfg["pooling"] == "tied"
     assert cfg["trademark_channels"] == ["corp_act"]
+    assert cfg["variable_group_scopes"] == {"tv_act": {"mode": "include", "groups": ["US"]}}
 
 
 def test_create_model_rejects_invalid_pooling_with_structured_api_error():
