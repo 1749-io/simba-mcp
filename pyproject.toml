@@ -1,6 +1,6 @@
 [project]
 name = "simba-mcp"
-version = "0.21.1"
+version = "0.22.0"
 description = "Open-source Model Context Protocol (MCP) server for Bayesian marketing mix modeling (MMM) on PyMC-Marketing and Simba. Connect Claude, ChatGPT, Cursor, or AI agents."
 readme = "README.md"
 license = "MIT"
