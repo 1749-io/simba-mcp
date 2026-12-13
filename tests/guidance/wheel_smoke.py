@@ -60,6 +60,15 @@ def main():
     html = files("simba_mcp").joinpath("ui/charts.html").read_text(encoding="utf-8")
     assert "ui/initialize" in html
     assert len(html.encode("utf-8")) <= 30_000
+    import zipfile
+
+    with zipfile.ZipFile(wheel) as archive:
+        shipped_acceptance = [
+            name for name in archive.namelist() if "result_acceptance" in Path(name).name
+        ]
+    assert not shipped_acceptance, (
+        f"Dev-only acceptance harnesses must not ship in the wheel: {shipped_acceptance}"
+    )
     print("Wheel guidance, standalone native export and registered marketer workflow verified.")
 
 

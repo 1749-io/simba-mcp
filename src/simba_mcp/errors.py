@@ -21,6 +21,18 @@ NEXT_ACTIONS: dict[str, str] = {
     "queue_unavailable": "The run could not be queued and will not run; wait a minute, then call run_pipeline again.",
     "calibration_refused": "Nothing was created. Read each entry in `tests` (its reason and message): pass channel (a model activity column) for channel_not_in_model, confirm_kpi only if the test truly measured this model's KPI, add incremental spend to the test for no_spend, or drop that test.",
     "import_invalid": "The file is not in the chosen source's format; check that source matches the tool that produced the file, or use the csv template.",
+    "ai_disabled_by_org": (
+        "Your organization disabled AI assistant and OAuth MCP access. Ask an organization "
+        "administrator to enable Allow AI assistant under Teams > Organizations, or use a "
+        "programmatic API key if allowed by your policy."
+    ),
+    "mcp_plan_required": (
+        "Simba MCP and API access requires the Platform + AI Agent MCP or Enterprise plan. "
+        "Contact info@1749.io to upgrade."
+    ),
+    "mcp_disabled_by_admin": (
+        "Contact your administrator or info@1749.io to request MCP access for your account."
+    ),
     # simba-mcp#26: raised by this server, not the backend, before the tool body runs.
     "invalid_arguments": (
         "Fix the listed fields to match the tool's input schema (e.g. pass a list, not a "

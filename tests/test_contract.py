@@ -471,3 +471,24 @@ class TestContract:
             assert "niall-oulton" not in text.lower(), (
                 f"Retired personal Calendly link found in {py_file.relative_to(pkg_root)}"
             )
+
+    def test_org_ai_policy_and_entitlement_error_codes_return_plain_next_actions(self):
+        from simba_mcp.errors import api_error
+        from simba_mcp.outcomes import ERROR_CODES
+
+        ai_err = api_error(
+            403,
+            {
+                "error": "AI assistant access is disabled by your organization policy.",
+                "code": "ai_disabled_by_org",
+            },
+        )
+        assert ai_err["_error_code"] == "ai_disabled_by_org"
+        assert "Teams > Organizations" in ai_err["_next_action"]
+        assert "programmatic API key" in ai_err["_next_action"]
+        assert "ai_disabled_by_org" in ERROR_CODES
+
+        plan_err = api_error(403, {"error": "Plan required.", "code": "mcp_plan_required"})
+        assert plan_err["_error_code"] == "mcp_plan_required"
+        assert "Platform + AI Agent MCP" in plan_err["_next_action"]
+        assert "mcp_plan_required" in ERROR_CODES
