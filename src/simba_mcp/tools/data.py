@@ -154,7 +154,10 @@ async def list_pipeline_versions(
 ) -> APIResult:
     """List the saved versions of one owned pipeline (by pipeline_hash or id), newest first: id, version, created_at, row_count, column_count, column names and checksum. The checksum is the exact source identity a recipe draft freezes. Never returns the data itself; fetch a draft template with pipeline_version_id for that. Paging is opt-in: pass limit (1-200) to receive a page and next_cursor; send that cursor back unchanged for the next page; null next_cursor means the end."""
     return await _client(ctx).workflow_request(
-        "GET", f"/pipelines/{pipeline_ref}/versions", params=_page(limit, cursor)
+        "GET",
+        "/pipelines/{pipeline_ref}/versions",
+        params=_page(limit, cursor),
+        path_params={"pipeline_ref": pipeline_ref},
     )
 
 
@@ -167,7 +170,10 @@ async def run_pipeline(
     """Start a refresh of one owned data pipeline (by pipeline_hash or id). Returns {run_id, status: "queued"} at once; the run executes on the server as the pipeline's owner with its saved connections. Poll get_pipeline_run until status is succeeded or failed (every few seconds; warehouse runs can take minutes, and a run stops at 30 minutes). Optional start_date / end_date (YYYY-MM-DD) limit the source steps to that range. One run per pipeline at a time: if one is already queued or running you get run_in_progress with that run_id — poll it instead of starting another. Each successful run saves a new pipeline version. Requires the create:models scope."""
     payload = {k: v for k, v in {"start_date": start_date, "end_date": end_date}.items() if v}
     return await _client(ctx).workflow_request(
-        "POST", f"/pipelines/{pipeline_ref}/runs", payload=payload
+        "POST",
+        "/pipelines/{pipeline_ref}/runs",
+        payload=payload,
+        path_params={"pipeline_ref": pipeline_ref},
     )
 
 
@@ -177,7 +183,11 @@ async def get_pipeline_run(
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
     """Get one run of an owned pipeline: {run_id, status (queued | running | succeeded | failed), started_at, finished_at (UTC), version_id, error_code, error}. On success version_id is the new saved version — pass it as pipeline_version_id to get_recipe_draft_template to build on the refreshed data. On failure error_code says why: execution_failed (a source or transform failed; error names it), no_output, timeout, interrupted or not_started (start it again), not_queued, owner_blocked, unexpected. Scheduled runs are polled the same way. Requires the create:models scope."""
-    return await _client(ctx).workflow_request("GET", f"/pipelines/{pipeline_ref}/runs/{run_id}")
+    return await _client(ctx).workflow_request(
+        "GET",
+        "/pipelines/{pipeline_ref}/runs/{run_id}",
+        path_params={"pipeline_ref": pipeline_ref, "run_id": run_id},
+    )
 
 
 async def set_pipeline_schedule(
@@ -193,7 +203,10 @@ async def set_pipeline_schedule(
     if weekday is not None:
         payload["weekday"] = weekday
     return await _client(ctx).workflow_request(
-        "PUT", f"/pipelines/{pipeline_ref}/schedule", payload=payload
+        "PUT",
+        "/pipelines/{pipeline_ref}/schedule",
+        payload=payload,
+        path_params={"pipeline_ref": pipeline_ref},
     )
 
 

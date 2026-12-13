@@ -639,3 +639,56 @@ class TestCallerKeyOverride:
 
         seen = sorted(r["headers"]["authorization"] for r in requests)
         assert seen == ["Bearer simba_sk_userONE", "Bearer simba_sk_userTWO"]
+
+
+class TestPathTraversalAndTrustEnvSecurity:
+    """H-8 & M-7: reject path traversal / query injection in identifiers and disable trust_env."""
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize(
+        "bad_id",
+        [
+            "../projects",
+            "abc/../../admin",
+            "abc?foo=1",
+            "abc#frag",
+            "abc%2fdef",
+            "abc\\def",
+            ".",
+            "..",
+            "",
+            "   ",
+            "abc\r\nX-Injected: 1",
+        ],
+    )
+    async def test_path_params_reject_traversal_before_sending_http(self, client_with_mock, bad_id):
+        client, requests = client_with_mock
+        result = await client.get_model(bad_id)
+        assert result["_status_code"] == 400
+        assert result["code"] == "invalid_identifier"
+        assert requests == []
+
+        wf_result = await client.workflow_request(
+            "GET", "/studies/{study_id}", path_params={"study_id": bad_id}
+        )
+        assert wf_result["_status_code"] == 400
+        assert wf_result["code"] == "invalid_identifier"
+        assert requests == []
+
+    @pytest.mark.anyio
+    async def test_owned_httpx_clients_disable_ambient_proxy_trust_env(self):
+        from simba_mcp.oauth import BackendTokenVerifier
+
+        api = SimbaAPIClient("https://example.invalid", "simba_sk_test")
+        try:
+            http_client = await api._get_client()
+            assert http_client._trust_env is False
+        finally:
+            await api.close()
+
+        verifier = BackendTokenVerifier("https://example.invalid")
+        try:
+            v_client = verifier._get_client()
+            assert v_client._trust_env is False
+        finally:
+            await verifier.aclose()
