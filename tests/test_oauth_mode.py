@@ -166,6 +166,27 @@ class TestVerifier:
         assert anyio.run(self._verifier(boom).verify_token, "simba_at_x") is None
         assert anyio.run(self._verifier(five_hundred).verify_token, "") is None
 
+    def test_org_ai_policy_403_refuses_and_does_not_cache(self, caplog):
+        calls = {"n": 0}
+
+        def disabled(request):
+            calls["n"] += 1
+            return httpx.Response(
+                403,
+                json={
+                    "error": "AI assistant access is disabled by your organization policy.",
+                    "code": "ai_disabled_by_org",
+                },
+            )
+
+        verifier = self._verifier(disabled)
+        with caplog.at_level("INFO"):
+            assert anyio.run(verifier.verify_token, "simba_at_org_off") is None
+            assert anyio.run(verifier.verify_token, "simba_at_org_off") is None
+        assert calls["n"] == 2
+        assert "ai_disabled_by_org" in caplog.text
+        assert "simba_at_org_off" not in caplog.text
+
     def test_cache_never_outlives_the_token(self):
         soon = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() + 5))
 

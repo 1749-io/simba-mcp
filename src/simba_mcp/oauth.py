@@ -149,6 +149,13 @@ class BackendTokenVerifier:
             logger.warning("token-info unreachable: %s", type(exc).__name__)
             return None
         if response.status_code != 200:
+            if response.status_code == 403:
+                try:
+                    code = response.json().get("code")
+                except (ValueError, AttributeError):
+                    code = None
+                if code == "ai_disabled_by_org":
+                    logger.info("token-info refused by organization AI policy (ai_disabled_by_org)")
             return None
         try:
             info = response.json()
