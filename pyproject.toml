@@ -50,8 +50,11 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/simba_mcp"]
-# Keep historical dev-only LLM acceptance harnesses out of published PyPI wheels.
-exclude = ["src/simba_mcp/evaluation/result_acceptance*.py"]
+# Keep dev-only LLM host evaluation and historical acceptance harnesses out of published PyPI wheels.
+exclude = [
+    "src/simba_mcp/evaluation/result_acceptance*.py",
+    "src/simba_mcp/evaluation/hosts/**",
+]
 
 # Ship the reviewed, public release references alongside the runtime catalogue so an
 # offline installation can verify the exact release without fetching a source branch.
