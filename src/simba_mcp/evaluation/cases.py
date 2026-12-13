@@ -21,7 +21,10 @@ def cases() -> list[Case]:
         )
 
     status = {"model_hash": "model-example", "status": "complete"}
-    get_status = lambda **kw: exchange("GET", "/models/model-example/status", status, **kw)
+
+    def get_status(**kw):
+        return exchange("GET", "/models/model-example/status", status, **kw)
+
     model_args = {
         "uploaded_file_id": 1,
         "date_column": "week",

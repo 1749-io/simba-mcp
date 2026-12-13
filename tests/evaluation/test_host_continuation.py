@@ -177,7 +177,10 @@ async def test_continuation_preserves_completed_failures_and_rejects_drift(
         await command.run(args)
         result = json.loads(args.output.read_text())
         assert len(resumed_calls) == len(result["trials"]) == 3
-        keys = lambda rows: {(r["case"], r["view"], r["repetition"]) for r in rows}
+
+        def keys(rows):
+            return {(r["case"], r["view"], r["repetition"]) for r in rows}
+
         assert not keys(result["trials"]) & keys(old["trials"][:1])
         assert result["budget"]["prior"] == 0.25
         assert not result["assessment"]["accepted"]
