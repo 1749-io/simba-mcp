@@ -5,8 +5,8 @@ import pytest
 from starlette.testclient import TestClient
 
 from simba_mcp import demo
-from simba_mcp.demo_client import DemoSimbaAPIClient
-from simba_mcp.demo_fixtures import DEMO_MODEL_HASH, DEMO_OPT_RUN_ID, DEMO_TARGET_OPT_RUN_ID
+from simba_mcp.demo.client import DemoSimbaAPIClient
+from simba_mcp.demo.fixtures import DEMO_MODEL_HASH, DEMO_OPT_RUN_ID, DEMO_TARGET_OPT_RUN_ID
 from simba_mcp.metadata import DESTRUCTIVE, READ_ONLY
 from simba_mcp.visuals import RESOURCE_URI, VISUAL_TOOLS
 

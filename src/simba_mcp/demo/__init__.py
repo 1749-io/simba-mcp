@@ -18,14 +18,14 @@ from contextlib import asynccontextmanager
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
-from . import error_tracking, logging_config, runtime
-from .catalogue import description_for
-from .demo_client import DemoSimbaAPIClient
-from .demo_fixtures import DEMO_MODEL_HASH, DEMO_OPT_RUN_ID, DEMO_TARGET_OPT_RUN_ID
-from .metadata import DESTRUCTIVE, READ_ONLY
-from .runtime import AppContext
-from .server import TOOLS, SimbaMCPServer, _wire_errors
-from .visuals import RESOURCE_URI, VISUAL_TOOLS, chart_apps
+from .. import error_tracking, logging_config, runtime
+from ..catalogue import description_for
+from ..metadata import DESTRUCTIVE, READ_ONLY
+from ..runtime import AppContext
+from ..server import TOOLS, SimbaMCPServer, _wire_errors
+from ..visuals import RESOURCE_URI, VISUAL_TOOLS, chart_apps
+from .client import DemoSimbaAPIClient
+from .fixtures import DEMO_MODEL_HASH, DEMO_OPT_RUN_ID, DEMO_TARGET_OPT_RUN_ID
 
 DEMO_MAX_REQUEST_BODY_BYTES = 64 * 1024
 

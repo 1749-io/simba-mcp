@@ -28,9 +28,6 @@ LEGACY_TOP_LEVEL_MODULES = frozenset(
         "benchmark.py",
         "catalogue.py",
         "configuration.py",
-        "demo.py",
-        "demo_client.py",
-        "demo_fixtures.py",
         "error_tracking.py",
         "errors.py",
         "logging_config.py",
@@ -104,16 +101,16 @@ def test_evaluation_does_not_stack_new_acceptance_versions():
 
 
 def test_demo_sandbox_stays_offline_and_initializes_observability():
-    for name in ("demo_client.py", "demo_fixtures.py"):
-        path = PKG / name
+    for rel in ("demo/client.py", "demo/fixtures.py"):
+        path = PKG / rel
         bad_imports = sorted(_imports_in(path) & FORBIDDEN_DEMO_IMPORTS)
-        assert not bad_imports, f"{name} must not import network libraries: {bad_imports}"
+        assert not bad_imports, f"{rel} must not import network libraries: {bad_imports}"
         source = path.read_text(encoding="utf-8")
         assert "os.environ" not in source and "os.getenv" not in source, (
-            f"{name} must never read environment variables or credentials"
+            f"{rel} must never read environment variables or credentials"
         )
 
-    demo_source = (PKG / "demo.py").read_text(encoding="utf-8")
+    demo_source = (PKG / "demo" / "__init__.py").read_text(encoding="utf-8")
     assert "logging_config.configure_logging(serving_http=True)" in demo_source
     assert "error_tracking.init_error_tracking(" in demo_source
 
