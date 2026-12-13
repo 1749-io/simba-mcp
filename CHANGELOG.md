@@ -4,6 +4,18 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.22.1 (2026-12-13)
+
+### Added
+
+- Expose `variable_group_scopes` on `create_model` and align hierarchical model configuration guidance and parity tests (#155).
+
+### Changed
+
+- Surface plain-word recovery guidance for `ai_disabled_by_org`, `mcp_plan_required`, and `mcp_disabled_by_admin` refusals, log non-secret OAuth 403 outcomes, and exclude dev-only evaluation harnesses from built PyPI wheels (#157).
+- Group the offline synthetic demo sandbox modules into the `simba_mcp.demo` subpackage while preserving the `simba_mcp.demo:app` and `simba-mcp --demo` entry points (#158).
+- Add architectural package-layout locks, Ruff lint gates, and demo observability parity checks (#156).
+
 ## 0.22.0 (2026-12-11)
 
 ### Added
