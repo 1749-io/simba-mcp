@@ -66,11 +66,11 @@ The server never issues credentials. It authenticates each HTTP request with the
 
 ## Read-only synthetic demo surface
 
-`demo.py`, `demo_client.py` and `demo_fixtures.py` provide an isolated, zero-auth, strictly read-only sandbox (`simba_mcp.demo:app` for `/mcp/demo`, or `simba-mcp --demo` over local stdio). It is an intentional architectural exception to the live-backend rule above:
+The `simba_mcp.demo` subpackage (`demo/__init__.py`, `demo/client.py`, and `demo/fixtures.py`) provides an isolated, zero-auth, strictly read-only sandbox (`simba_mcp.demo:app` for `/mcp/demo`, or `simba-mcp --demo` over local stdio). It is an intentional architectural exception to the live-backend rule above:
 
 - It uses an in-memory `DemoSimbaAPIClient` backed exclusively by labeled synthetic sample fixtures and never opens network connections or reads `SIMBA_API_KEY`, `SIMBA_API_URL`, or caller `Authorization` headers.
 - It registers a closed allowlist (`DEMO_TOOL_NAMES`) of read-only inspection, native chart (`extensions=[chart_apps()]`), and read-only bid-target tools, wrapped in `_wire_errors` with `readOnlyHint=True` and a fail-closed guard against any destructive or write tool.
-- Simple illustrative fixture formulas (`demo_fixtures.py`) exist solely to render consistent synthetic numbers and do not share or replace the backend's production modeling or validation engine.
+- Simple illustrative fixture formulas (`demo/fixtures.py`) exist solely to render consistent synthetic numbers and do not share or replace the backend's production modeling or validation engine.
 - Hosted `/mcp/demo` deployments run in an isolated container with zero backend/database/S3 credentials and rely on reverse-proxy rate limiting and body-size enforcement alongside the app's 64 KiB cap.
 
 ## Compatibility

@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from .api_client import SimbaAPIClient
-from .demo_fixtures import (
+from ..api_client import SimbaAPIClient
+from ..errors import api_error
+from .fixtures import (
     DEMO_CURRENCY,
     DEMO_MODEL_HASH,
     DEMO_NUM_WEEKS,
@@ -27,7 +28,6 @@ from .demo_fixtures import (
     build_scenario_run,
     compute_demo_bid_targets,
 )
-from .errors import api_error
 
 DEMO_SIGNUP_NOTE = (
     "This is Simba's public read-only synthetic demo sandbox (model: demo_mmm_v1). "
