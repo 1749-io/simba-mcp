@@ -17,7 +17,7 @@ def _garden():
         ("Leaf Activity", ((60, 180, 36), (180, 270, 54), (60, 150, 30))),
         ("Seed Activity", ((90, 180, 36), (30, 120, 24), (180, 270, 54))),
     ):
-        for date, (spend, revenue, sales) in zip(dates, values):
+        for date, (spend, revenue, sales) in zip(dates, values, strict=True):
             records.append(
                 {
                     "Date": date,

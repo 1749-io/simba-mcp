@@ -73,7 +73,10 @@ async def test_missing_evidence_cannot_be_turned_into_pass():
 async def test_cleanup_preserves_callers_and_external_cancellation(monkeypatch):
     case = next(c for c in cases() if c.id == "cancellation")
     token = CALLER_API_KEY.set("caller-sentinel")
-    sink = lambda event: None
+
+    def sink(event):
+        return None
+
     try:
         with telemetry.use_sink(sink):
             await evaluation.run_case(case)

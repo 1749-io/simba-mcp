@@ -1122,14 +1122,16 @@ class TestGetModelResultsFiltering:
 
     @staticmethod
     def _payload():
-        curve_row = lambda i: {
-            "Spend": float(i),
-            "tv_activity": i * 1.0,
-            "tv_activity_lower": i * 0.8,
-            "tv_activity_upper_50": i * 1.1,
-            "search_activity": i * 2.0,
-            "search_activity_lower": i * 1.6,
-        }
+        def curve_row(i):
+            return {
+                "Spend": float(i),
+                "tv_activity": i * 1.0,
+                "tv_activity_lower": i * 0.8,
+                "tv_activity_upper_50": i * 1.1,
+                "search_activity": i * 2.0,
+                "search_activity_lower": i * 1.6,
+            }
+
         return {
             "model_hash": "abc",
             "sections_available": ["response_curves"],

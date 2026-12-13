@@ -18,7 +18,7 @@ from contextlib import asynccontextmanager
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
-from . import runtime
+from . import error_tracking, logging_config, runtime
 from .catalogue import description_for
 from .demo_client import DemoSimbaAPIClient
 from .demo_fixtures import DEMO_MODEL_HASH, DEMO_OPT_RUN_ID, DEMO_TARGET_OPT_RUN_ID
@@ -132,6 +132,8 @@ def create_demo_server(description_mode: str = "legacy") -> SimbaMCPServer:
 
 def create_demo_app():
     """Build the stateless Streamable HTTP ASGI app for /mcp/demo (zero auth, 64 KiB body cap)."""
+    logging_config.configure_logging(serving_http=True)
+    error_tracking.init_error_tracking(release=f"simba-mcp@{runtime._own_version()}")
     demo_server = create_demo_server()
     return demo_server.streamable_http_app(
         streamable_http_path="/",
