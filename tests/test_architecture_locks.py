@@ -137,7 +137,7 @@ def test_api_requests_never_use_raw_fstring_paths():
                 continue
             if not isinstance(node.func, ast.Attribute):
                 continue
-            if node.func.attr not in {"_request", "workflow_request"}:
+            if node.func.attr not in {"_request", "_request_template", "workflow_request"}:
                 continue
             if len(node.args) < 2:
                 continue
