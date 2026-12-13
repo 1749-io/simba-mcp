@@ -520,7 +520,7 @@ def effective_configuration(argv: argparse.Namespace | None = None) -> dict:
     fail_closed, fail_closed_source = preferences_fail_closed_effective(fail_closed_raw)
     if fail_closed_raw and fail_closed_raw.strip() and fail_closed_source == "default":
         warnings.append(
-            "SIMBA_MCP_PREFERENCES_FAIL_CLOSED is unrecognized and leaves fail-closed mode off"
+            "SIMBA_MCP_PREFERENCES_FAIL_CLOSED is unrecognized and falls back to the default (fail-closed on)"
         )
 
     oauth = oauth_enabled()

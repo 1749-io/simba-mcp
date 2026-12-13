@@ -223,4 +223,7 @@ def test_preferences_fail_closed_configuration_matches_runtime(monkeypatch):
     monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "maybe")
     warn_report = effective_configuration(Args())
     assert warn_report["preferences_fail_closed"] == {"enabled": True, "source": "default"}
-    assert any("SIMBA_MCP_PREFERENCES_FAIL_CLOSED" in w for w in warn_report["warnings"])
+    assert (
+        "SIMBA_MCP_PREFERENCES_FAIL_CLOSED is unrecognized and falls back to the default (fail-closed on)"
+        in warn_report["warnings"]
+    )
