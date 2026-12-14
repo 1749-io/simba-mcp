@@ -1,6 +1,6 @@
 """MCP server for connecting AI assistants to your measurement platform."""
 
-__version__ = "0.22.1"
+__version__ = "0.22.2"
 
 from .api_client import SimbaAPIClient
 
