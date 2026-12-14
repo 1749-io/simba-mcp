@@ -96,6 +96,7 @@ class BackendTokenVerifier:
             self._owned_client = httpx.AsyncClient(
                 timeout=self._timeout,
                 limits=self._limits,
+                trust_env=False,
             )
         return self._owned_client
 

@@ -165,8 +165,9 @@ async def recommend_incrementality_tests(
     """Rank channels for experiment investigation using stored posterior marginal returns. Read-only: no fit, test creation or budget changes. Returns {method, basis, score_unit, currency, budget, hurdle, spend_basis, period, approximation_warnings, items, excluded}. Each item carries channel, score, components (mean, sigma, stake, spend_share, crossing_probability, optional contraction), reason_codes, last_test_end, hypothesis and an unavailable design_hint. The score is a normal-approximation local binary perfect-information value, not expected test benefit, experiment budget, portfolio value or forecast lift. budget is a positive exposure scale (default sum of current spend); weights are the mean-active-period spend mix, which need not represent one common calendar period. hurdle is the non-negative marginal-return alternative (default 1). limit is 1-50. Missing posterior means or intervals are explicitly excluded. limited_variance_contraction means contraction from zero to below 0.1; posterior_variance_expanded means negative contraction. Neither proves prior domination. Cross-channel dependence is not modelled. Requires read:results. Test history is unavailable because stored registry records do not establish compatible model/geographical coverage. Requires backend support for test-priorities."""
     return await _client(ctx).workflow_request(
         "GET",
-        f"/models/{model_hash}/test-priorities",
+        "/models/{model_hash}/test-priorities",
         params={"budget": budget, "hurdle": hurdle, "limit": limit},
+        path_params={"model_hash": model_hash},
     )
 
 
@@ -182,7 +183,10 @@ async def list_incrementality_tests(
     """List a project's recorded (not retired) incrementality tests: {items: [{id, name, type, status, channel, model_channel, start_date, end_date, measured_through, kpi, result, spend, source_tool, has_supplied_row, current_version, used_by}], next_cursor}; used_by counts the model revisions built from the test. Null and negative results are listed like any other. Filter by type, status or channel. Paging is opt-in: pass limit (1-200) and send next_cursor back unchanged; null means the end. Requires the read:models scope."""
     params = {"type": type, "status": status, "channel": channel, **_page(limit, cursor)}
     return await _client(ctx).workflow_request(
-        "GET", f"/projects/{project_id}/incrementality-tests", params=params
+        "GET",
+        "/projects/{project_id}/incrementality-tests",
+        params=params,
+        path_params={"project_id": project_id},
     )
 
 
@@ -197,18 +201,24 @@ async def get_incrementality_test(
     """Read one recorded test: {id, version, record, content_hash, used_by, retired_at}. version reads an older version (default: current). With model_hash (a saved model you can read), the result also carries `calibration`: either {status: "ok", row: {channel, x, delta_x, delta_y, sigma, sigma_low?, sigma_high?}, units, steps, warnings} — the likelihood observation this test gives that model, each step stated — or {status: "refused", reason, message, steps}. A refusal is an answer, not an error: e.g. channel_not_in_model (pass channel, a model activity column), kpi_mismatch (pass confirm_kpi=true only if the test's outcome really is the model's KPI), no_spend, test_not_completed, owned_media_not_calibratable, window_overlaps_holdout. Use the same references in create_model(calibration={tests: [...]}). Requires the read:models scope."""
     client = _client(ctx)
     params = {"version": version}
-    test = await client.workflow_request("GET", f"/incrementality-tests/{test_id}", params=params)
+    test = await client.workflow_request(
+        "GET",
+        "/incrementality-tests/{test_id}",
+        params=params,
+        path_params={"test_id": test_id},
+    )
     if not model_hash or "_status_code" in test:
         return test
     calibration = await client.workflow_request(
         "GET",
-        f"/incrementality-tests/{test_id}/calibration",
+        "/incrementality-tests/{test_id}/calibration",
         params={
             **params,
             "model_hash": model_hash,
             "channel": channel,
             "confirm_kpi": "true" if confirm_kpi else None,
         },
+        path_params={"test_id": test_id},
     )
     if "_status_code" in calibration:
         return calibration
@@ -222,7 +232,10 @@ async def create_incrementality_test(
 ) -> APIResult:
     """Record one incrementality test in a project, as analysed in its own tool: its design (geo, owned_media_ab or platform_lift block), dates, KPI, result with interval or sd, and incremental spend. Returns {id, version: 1, record, content_hash}. Set model_channel to the model activity column the test calibrates so it can be used with a model. Validation errors name the field (e.g. "the interval must contain lift_abs"). Not idempotent: calling twice records two tests. type time_holdout is not accepted here: planned time-holdout records are created only through save_incrementality_test_design (the backend refuses them elsewhere), and a status planned record of any type carries no result. Requires the create:models scope."""
     return await _client(ctx).workflow_request(
-        "POST", f"/projects/{project_id}/incrementality-tests", record
+        "POST",
+        "/projects/{project_id}/incrementality-tests",
+        record,
+        path_params={"project_id": project_id},
     )
 
 
@@ -242,7 +255,10 @@ async def import_incrementality_tests(
     if overrides:
         payload["overrides"] = overrides
     return await _client(ctx).workflow_request(
-        "POST", f"/projects/{project_id}/incrementality-tests/import", payload
+        "POST",
+        "/projects/{project_id}/incrementality-tests/import",
+        payload,
+        path_params={"project_id": project_id},
     )
 
 
@@ -268,7 +284,10 @@ async def design_incrementality_test(
     if geo is not None:
         payload["geo"] = geo
     return await _client(ctx).workflow_request(
-        "POST", f"/models/{model_hash}/test-designs", payload
+        "POST",
+        "/models/{model_hash}/test-designs",
+        payload,
+        path_params={"model_hash": model_hash},
     )
 
 
@@ -279,7 +298,9 @@ async def get_incrementality_test_design(
 ) -> APIResult:
     """Read one test-design calculation: {calculation_id, model_hash, status, submitted_at, started_at, completed_at, request, error, result}. status is operational: queued, running, complete, failed or cancelled; error is {code, message} only when failed (artifact_unreadable, timeout, worker_lost, internal) and a failed calculation carries no numbers. result is present only when complete and is read by its own state, never by key presence: available, unsupported, insufficient_evidence or no_feasible_design, with reasons [{code, detail}] non-empty exactly when not available, plus warnings, assumptions, diagnostics and provenance (method, model artefact, posterior draws, training periods). An available result carries intervention (dates, carryover and measurement end, spend change), model_implied_effect (mean and 94% HDI, parameter uncertainty only; available may be false, e.g. a geo split on a national model, which then gives a national reference only), detectable_effect (cumulative, per-period, relative and, for revenue KPIs, iROAS MDE at the stated alpha and target power), power (at the model mean effect, at the named effect, and assurance), noise, and candidates per duration with the selected one marked. Power here is posterior-averaged: assuming the model is correctly specified and its posterior calibrated, the probability that the pre-specified analysis rejects the null, averaged over the model's forecast uncertainty and observation noise; it is not the probability that this experiment will detect the effect, and a model-implied effect is not a prediction of what the experiment will measure. Requires read:results."""
     return await _client(ctx).workflow_request(
-        "GET", f"/models/{model_hash}/test-designs/{calculation_id}"
+        "GET",
+        "/models/{model_hash}/test-designs/{calculation_id}",
+        path_params={"model_hash": model_hash, "calculation_id": calculation_id},
     )
 
 
@@ -297,5 +318,8 @@ async def save_incrementality_test_design(
     if name is not None:
         payload["name"] = name
     return await _client(ctx).workflow_request(
-        "POST", f"/models/{model_hash}/test-designs/{calculation_id}/save", payload
+        "POST",
+        "/models/{model_hash}/test-designs/{calculation_id}/save",
+        payload,
+        path_params={"model_hash": model_hash, "calculation_id": calculation_id},
     )

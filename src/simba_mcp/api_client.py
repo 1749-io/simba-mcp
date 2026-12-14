@@ -10,6 +10,7 @@ import logging
 import random
 import zlib
 from typing import Any, ClassVar
+from urllib.parse import quote
 
 import httpx
 
@@ -69,6 +70,57 @@ def effective_response_limits(encoded: int | None, decoded: int | None):
     )
 
 
+class InvalidPathSegmentError(ValueError):
+    """Raised when a caller-supplied path parameter cannot safely occupy one URL segment."""
+
+    def __init__(self, name: str, reason: str) -> None:
+        self.name = name
+        self.reason = reason
+        super().__init__(f"Invalid {name}: {reason}")
+
+
+def path_segment(value: str | int, name: str = "identifier") -> str:
+    """Validate and URL-quote a single path segment so it can never traverse routes."""
+    if isinstance(value, bool):
+        raise InvalidPathSegmentError(name, "must be a valid identifier, not a boolean.")
+    if isinstance(value, int):
+        return str(value)
+    if not isinstance(value, str):
+        raise InvalidPathSegmentError(name, "must be a non-empty string or integer.")
+    cleaned = value.strip()
+    if not cleaned or cleaned in {".", ".."}:
+        raise InvalidPathSegmentError(name, "must be a non-empty single path segment.")
+    if any(ch in cleaned for ch in ("/", "\\", "?", "#", "%")) or any(
+        ord(ch) < 32 or ord(ch) == 127 for ch in cleaned
+    ):
+        raise InvalidPathSegmentError(
+            name,
+            "must not contain '/', '\\', '?', '#', '%', or control characters.",
+        )
+    return quote(cleaned, safe="")
+
+
+def _resolve_api_path(path: str, path_params: dict[str, Any] | None = None) -> str:
+    """Resolve optional path template parameters and fail closed on traversal segments."""
+    resolved = path
+    if path_params:
+        quoted = {k: path_segment(v, name=k) for k, v in path_params.items()}
+        resolved = path.format(**quoted)
+    if (
+        not resolved.startswith("/")
+        or any(ch in resolved for ch in ("?", "#", "\\"))
+        or any(ord(ch) < 32 or ord(ch) == 127 for ch in resolved)
+    ):
+        raise InvalidPathSegmentError(
+            "path",
+            "must be a clean API path without query, fragment, backslash, or control characters.",
+        )
+    segments = resolved.split("/")
+    if any(seg in {".", ".."} for seg in segments):
+        raise InvalidPathSegmentError("path", "must not contain '.' or '..' traversal segments.")
+    return resolved
+
+
 class SimbaAPIClient:
     """Thin async wrapper around Simba's API v1 endpoints."""
 
@@ -106,6 +158,7 @@ class SimbaAPIClient:
                 base_url=self.base_url,
                 headers=self._headers,
                 timeout=DEFAULT_TIMEOUT,
+                trust_env=False,
             )
         return self._client
 
@@ -275,7 +328,48 @@ class SimbaAPIClient:
             observation.body_bytes(decoded=len(body))
         return bytes(body)
 
+    async def _request_template(
+        self,
+        method: str,
+        path: str,
+        path_params: dict[str, Any] | None = None,
+        **kwargs,
+    ) -> dict[str, Any]:
+        try:
+            resolved_path = _resolve_api_path(path, path_params)
+        except InvalidPathSegmentError as exc:
+            return api_error(
+                400,
+                {
+                    "error": str(exc),
+                    "code": "invalid_identifier",
+                    "_status_code": 400,
+                    "_next_action": (
+                        "Supply a single valid identifier returned by a prior list or get tool "
+                        "without '/', '..', '?', '#', '%', or control characters."
+                    ),
+                },
+            )
+        return await self._request(method, resolved_path, **kwargs)
+
     async def _request(self, method: str, path: str, **kwargs) -> dict[str, Any]:
+        path_params = kwargs.pop("path_params", None)
+        try:
+            resolved_path = _resolve_api_path(path, path_params)
+        except InvalidPathSegmentError as exc:
+            return api_error(
+                400,
+                {
+                    "error": str(exc),
+                    "code": "invalid_identifier",
+                    "_status_code": 400,
+                    "_next_action": (
+                        "Supply a single valid identifier returned by a prior list or get tool "
+                        "without '/', '..', '?', '#', '%', or control characters."
+                    ),
+                },
+            )
+        path = resolved_path
         policy = self.request_policy
         caller_key = CALLER_API_KEY.get()
         credential = self._api_key if caller_key is None else caller_key
@@ -491,22 +585,32 @@ class SimbaAPIClient:
         body: dict = {"var_model_hash": var_model_hash}
         if channel_map is not None:
             body["channel_map"] = channel_map
-        return await self._request(
+        return await self._request_template(
             "POST",
-            f"/api/v1/models/{model_hash}/link_var",
+            "/api/v1/models/{model_hash}/link_var",
+            path_params={"model_hash": model_hash},
             json=body,
         )
 
     async def unlink_var_model(self, model_hash: str) -> dict:
-        return await self._request("DELETE", f"/api/v1/models/{model_hash}/link_var")
+        return await self._request_template(
+            "DELETE",
+            "/api/v1/models/{model_hash}/link_var",
+            path_params={"model_hash": model_hash},
+        )
 
     async def get_contribution_groups(self, model_hash: str) -> dict:
-        return await self._request("GET", f"/api/v1/models/{model_hash}/contribution-groups")
+        return await self._request_template(
+            "GET",
+            "/api/v1/models/{model_hash}/contribution-groups",
+            path_params={"model_hash": model_hash},
+        )
 
     async def put_contribution_groups(self, model_hash: str, groups: list) -> dict:
-        return await self._request(
+        return await self._request_template(
             "PUT",
-            f"/api/v1/models/{model_hash}/contribution-groups",
+            "/api/v1/models/{model_hash}/contribution-groups",
+            path_params={"model_hash": model_hash},
             json={"contribution_groups": groups},
         )
 
@@ -519,7 +623,12 @@ class SimbaAPIClient:
             body["name"] = name
         if currency is not None:
             body["currency"] = currency
-        return await self._request("PATCH", f"/api/v1/models/{model_hash}", json=body)
+        return await self._request_template(
+            "PATCH",
+            "/api/v1/models/{model_hash}",
+            path_params={"model_hash": model_hash},
+            json=body,
+        )
 
     async def save_model(
         self,
@@ -534,12 +643,21 @@ class SimbaAPIClient:
             payload["project_id"] = project_id
         if replace_model_hash is not None:
             payload["replace_model_hash"] = replace_model_hash
-        return await self._request("POST", f"/api/v1/models/{model_hash}/save", json=payload)
+        return await self._request_template(
+            "POST",
+            "/api/v1/models/{model_hash}/save",
+            path_params={"model_hash": model_hash},
+            json=payload,
+        )
 
     async def unsave_model(self, model_hash: str) -> dict:
-        """Release a model's saved slot (#673) — the non-destructive
+        """Release a model's saved slot (#673) - the non-destructive
         inverse of save_model; the model stays addressable by hash."""
-        return await self._request("POST", f"/api/v1/models/{model_hash}/unsave")
+        return await self._request_template(
+            "POST",
+            "/api/v1/models/{model_hash}/unsave",
+            path_params={"model_hash": model_hash},
+        )
 
     async def list_projects(self) -> dict:
         """Projects the caller can file models into (#645): owned + team-shared."""
@@ -554,18 +672,31 @@ class SimbaAPIClient:
 
     async def rename_project(self, project_id: int, name: str) -> dict:
         """Rename a project you OWN (#645); team members cannot rename shared folders."""
-        return await self._request("PATCH", f"/api/v1/projects/{project_id}", json={"name": name})
+        return await self._request_template(
+            "PATCH",
+            "/api/v1/projects/{project_id}",
+            path_params={"project_id": project_id},
+            json={"name": name},
+        )
 
     async def get_model(self, model_hash: str) -> dict:
         """Model metadata + config echo (#45); works for every status incl. failed."""
-        return await self._request("GET", f"/api/v1/models/{model_hash}")
+        return await self._request_template(
+            "GET", "/api/v1/models/{model_hash}", path_params={"model_hash": model_hash}
+        )
 
     async def delete_model(self, model_hash: str) -> dict:
         """Delete a FAILED model (#45); the API 409s for any other status."""
-        return await self._request("DELETE", f"/api/v1/models/{model_hash}")
+        return await self._request_template(
+            "DELETE", "/api/v1/models/{model_hash}", path_params={"model_hash": model_hash}
+        )
 
     async def get_model_status(self, model_hash: str) -> dict:
-        return await self._request("GET", f"/api/v1/models/{model_hash}/status")
+        return await self._request_template(
+            "GET",
+            "/api/v1/models/{model_hash}/status",
+            path_params={"model_hash": model_hash},
+        )
 
     async def get_model_results(
         self,
@@ -588,58 +719,84 @@ class SimbaAPIClient:
         ):
             if value:
                 params[key] = value
-        return await self._request(
+        return await self._request_template(
             "GET",
-            f"/api/v1/models/{model_hash}/results",
+            "/api/v1/models/{model_hash}/results",
+            path_params={"model_hash": model_hash},
             params=params,
         )
 
     # -- Datasets --
 
     async def get_data_report(self, dataset_id: int, params: dict[str, str]) -> dict:
-        return await self._request("GET", f"/api/v1/datasets/{dataset_id}/report", params=params)
+        return await self._request_template(
+            "GET",
+            "/api/v1/datasets/{dataset_id}/report",
+            path_params={"dataset_id": dataset_id},
+            params=params,
+        )
 
     async def validate_dataset(self, dataset_id: int, params: dict[str, str] | None = None) -> dict:
-        return await self._request(
+        return await self._request_template(
             "GET",
-            f"/api/v1/datasets/{dataset_id}/validate",
+            "/api/v1/datasets/{dataset_id}/validate",
+            path_params={"dataset_id": dataset_id},
             params=params or None,
         )
 
     # -- Optimizer --
 
     async def run_optimizer(self, model_hash: str, payload: dict) -> dict:
-        return await self._request(
+        return await self._request_template(
             "POST",
-            f"/api/v1/models/{model_hash}/optimize",
+            "/api/v1/models/{model_hash}/optimize",
+            path_params={"model_hash": model_hash},
             json=payload,
         )
 
     async def get_optimizer_results(self, model_hash: str, run_id: str | None = None) -> dict:
         if run_id:
-            return await self._request("GET", f"/api/v1/models/{model_hash}/optimize/runs/{run_id}")
-        return await self._request("GET", f"/api/v1/models/{model_hash}/optimize")
+            return await self._request_template(
+                "GET",
+                "/api/v1/models/{model_hash}/optimize/runs/{run_id}",
+                path_params={"model_hash": model_hash, "run_id": run_id},
+            )
+        return await self._request_template(
+            "GET",
+            "/api/v1/models/{model_hash}/optimize",
+            path_params={"model_hash": model_hash},
+        )
 
     # -- Scenario Planner --
 
     async def get_scenario_template(self, model_hash: str, periods_forward: int = 12) -> dict:
-        return await self._request(
+        return await self._request_template(
             "POST",
-            f"/api/v1/models/{model_hash}/scenario/template",
+            "/api/v1/models/{model_hash}/scenario/template",
+            path_params={"model_hash": model_hash},
             json={"periods_forward": periods_forward},
         )
 
     async def run_scenario(self, model_hash: str, payload: dict) -> dict:
-        return await self._request(
+        return await self._request_template(
             "POST",
-            f"/api/v1/models/{model_hash}/scenario",
+            "/api/v1/models/{model_hash}/scenario",
+            path_params={"model_hash": model_hash},
             json=payload,
         )
 
     async def get_scenario_results(self, model_hash: str, run_id: str | None = None) -> dict:
         if run_id:
-            return await self._request("GET", f"/api/v1/models/{model_hash}/scenario/runs/{run_id}")
-        return await self._request("GET", f"/api/v1/models/{model_hash}/scenario")
+            return await self._request_template(
+                "GET",
+                "/api/v1/models/{model_hash}/scenario/runs/{run_id}",
+                path_params={"model_hash": model_hash, "run_id": run_id},
+            )
+        return await self._request_template(
+            "GET",
+            "/api/v1/models/{model_hash}/scenario",
+            path_params={"model_hash": model_hash},
+        )
 
     # -- Saved-run curation (#576) --
 
@@ -679,8 +836,11 @@ class SimbaAPIClient:
             payload["notes"] = notes
         if tags is not None:
             payload["tags"] = tags
-        return await self._request(
-            "PATCH", f"/api/v1/models/{model_hash}/{segment}/runs/{run_id}", json=payload
+        return await self._request_template(
+            "PATCH",
+            "/api/v1/models/{model_hash}/{segment}/runs/{run_id}",
+            path_params={"model_hash": model_hash, "segment": segment, "run_id": run_id},
+            json=payload,
         )
 
     async def set_run_pinned(
@@ -697,8 +857,11 @@ class SimbaAPIClient:
         kwargs: dict = {}
         if pinned is not None:
             kwargs["json"] = {"pinned": pinned}
-        return await self._request(
-            "POST", f"/api/v1/models/{model_hash}/{segment}/runs/{run_id}/pin", **kwargs
+        return await self._request_template(
+            "POST",
+            "/api/v1/models/{model_hash}/{segment}/runs/{run_id}/pin",
+            path_params={"model_hash": model_hash, "segment": segment, "run_id": run_id},
+            **kwargs,
         )
 
     async def list_runs(
@@ -712,9 +875,10 @@ class SimbaAPIClient:
         segment = self._RUN_SEGMENT.get(artifact)
         if segment is None:
             return self._unknown_artifact(artifact)
-        return await self._request(
+        return await self._request_template(
             "GET",
-            f"/api/v1/models/{model_hash}/{segment}/runs",
+            "/api/v1/models/{model_hash}/{segment}/runs",
+            path_params={"model_hash": model_hash, "segment": segment},
             params={"limit": limit, "offset": offset},
         )
 
@@ -727,13 +891,27 @@ class SimbaAPIClient:
         return await self._request("GET", "/api/v1/ingest", params=params)
 
     async def get_upload(self, file_id: int) -> dict:
-        return await self._request("GET", f"/api/v1/ingest/{file_id}")
+        return await self._request_template(
+            "GET", "/api/v1/ingest/{file_id}", path_params={"file_id": file_id}
+        )
 
     async def workflow_request(
-        self, method: str, path: str, payload: dict | None = None, params: dict | None = None
+        self,
+        method: str,
+        path: str,
+        payload: dict | None = None,
+        params: dict | None = None,
+        *,
+        path_params: dict[str, Any] | None = None,
     ) -> dict:
         """Internal adapter for fixed workflow routes; writes are never auto-retried."""
         kwargs: dict = {} if payload is None else {"json": payload}
         if params:
             kwargs["params"] = {k: v for k, v in params.items() if v is not None and v != []}
-        return await self._request(method, "/api/v1" + path, retry_safe=method == "GET", **kwargs)
+        return await self._request_template(
+            method,
+            "/api/v1" + path,
+            path_params=path_params,
+            retry_safe=method == "GET",
+            **kwargs,
+        )

@@ -124,3 +124,56 @@ def test_ci_workflow_action_pins_are_sha_pinned_and_consistent():
         uses_by_action.setdefault(action, set()).add(ref)
     inconsistent = {a: sorted(refs) for a, refs in uses_by_action.items() if len(refs) > 1}
     assert not inconsistent, f"Inconsistent GitHub Action SHA pins in ci.yml: {inconsistent}"
+
+
+def test_api_requests_never_use_raw_fstring_paths():
+    """H-8 lock: API client and tool modules must use static path templates + path_params."""
+    targets = [PKG / "api_client.py", *sorted((PKG / "tools").glob("*.py"))]
+    violations: list[str] = []
+    for path in targets:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            if not isinstance(node.func, ast.Attribute):
+                continue
+            if node.func.attr not in {"_request", "_request_template", "workflow_request"}:
+                continue
+            if len(node.args) < 2:
+                continue
+            path_arg = node.args[1]
+            # Allow workflow_request's internal `"/api/v1" + path` adapter only in api_client.py.
+            if (
+                path.name == "api_client.py"
+                and isinstance(path_arg, ast.BinOp)
+                and isinstance(path_arg.left, ast.Constant)
+                and path_arg.left.value == "/api/v1"
+            ):
+                continue
+            if isinstance(path_arg, ast.JoinedStr):
+                violations.append(f"{path.relative_to(ROOT)}:{node.lineno} uses raw f-string path")
+            elif isinstance(path_arg, ast.BinOp):
+                violations.append(f"{path.relative_to(ROOT)}:{node.lineno} concatenates path")
+    assert not violations, "Unquoted URL path interpolation detected:\n" + "\n".join(violations)
+
+
+def test_bearer_httpx_clients_disable_trust_env():
+    """M-7 lock: Bearer-authenticated httpx.AsyncClient instances must pass trust_env=False."""
+    for rel in ("api_client.py", "oauth.py"):
+        path = PKG / rel
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        found = 0
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "AsyncClient"
+            ):
+                found += 1
+                kw = {k.arg: k.value for k in node.keywords}
+                assert (
+                    "trust_env" in kw
+                    and isinstance(kw["trust_env"], ast.Constant)
+                    and kw["trust_env"].value is False
+                ), f"{rel}:{node.lineno} httpx.AsyncClient must set trust_env=False"
+        assert found >= 1, f"Expected httpx.AsyncClient in {rel}"

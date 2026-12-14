@@ -96,7 +96,8 @@ async def test_non_hosted_or_uncredentialed_messages_make_no_lookup(method, bear
         {"schema_version": 1, "profile": "unknown"},
     ],
 )
-async def test_failures_and_invalid_contracts_pass_through_without_caching(response):
+async def test_failures_and_invalid_contracts_pass_through_without_caching(monkeypatch, response):
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "false")
     client = api_client()
     client._request.return_value = response
     original = {"tools": [{"name": "create_model"}]}
@@ -111,7 +112,8 @@ async def test_failures_and_invalid_contracts_pass_through_without_caching(respo
 
 
 @pytest.mark.anyio
-async def test_unexpected_lookup_error_falls_back_without_logging_credentials(caplog):
+async def test_unexpected_lookup_error_falls_back_without_logging_credentials(monkeypatch, caplog):
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "false")
     client = api_client()
     client._request.side_effect = RuntimeError("synthetic-reviewer private payload")
     original = {"tools": [{"name": "create_model"}]}
@@ -128,6 +130,7 @@ async def test_unexpected_lookup_error_falls_back_without_logging_credentials(ca
 
 @pytest.mark.anyio
 async def test_outer_timeout_and_cancellation_restore_prior_credentials(monkeypatch):
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "false")
     client = api_client()
 
     async def slow(*args, **kwargs):
@@ -254,6 +257,8 @@ def test_real_hosted_concurrent_callers_refusal_and_cache(monkeypatch):
     "status,profile", [(404, "full"), (503, "full"), (401, "full"), (200, "marketer")]
 )
 def test_real_hosted_fallback_or_operator_upper_bound(monkeypatch, status, profile):
+    monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", "false")
+
     async def backend(request):
         if request.url.path == "/api/v1/mcp/preferences":
             return httpx.Response(status, json={"schema_version": 1, "profile": "full"})
@@ -280,15 +285,15 @@ def test_real_hosted_fallback_or_operator_upper_bound(monkeypatch, status, profi
 @pytest.mark.parametrize(
     "raw,expected",
     [
-        (None, False),
-        ("", False),
-        ("   ", False),
+        (None, True),
+        ("", True),
+        ("   ", True),
         ("0", False),
         ("false", False),
         ("FALSE", False),
         ("no", False),
         ("off", False),
-        ("maybe", False),
+        ("maybe", True),
         ("1", True),
         ("true", True),
         ("TRUE", True),
@@ -433,17 +438,25 @@ async def test_fail_closed_still_passes_401_to_auth_refusal(monkeypatch, caplog)
 
 
 @pytest.mark.anyio
-async def test_default_and_explicit_false_preserve_fail_open_behavior(monkeypatch):
+async def test_default_fails_closed_and_explicit_false_preserves_fail_open_behavior(monkeypatch):
     client = api_client()
     client._request.return_value = {"_status_code": 500}
     original = {"tools": [{"name": "list_models"}, {"name": "create_model"}]}
     middleware = UserProfileMiddleware()
 
-    for setting in (None, "false", "0"):
-        if setting is None:
-            monkeypatch.delenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", raising=False)
-        else:
-            monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", setting)
+    # Default (unset) fails closed to read_only on hosted preference failure.
+    monkeypatch.delenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", raising=False)
+    default_list = await middleware(context(client), AsyncMock(return_value=original))
+    assert [t["name"] for t in default_list["tools"]] == ["list_models"]
+    default_call = await middleware(
+        context(client, method="tools/call", params={"name": "create_model", "arguments": {}}),
+        AsyncMock(return_value={"created": True}),
+    )
+    assert default_call.is_error is True
+    assert default_call.structured_content["code"] == "profile_excluded"
+
+    for setting in ("false", "0", "off", "no"):
+        monkeypatch.setenv("SIMBA_MCP_PREFERENCES_FAIL_CLOSED", setting)
         result = await middleware(context(client), AsyncMock(return_value=original))
         assert result is original
         next_call = AsyncMock(return_value={"created": True})

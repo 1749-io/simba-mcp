@@ -54,7 +54,7 @@ def preferences_fail_closed_effective(raw: str | None) -> tuple[bool, str]:
         return True, "explicit"
     if env in _FALSY_ENV:
         return False, "explicit"
-    return False, "default"
+    return True, "default"
 
 
 def preferences_fail_closed_enabled() -> bool:

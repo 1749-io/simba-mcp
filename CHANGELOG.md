@@ -4,6 +4,14 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- Default hosted user preference lookups (`SIMBA_MCP_PREFERENCES_FAIL_CLOSED`) to fail closed (`read_only` on backend/network failure) instead of fail open; operators needing legacy fail-open behavior can set `SIMBA_MCP_PREFERENCES_FAIL_CLOSED=false` (#160).
+- Validate and URL-quote all caller-supplied API path segments before dispatch to block route traversal and query/fragment injection (#160).
+- Disable `httpx` environment proxy/`netrc` inheritance (`trust_env=False`) on Bearer-authenticated backend and OAuth verifier clients (#160).
+
 ## 0.22.1 (2026-12-13)
 
 ### Added
