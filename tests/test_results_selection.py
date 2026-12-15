@@ -271,6 +271,50 @@ async def test_size_refusal_then_narrow_read_and_backend_error():
 
 
 @pytest.mark.anyio
+async def test_curve_summary_preserves_all_decay_channels_and_the_selected_group():
+    payload = {
+        "results": {
+            "decay_summary": {"TV_activity": {"mean": 0.0}, "Search Activity": {"mean": 0.4}},
+            "saturation": {"grid": {"max_spend_factor_basis": "peak_observed_spend_per_channel"}},
+            "mroi_summary": {"carryover_basis": "summed_adstock_lags"},
+        }
+    }
+    ctx, client = context(payload)
+    sections = "mroi_summary,saturation,decay_summary"
+    reply = await get_model_results(
+        "result-example",
+        sections=sections,
+        channels=["TV"],
+        group="North",
+        max_response_bytes=16000,
+        max_grid_points=40,
+        ctx=ctx,
+    )
+    client.get_model_results.assert_awaited_once_with(
+        "result-example", sections=sections, fmt="json", group="North"
+    )
+    assert reply["results"] == payload["results"]
+    assert not reply["_mcp_selection"]["sections"]["decay_summary"]["changed"]
+
+
+@pytest.mark.anyio
+async def test_oversize_curve_guidance_preserves_the_cap_without_retrying():
+    ctx, client = context(saved_results())
+    for sections, recovery in (
+        ("decay_curves", "mroi_summary,saturation,decay_summary"),
+        ("mroi_summary,saturation,decay_summary", "one section at a time"),
+    ):
+        client.get_model_results.reset_mock()
+        reply = await get_model_results(
+            "result-example", sections=sections, max_response_bytes=10, ctx=ctx
+        )
+        assert reply["_status_code"] == 413
+        assert recovery in reply["_next_action"]
+        assert "results" not in reply
+        client.get_model_results.assert_awaited_once()
+
+
+@pytest.mark.anyio
 async def test_prediction_payload_passes_through_without_adding_requests():
     source = {
         "results": {"prediction_window": {"available": True, "rows": [{"actual": 2.0}]}},

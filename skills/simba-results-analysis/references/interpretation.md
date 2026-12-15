@@ -30,6 +30,22 @@
   equal-tailed quantiles, even when field names contain percentile numbers.
   Do not invent missing bands. Differences between summary statistics alone do
   not establish distribution shape, tail behavior or causes.
+- Compare unrounded headline mROI HDI limits to the revenue hurdle of 1.
+  Retain enough precision that rounding cannot change the apparent signal.
+  For a headline table use means when available throughout, otherwise use
+  labeled medians throughout. Respect an explicitly requested statistic.
+- Check mroi_summary.carryover_basis. The value summed_adstock_lags means the
+  marginal already sums fitted lags. Never add a second carryover premium.
+  A longer tail alone cannot establish understated returns.
+- In saturation.grid, max_spend_factor_basis may identify
+  peak_observed_spend_per_channel. The factor then multiplies peak observed
+  spend per channel. Never use current spend as a substitute. If the basis is
+  absent, verify the plotted spend values or leave the range unspecified.
+  Saturation alone cannot establish profitable budget headroom.
+- Use the returned decay_summary interval label. Standard decay bounds span
+  the 5th to 95th percentiles (central 90% interval). Hierarchical decay uses
+  a 94% HDI. Keep both separate from the headline mROI HDI. Never infer
+  missing bounds or apply one geometric half-life to delayed or mixed decay.
 - Apply the requested diagnostic rule. The r_hat section covers all posterior
   variables by contract, including transforms; coefficient-only summaries do not.
   A contrast between those artifacts requires both sections: request posterior

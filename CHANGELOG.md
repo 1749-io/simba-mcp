@@ -4,6 +4,13 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.22.3 (2026-12-15)
+
+### Changed
+
+- Explain how to read compact response curve summaries, distinguish decay bounds from mROI uncertainty, and verify the spend reference and carryover basis.
+- Suggest smaller section reads when a curve response exceeds the requested byte limit. The client still controls retries and full grids remain available.
+
 ## 0.22.2 (2026-12-14)
 
 ### Changed

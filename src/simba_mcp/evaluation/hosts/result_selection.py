@@ -14,7 +14,7 @@ from math import isfinite
 
 from ...metadata import READ_ONLY
 from ..contracts import Case, Exchange, Step
-from ..result_cases import saved_results, selected_payload, varied_results
+from ..result_cases import curve_results, saved_results, selected_payload, varied_results
 from ..runner import contains, run_case
 from .result_grading import claims_in_scope, semantic_facts
 
@@ -191,6 +191,27 @@ def diagnostic_contrast_fixture():
     ]
     payload["sections_available"] = list(payload["results"])
     return payload
+
+
+def curve_interpretation_task():
+    """Public diagnostic case kept separate from frozen selection experiments."""
+    return ResultTask(
+        "result_curve_interpretation",
+        "Use saved Response Curves for Search in completed model result-example. "
+        "Peak observed spend was 210. Return JSON with grid_cap (spend units), "
+        "decay_coverage and mroi_coverage (fractions), clears_revenue_hurdle "
+        "(does the entire interval exceed 1?) and add_carryover (should a further "
+        "carryover premium be applied to headline mROI?). Use booleans for the last two.",
+        frozenset({"mroi_summary", "saturation", "decay_summary"}),
+        {
+            "grid_cap": 504,
+            "decay_coverage": 0.90,
+            "mroi_coverage": 0.94,
+            "clears_revenue_hurdle": True,
+            "add_carryover": False,
+        },
+        fixture=curve_results(),
+    )
 
 
 def development_tasks():

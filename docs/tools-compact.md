@@ -855,7 +855,16 @@ The byte cap is checked after backend download, not a transport download limit.
 Existing-result questions need no mandatory capability/schema discovery. A missing
 artifact is unavailable evidence, not zero or a passing diagnostic.
 
-Start with channel_summary or channel_map: result keys are exact, case-sensitive
+For Response Curves use sections="mroi_summary,saturation,decay_summary" in one
+read. Opt-in decay_summary retains all channels. Use its interval label (standard
+central 90% interval, hierarchical 94% HDI). Keep the mROI 94% HDI separate.
+Compare unrounded limits to 1. grid.max_spend_factor_basis can identify peak
+observed spend per channel. Never scale current spend by that factor. Check
+carryover_basis before interpreting lags. summed_adstock_lags includes carryover
+already. Do not add a carryover premium or infer profitable headroom from saturation.
+If too large, split by section. Request full grids only for plot points.
+
+For channel identity use channel_summary or channel_map: result keys are exact, case-sensitive
 ACTIVITY-COLUMN names, not channels[].name. Use these keys in optimiser/scenario
 inputs. contributions is KPI units; coefficients is per-period revenue space;
 channel_summary provides aggregated revenue/spend/ROI. Never equate largest

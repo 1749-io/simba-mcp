@@ -23,10 +23,14 @@ Choose sufficient sections:
 - Decomposition: contributions, model_config and channel_map. Verify which
   components are media before classifying them; names alone are insufficient.
 - Current/historical marginal ROI: mroi_summary/mroi_periods respectively.
+- For Response Curves request `mroi_summary,saturation,decay_summary` together.
+  Omit channels because decay_summary includes all channels. Use the returned
+  activity_column to join rows. Split by section if the read exceeds the limit.
+  Ask for grids only when specific plot points are needed.
 - Add channel_map for unverified identity or media classification.
 
 Use requested dates, never guessed bounds/year. Inspect dated rows when needed.
-When the answer names a channel, include channel_map in that same read.
+When a channel's identity is unverified, include channel_map in that same read.
 Pass granularity only when the question asks for a calendar bucket. The
 token is week, never weekly.
 When the question names JSON fields, the answer is only that JSON object.
