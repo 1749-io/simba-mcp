@@ -9,6 +9,7 @@ from simba_mcp.evaluation.hosts.result_calibration import calibrate
 from simba_mcp.evaluation.hosts.result_grading import structured_answer_only
 from simba_mcp.evaluation.hosts.result_selection import (
     ResultSelectionDispatch,
+    curve_interpretation_task,
     development_tasks,
     validation_tasks,
 )
@@ -171,6 +172,24 @@ async def test_operator_stop_prevents_opening_provider(tmp_path, monkeypatch):
                 stop_file=stop,
             )
         )
+
+
+@pytest.mark.anyio
+async def test_curve_interpretation_needs_saved_evidence_and_correct_arithmetic():
+    task = curve_interpretation_task()
+    dispatch = ResultSelectionDispatch(create_server(), task)
+    assert not dispatch.grade(task.expected)["required_evidence"]
+    args = {"model_hash": "result-example", "sections": "mroi_summary,saturation,decay_summary"}
+    _, error = await dispatch("get_model_results", args)
+    assert not error and dispatch.actual_reads == 1
+    assert all(dispatch.grade(task.expected).values())
+    for wrong in (
+        {"grid_cap": 288},
+        {"decay_coverage": 0.94},
+        {"clears_revenue_hurdle": False},
+        {"add_carryover": True},
+    ):
+        assert not dispatch.grade({**task.expected, **wrong})["facts"]
 
 
 @pytest.mark.anyio

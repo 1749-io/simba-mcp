@@ -406,6 +406,25 @@ def _tool_params(tool_name: str) -> set[str]:
 
 
 class TestContract:
+    def test_curve_interpretation_is_discoverable_in_both_catalogues(self):
+        from simba_mcp.catalogue import COMPACT
+
+        for description in (
+            inspect.getdoc(server.get_model_results),
+            COMPACT["get_model_results"].text,
+        ):
+            words = " ".join(description.split())
+            for term in (
+                'sections="mroi_summary,saturation,decay_summary"',
+                "central 90% interval",
+                "94% HDI",
+                "peak observed spend per channel",
+                "max_spend_factor_basis",
+                "carryover_basis",
+                "summed_adstock_lags",
+            ):
+                assert term in words
+
     def test_every_contract_param_reachable(self):
         missing = []
         for endpoint, mapping in CONTRACT.items():

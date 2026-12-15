@@ -117,6 +117,56 @@ def saved_results():
     return payload
 
 
+def curve_results():
+    """Synthetic standard fit with a close hurdle and distinct peak and active spend."""
+    rows = {
+        "mroi_summary": {
+            "basis": "revenue",
+            "evaluation_point": "current_spend",
+            "spend_convention": "mean_active_period",
+            "carryover_basis": "summed_adstock_lags",
+            "hdi_prob": 0.94,
+            "channels": [
+                {
+                    "channel": "Search",
+                    "activity_column": "Search Activity",
+                    "current_spend": 120,
+                    "mroi_mean": 1.25,
+                    "mroi_median": 1.18,
+                    "mroi_hdi_3": 1.002,
+                    "mroi_hdi_97": 1.58,
+                }
+            ],
+        },
+        "saturation": {
+            "channels": {"Search Activity": {"sat_ref": 0.56}},
+            "grid": {
+                "max_spend_factor": 2.4,
+                "max_spend_factor_basis": "peak_observed_spend_per_channel",
+            },
+        },
+        "decay_summary": {
+            "Search Activity": {
+                "channel": "Search",
+                "activity_column": "Search Activity",
+                "adstock_type": "geometric",
+                "mean": 0.7,
+                "lower": 0.56,
+                "upper": 0.81,
+                "l_max": 8,
+                "interval": "central 90% interval (5th to 95th percentiles)",
+            }
+        },
+    }
+    return {
+        "model_hash": "result-example",
+        "status": "complete",
+        "model_type": "mmm",
+        "results": rows,
+        "sections_available": ["mroi_summary", "saturation"],
+    }
+
+
 def selected_payload(sections, *, fixture=None, start="", end="", granularity=""):
     """Synthetic native windows and calendar-bucket totals; no fits or audit writes.
 
@@ -217,7 +267,11 @@ def selected_payload(sections, *, fixture=None, start="", end="", granularity=""
                                 else 0.0
                             )
             rows[section] = [buckets[key] for key in sorted(buckets)]
-    selected = set(sections) if sections else set(rows) - {"mroi_periods", "prediction_window"}
+    selected = (
+        set(sections)
+        if sections
+        else set(rows) - {"mroi_periods", "prediction_window", "decay_summary"}
+    )
     payload["results"] = {k: v for k, v in rows.items() if k in selected}
     if "mroi_periods" in sections:
         payload["results"].setdefault(

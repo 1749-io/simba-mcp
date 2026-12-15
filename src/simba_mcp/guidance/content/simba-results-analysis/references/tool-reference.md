@@ -4,6 +4,11 @@
 
 Get results from a completed model.
 
+For Response Curves use sections="mroi_summary,saturation,decay_summary"
+in one read, without a channels filter. Request plot grids only for specific
+points. If the response is too large, split by section before narrowing channels.
+Check returned fields for availability on older servers and saved fits.
+
 Available sections:
 - channel_summary: per-channel aggregates {Channel, Sales, Spend, Revenue, ROI}.
 - contributions: per-period decomposition (Date, one column per channel and
@@ -30,6 +35,11 @@ Available sections:
 - decay_curves: adstock decay per channel (mean/lower/upper, l_max,
   adstock_type, curve points; dual-geometric models add decay_slow_* and
   dual_weight_* parameters).
+- decay_summary: opt-in scalar decay parameters by activity column, without
+  grids. Includes all channels even with a channels filter. Read interval
+  from each row. Standard decay uses a central 90% interval (5th to 95th
+  percentiles), hierarchical decay a 94% HDI. Never infer missing bounds
+  or use a single geometric half-life for delayed or mixed decay.
 - response_curves: 100-point spend-vs-revenue grid per channel with credible
   bands ({ch}, {ch}_lower, {ch}_lower_50, {ch}_upper_50, {ch}_upper).
 - marginal_curves: same grid for marginal ROI (diminishing returns).
@@ -37,8 +47,16 @@ Available sections:
   tanh, michaelis_menten, negative_exponential, or generalized_log;
   per-channel alpha/scale, plus transform_order and — for generalized_log
   only — per-channel sat_shape).
+  Check grid.max_spend_factor_basis. For peak_observed_spend_per_channel,
+  the multiplier applies to peak observed spend per channel. Never multiply
+  current spend by it. Saturation alone cannot establish profitable headroom.
 - mroi_summary: headline marginal ROI at current spend per channel with a
   94% HDI (channel, current_spend, mroi_median, mroi_hdi_3, mroi_hdi_97).
+  Check carryover_basis. summed_adstock_lags already includes the fitted
+  lag response. Do not add a carryover premium. For headline means use
+  mroi_mean across the table, falling back to labeled medians throughout
+  for older fits without means. Compare unrounded bounds with the revenue
+  hurdle of 1. Keep enough precision to show which side of 1 they fall on.
   Post-#591 posterior fits add two averaging-convention scalars per
   channel — mroi_allperiods_unweighted_median (+_hdi_3/_hdi_97) and
   mroi_spendweighted_active_median (+_hdi_3/_hdi_97), with *_profit_*
@@ -174,6 +192,7 @@ Args:
               and tolerates the _activity/_spend suffix). Applied to curve
               sections, decay_curves, saturation, channel_summary,
               coefficients, mroi_summary, and mroi_periods rows.
+              `decay_summary` always retains all channels.
               `contributions` is never filtered (its control columns are
               indistinguishable from channels client-side).
     max_response_bytes: Optional UTF-8 JSON result byte ceiling after filtering.
