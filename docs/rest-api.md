@@ -48,7 +48,10 @@ while True:
     resp = requests.get(f"{BASE}/api/v1/models/{model_hash}/status",
                         headers=HEADERS, timeout=30)
     if resp.status_code == 429:
-        wait = int(resp.headers.get("Retry-After", delay))
+        try:
+            wait = int(resp.headers.get("Retry-After", delay))
+        except ValueError:
+            wait = delay
         time.sleep(max(wait, delay))
         delay = min(delay * 2, 60)
         continue

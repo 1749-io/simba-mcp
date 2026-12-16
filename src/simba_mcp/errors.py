@@ -110,7 +110,11 @@ def api_error(status: int, payload: Any = None) -> dict:
             "Retry reads later. Reconcile writes; reuse the same study submission key and inputs.",
         ),
     )
-    backend_code = result.get("code") or result.get("error_type")
+    backend_code = result.get("code")
+    if not (isinstance(backend_code, str) and backend_code):
+        error_type = result.get("error_type")
+        if isinstance(error_type, str) and error_type in NEXT_ACTIONS:
+            backend_code = error_type
     if isinstance(backend_code, str) and backend_code:
         code, action = backend_code, NEXT_ACTIONS.get(backend_code, action)
     result.setdefault("_error_code", code)

@@ -543,3 +543,9 @@ class TestContract:
         rate_err = api_error(429, {"status": "error", "message": "Too many requests."})
         assert rate_err["_error_code"] == "rate_limited"
         assert "Retry-After" in rate_err["_next_action"]
+
+        # Existing error_type values outside NEXT_ACTIONS keep their released status-derived code.
+        saved_err = api_error(
+            400, {"error": "Project saved model cap reached.", "error_type": "project_model_limit"}
+        )
+        assert saved_err["_error_code"] == "invalid_request"
