@@ -33,6 +33,32 @@ NEXT_ACTIONS: dict[str, str] = {
     "mcp_disabled_by_admin": (
         "Contact your administrator or info@1749.io to request MCP access for your account."
     ),
+    "mcp_disabled_by_org": (
+        "Hosted MCP access is currently disabled for your organization. Contact your "
+        "administrator or info@1749.io before retrying."
+    ),
+    "rest_api_disabled_by_org": (
+        "Direct REST API access is currently disabled for your organization. Contact your "
+        "administrator or info@1749.io before retrying."
+    ),
+    "queue_limit": (
+        "Your user or organization concurrency slot limit is full. Wait for an active job to "
+        "finish (or revoke an unneeded queued fit) before submitting another job; do not "
+        "retry in a tight loop."
+    ),
+    "compute_throttled": (
+        "Your organization's compute queue is temporarily throttled or paused under reasonable "
+        "use. Wait for retry_after_seconds (at least 60 seconds) or check with your "
+        "administrator before submitting new jobs; model and result reads remain available."
+    ),
+    "subscription_limit": (
+        "Your plan or trial quota was reached. Stop retrying and review Profile > Subscription "
+        "or contact info@1749.io to upgrade."
+    ),
+    "company_usage_limit": (
+        "Your organization's 30-day usage allowance was reached. Stop retrying and check with "
+        "your organization administrator."
+    ),
     # simba-mcp#26: raised by this server, not the backend, before the tool body runs.
     "invalid_arguments": (
         "Fix the listed fields to match the tool's input schema (e.g. pass a list, not a "
@@ -74,7 +100,8 @@ def api_error(status: int, payload: Any = None) -> dict:
         ),
         429: (
             "rate_limited",
-            "Wait before another read; reconcile uncertain writes before repeating.",
+            "Honor Retry-After (or retry_after_seconds) with backoff before another read; "
+            "reconcile uncertain writes before repeating and never spin in a tight loop.",
         ),
     }.get(
         status,
@@ -83,7 +110,7 @@ def api_error(status: int, payload: Any = None) -> dict:
             "Retry reads later. Reconcile writes; reuse the same study submission key and inputs.",
         ),
     )
-    backend_code = result.get("code")
+    backend_code = result.get("code") or result.get("error_type")
     if isinstance(backend_code, str) and backend_code:
         code, action = backend_code, NEXT_ACTIONS.get(backend_code, action)
     result.setdefault("_error_code", code)

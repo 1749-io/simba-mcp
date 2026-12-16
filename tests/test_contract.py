@@ -511,3 +511,35 @@ class TestContract:
         assert plan_err["_error_code"] == "mcp_plan_required"
         assert "Platform + AI Agent MCP" in plan_err["_next_action"]
         assert "mcp_plan_required" in ERROR_CODES
+
+        throttled = api_error(
+            429,
+            {
+                "error": "Your organization has limited compute capacity. Retry in a minute.",
+                "code": "compute_throttled",
+                "retry_after_seconds": 60,
+            },
+        )
+        assert throttled["_error_code"] == "compute_throttled"
+        assert "retry_after_seconds" in throttled["_next_action"]
+        assert "compute_throttled" in ERROR_CODES
+
+        queue_err = api_error(
+            400,
+            {"error": "Training queue full.", "error_type": "queue_limit"},
+        )
+        assert queue_err["_error_code"] == "queue_limit"
+        assert "concurrency slot" in queue_err["_next_action"]
+        assert "queue_limit" in ERROR_CODES
+
+        sub_err = api_error(
+            402,
+            {"error": "Trial limit reached.", "error_type": "subscription_limit"},
+        )
+        assert sub_err["_error_code"] == "subscription_limit"
+        assert "Stop retrying" in sub_err["_next_action"]
+        assert "subscription_limit" in ERROR_CODES
+
+        rate_err = api_error(429, {"status": "error", "message": "Too many requests."})
+        assert rate_err["_error_code"] == "rate_limited"
+        assert "Retry-After" in rate_err["_next_action"]

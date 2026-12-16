@@ -77,7 +77,9 @@ These return 202 and require polling:
 | Optimize | `run_optimizer` | `get_optimizer_results` |
 | Scenario | `run_scenario` | `get_scenario_results` |
 
-Poll every 5-10 seconds. Check the `status` field for `"complete"` or `"failed"`.
+Poll with backoff (for example 5 to 10 seconds initially, increasing toward 30 seconds for longer runs) rather than a tight loop. Check the `status` field for `"complete"` or `"failed"`. On HTTP `429` (`rate_limited`, `queue_limit`, or `compute_throttled`), wait for `Retry-After` or `retry_after_seconds` before polling again, and stop retrying immediately on terminal client or entitlement errors (`400`, `401`, `402`, `403`, `404`, `409`, `412`, `422`). Never automatically restart or duplicate a write call without inspecting existing runs first.
+
+Automated and MCP usage is governed by [Simba REST API rate limits](https://docs.simba-mmm.com/docs/api/#rate-limits) and [Terms of Service Section 7: Reasonable Use & Technical Guardrails](https://getsimba.ai/terms/#reasonable-use).
 
 ## Fit heartbeat visibility
 
@@ -168,3 +170,6 @@ For the evidence and limits of experiment screening, see [what to test next](exp
 | `Channels in bounds missing from period_cpm: [...]` | Mismatched channel names | Same keys in bounds, laydown_weights, and period_cpm |
 | `Columns not found in data: [...]` | Column name typo | Check CSV headers match exactly |
 | `File exceeds 10 MB limit` | CSV too large | Reduce file size or aggregate data |
+| `429 Too Many Requests` (`rate_limited`) | API or polling rate limit reached | Wait for `Retry-After` seconds and poll with backoff instead of a tight loop |
+| `queue_limit` (`400` or `429`) | User or organization concurrency slot cap reached | Wait for an active fit, optimization, or scenario to finish (or revoke an unneeded queued fit) before submitting another |
+| `compute_throttled` (`429`) | Organization compute queue temporarily throttled or paused under reasonable use | Wait at least `retry_after_seconds` (60s) or check with your organization administrator; model and result reads remain available |

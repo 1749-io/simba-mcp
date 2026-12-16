@@ -42,14 +42,23 @@ r = requests.post(f"{BASE}/api/v1/models", headers=HEADERS, json={
 })
 model_hash = r.json()["model_hash"]
 
-# Poll until complete
+# Poll until complete with backoff and Retry-After handling
+delay = 10
 while True:
-    status = requests.get(f"{BASE}/api/v1/models/{model_hash}/status",
-                          headers=HEADERS).json()
+    resp = requests.get(f"{BASE}/api/v1/models/{model_hash}/status",
+                        headers=HEADERS, timeout=30)
+    if resp.status_code == 429:
+        wait = int(resp.headers.get("Retry-After", delay))
+        time.sleep(max(wait, delay))
+        delay = min(delay * 2, 60)
+        continue
+    resp.raise_for_status()
+    status = resp.json()
     if status["status"] in ("complete", "failed"):
         break
     print(f"Fitting... {status.get('progress', '?')}%")
-    time.sleep(10)
+    time.sleep(delay)
+    delay = min(delay * 2, 30)
 
 # Get results
 results = requests.get(f"{BASE}/api/v1/models/{model_hash}/results",
@@ -84,3 +93,13 @@ curl "$BASE/api/v1/models/MODEL_HASH/status" -H "Authorization: Bearer $API_KEY"
 curl "$BASE/api/v1/models/MODEL_HASH/results?sections=channel_summary,model_stats" \
   -H "Authorization: Bearer $API_KEY"
 ```
+
+## Rate limits, backoff, and reasonable use
+
+Direct REST API and MCP clients share the platform's Redis-backed rate limits, per-user and organization concurrency caps, and [reasonable use guardrails](https://getsimba.ai/terms/#reasonable-use):
+
+- **Poll with backoff:** Start at 5 to 10 seconds and increase delay up to 30 to 60 seconds during long model fits or optimizations. Never poll in a tight loop.
+- **Honor `429` responses:** Wait at least `Retry-After` (or `retry_after_seconds` on `compute_throttled`) before sending the next request. Model and result reads remain available while an organization compute queue is throttled or paused.
+- **Stop retrying terminal errors:** Do not automatically retry `400`, `401`, `402`, `403`, `404`, `409`, `412`, or `422` responses (including `queue_limit` or `subscription_limit` until slots free up or entitlements change). Never auto-retry non-idempotent write endpoints (`POST /api/v1/models`, `POST .../optimize`, `POST .../scenario`) without inspecting existing runs first.
+
+See the [Simba REST API rate limits guide](https://docs.simba-mmm.com/docs/api/#rate-limits) for per-route limits.
