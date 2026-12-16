@@ -511,3 +511,29 @@ class TestContract:
         assert plan_err["_error_code"] == "mcp_plan_required"
         assert "Platform + AI Agent MCP" in plan_err["_next_action"]
         assert "mcp_plan_required" in ERROR_CODES
+
+    def test_security_md_supported_version_matches_pyproject(self):
+        import tomllib
+
+        repo_root = Path(__file__).resolve().parents[1]
+        pyproject = tomllib.loads((repo_root / "pyproject.toml").read_text(encoding="utf-8"))
+        version = pyproject["project"]["version"]
+        major, minor, *_ = version.split(".")
+        expected_minor = f"{major}.{minor}.x"
+
+        security_md = (repo_root / "SECURITY.md").read_text(encoding="utf-8")
+        supported_rows = [
+            [cell.strip() for cell in line.strip().strip("|").split("|")]
+            for line in security_md.splitlines()
+            if line.strip().startswith("|")
+        ]
+        yes_versions = {
+            row[0] for row in supported_rows if len(row) >= 2 and row[1].lower() == "yes"
+        }
+        assert expected_minor in yes_versions, (
+            f"SECURITY.md must list current minor line {expected_minor!r} as supported "
+            f"(found: {sorted(yes_versions)})"
+        )
+        assert not ({"0.4.x", "0.3.x"} & yes_versions), (
+            f"SECURITY.md still lists retired version lines as supported: {sorted(yes_versions)}"
+        )
