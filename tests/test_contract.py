@@ -80,6 +80,12 @@ CONTRACT = {
         "priors": "create_model.priors",
         "config.trend": "create_model.trend",
         "config.seasonality": "create_model.seasonality",
+        "config.seasonality_n": "create_model.seasonality_n",
+        "config.weekly_seasonality_n": "create_model.weekly_seasonality_n",
+        "config.seasonality_prior_scale": "create_model.seasonality_prior_scale",
+        "config.intercept_prior": "create_model.intercept_prior",
+        "config.intercept_lower": "create_model.intercept_lower",
+        "config.intercept_upper": "create_model.intercept_upper",
         "config.likelihood": "create_model.likelihood",
         "config.saturation_type": "create_model.saturation_type",
         "config.transform_order": "create_model.transform_order",
@@ -448,6 +454,9 @@ class TestContract:
 
     def test_public_claims_in_tool_docstrings_and_auth_help(self):
         doc = inspect.getdoc(server.create_model) or ""
+        assert "daily data only" in doc
+        assert "Omit intercept settings and seasonality_prior_scale" in doc
+        assert "automatic seasonality detection" not in doc
         for likelihood in (
             '"normal"',
             '"lognormal"',

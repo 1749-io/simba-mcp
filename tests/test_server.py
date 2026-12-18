@@ -628,6 +628,59 @@ class TestCreateModelPayload:
         }
 
     @pytest.mark.anyio
+    async def test_explicit_zero_orders_and_bounds_survive(self):
+        from simba_mcp.server import create_model
+
+        ctx, client = self._ctx_capturing()
+        await create_model(
+            **self.BASE_ARGS,
+            ctx=ctx,
+            seasonality_n=0,
+            weekly_seasonality_n=0,
+            intercept_prior=1.25,
+            intercept_lower=-1,
+            intercept_upper=0,
+            seasonality_prior_scale=None,
+        )
+        assert client.create_model.call_args.args[0]["config"] == {
+            "trend": False,
+            "seasonality": False,
+            "likelihood": "normal",
+            "seasonality_n": 0,
+            "weekly_seasonality_n": 0,
+            "intercept_prior": 1.25,
+            "intercept_lower": -1,
+            "intercept_upper": 0,
+        }
+
+    @pytest.mark.anyio
+    @pytest.mark.parametrize("mode", ["legacy", "compact"])
+    async def test_weekly_only_daily_fit_over_mcp(self, mode):
+        ctx, client = self._ctx_capturing()
+        options = {
+            "seasonality": True,
+            "seasonality_n": 0,
+            "weekly_seasonality_n": 3,
+            "seasonality_prior_scale": 0.45,
+            "intercept_prior": 1.25,
+            "intercept_lower": 0,
+            "intercept_upper": 1.75,
+        }
+        priors = [{"channel": "TV", "distribution": "halfnormal", "sd": 0.32}]
+        args = {**self.BASE_ARGS, **options, "priors": priors, "link": "log"}
+        result = await create_server(description_mode=mode).call_tool("create_model", args, ctx)
+        assert result.structured_content == {"model_hash": "h"}
+        payload = client.create_model.call_args.args[0]
+        assert payload["config"] == {
+            "trend": False,
+            "likelihood": "normal",
+            "link": "log",
+            **options,
+        }
+        assert payload["priors"] == priors
+        assert options.keys().isdisjoint(payload)
+
+    @pytest.mark.anyio
     async def test_architecture_params_passthrough(self):
         from simba_mcp.server import create_model
 

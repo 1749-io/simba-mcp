@@ -38,6 +38,15 @@
   defaulting to `aumann_shapley`, decompose controls, `Seasonality`, and
   `Event Effect` out of `Base`, and must keep at least one non-trademark
   channel).
+- Simba detects daily, weekly or monthly observations from the dates.
+  Pass seasonal settings directly to `create_model`. For weekday effects alone
+  on a daily single series, set `seasonality=true`, `seasonality_n=0` and
+  `weekly_seasonality_n=3`. For weekly or monthly observations omit the weekly
+  order. Monthly models accept at most five annual pairs.
+- For a single series, keep `intercept_lower` below `intercept_upper` and
+  use a nonnegative lower bound with `link="log"`. Use positive values for
+  `intercept_prior` and `seasonality_prior_scale`. Omit all four for hierarchical
+  fits and keep at least one annual pair when using seasonal effects.
 - Decide **at create time** if profit analysis is ever wanted: pass
   `operating_margin` (scalar fraction) or `operating_margin_column`. These
   are TOP-LEVEL parameters; a margin key placed inside `config` is

@@ -4,6 +4,12 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- `create_model` accepts optional intercept settings, annual and day-of-week Fourier orders and the seasonal prior scale. Explicit zeros are preserved. Omitting these options keeps existing requests unchanged.
+
 ## 0.22.3 (2026-12-15)
 
 ### Changed

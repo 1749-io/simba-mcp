@@ -329,7 +329,11 @@ async def get_model_results(
       fit-time cohort kernels). Models fitted before the artifact existed
       return {available: false, reason: ...} — feature-detect on `available`.
     - model_config: the resolved model specification (inputs, not posteriors)
-      to audit or reconstruct the create_model call — includes config flags
+      to audit the create_model call. Look in config for intercept_prior,
+      intercept_lower, intercept_upper and weekly_seasonality_n when recorded.
+      Keep explicit zeros. A stored value can be inactive, for example a bound
+      when trend is enabled. For single-series Half-Normal priors, sd is the
+      scale and mean is null. Other config flags include settings
       such as saturation_type, transform_order, and link ("log" =
       multiplicative). Multiplicative models with controls also report
       control_references (#452): per control, the requested and resolved
