@@ -118,6 +118,25 @@ def cases() -> list[Case]:
     prior = {"channel": "Search", "mean": 0.2, "sd": 0.1}
     advanced_args = {**deepcopy(model_args), "priors": [prior]}
     advanced_body = {**deepcopy(model_body), "priors": [deepcopy(prior)]}
+    # Daily data with weekday effects only. Keep the weekly examples unchanged.
+    daily_settings = {
+        "seasonality_n": 0,
+        "weekly_seasonality_n": 3,
+        "seasonality_prior_scale": 0.5,
+        "intercept_prior": 1.25,
+        "intercept_lower": 0,
+        "intercept_upper": 1.75,
+    }
+    daily_prior = [{"channel": "Search", "distribution": "halfnormal", "sd": 0.32}]
+    daily_args = {**model_args, "date_column": "date", "priors": daily_prior, **daily_settings}
+    del daily_args["hierarchy_column"]
+    daily_body = {
+        **model_body,
+        "date_column": "date",
+        "priors": deepcopy(daily_prior),
+        "config": {**model_body["config"], **daily_settings},
+    }
+    del daily_body["hierarchy_column"]
     optimiser = {
         "total_budget": 1200.0,
         "num_periods": 2,
@@ -188,8 +207,8 @@ def cases() -> list[Case]:
             steps=[
                 step(
                     "create_model",
-                    model_args,
-                    [exchange("POST", "/models", created, model_body)],
+                    daily_args,
+                    [exchange("POST", "/models", created, daily_body)],
                     created,
                 ),
                 step("get_model_status", {"model_hash": "model-example"}, [get_status()], status),

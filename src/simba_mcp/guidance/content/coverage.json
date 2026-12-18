@@ -266,7 +266,7 @@
       "marketer",
       "reviewer"
     ],
-    "reason": "Both roles inspect saved model/status and contribution identity. Model creation, VAR links, grouping changes, deletion and model administration belong to full.",
+    "reason": "Both roles inspect saved models, status and contribution identity. Creating a fit with default or custom priors and seasonal settings consumes resources. Keep these writes out of marketer and reviewer. Use data_scientist or full to create models.",
     "guidance": [
       "mmm",
       "results",

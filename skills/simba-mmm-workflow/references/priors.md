@@ -8,6 +8,12 @@ merged ON TOP. Each `priors[]` entry names a `channel` (matching
 `channels[].name`) plus ONLY the fields to override; everything else keeps
 its smart default.
 
+For a single series, a Half-Normal override uses a positive scale, for example
+`{"channel": "Search", "distribution": "halfnormal", "sd": 0.32}`.
+Omit `mean`. Here `sd` is the scale of the underlying Normal distribution.
+Hierarchical media use a positive mean and standard deviation to set population
+priors. Hierarchical controls use Normal priors set by the model.
+
 ## Strict rejection
 
 Unknown keys in a `priors[]` entry are rejected with a 400 naming the field

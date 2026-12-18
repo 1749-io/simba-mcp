@@ -421,6 +421,13 @@ never drop unsupported settings to make a fit succeed. Unspecified priors use sm
 defaults based on configured assumptions, not independent scientific evidence.
 Pass currency only when the user or the data states it; never guess one.
 
+Simba detects frequency from dates. Set seasonality=true to fit annual pairs
+(seasonality_n, default 2, max 25 or 5 monthly). For daily data only, add
+weekly_seasonality_n (1 to 7) for weekday effects. Zero omits a cycle.
+Hierarchical seasonal fits need annual pairs. Omit intercept_prior,
+intercept_lower, intercept_upper and seasonality_prior_scale for hierarchical fits.
+For a single-series Half-Normal prior use distribution="halfnormal" and positive sd.
+
 sampler uses n_samples (posterior samples), tune (tuning iterations) and chains;
 draws is not a supported key. Media priors are a list of overrides, for example
 [{"channel": "Search", "mean": 0.2, "sd": 0.1}] for the coefficient prior.
@@ -485,6 +492,12 @@ Full guidance: get_workflow_guidance(topic=mmm, section=tool-reference).
 | `pooling` | string |  | `""` |
 | `trademark_channels` | list of string (optional) |  | `null` |
 | `variable_group_scopes` | object (optional) |  | `null` |
+| `intercept_prior` | number (optional) |  | `null` |
+| `intercept_lower` | number (optional) |  | `null` |
+| `intercept_upper` | number (optional) |  | `null` |
+| `seasonality_n` | integer (optional) |  | `null` |
+| `weekly_seasonality_n` | integer (optional) |  | `null` |
+| `seasonality_prior_scale` | number (optional) |  | `null` |
 
 ### `create_var_model`
 

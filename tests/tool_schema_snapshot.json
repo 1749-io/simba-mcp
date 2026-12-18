@@ -633,6 +633,42 @@
         "title": "Hierarchy Column",
         "type": "string"
       },
+      "intercept_lower": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Intercept Lower"
+      },
+      "intercept_prior": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Intercept Prior"
+      },
+      "intercept_upper": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Intercept Upper"
+      },
       "kpi_column": {
         "title": "Kpi Column",
         "type": "string"
@@ -731,6 +767,30 @@
         "title": "Seasonality",
         "type": "boolean"
       },
+      "seasonality_n": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Seasonality N"
+      },
+      "seasonality_prior_scale": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Seasonality Prior Scale"
+      },
       "total_media_effect": {
         "default": "Other",
         "title": "Total Media Effect",
@@ -777,6 +837,18 @@
         ],
         "default": null,
         "title": "Variable Group Scopes"
+      },
+      "weekly_seasonality_n": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Weekly Seasonality N"
       }
     },
     "required": [
