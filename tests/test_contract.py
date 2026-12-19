@@ -80,6 +80,12 @@ CONTRACT = {
         "priors": "create_model.priors",
         "config.trend": "create_model.trend",
         "config.seasonality": "create_model.seasonality",
+        "config.seasonality_n": "create_model.seasonality_n",
+        "config.weekly_seasonality_n": "create_model.weekly_seasonality_n",
+        "config.seasonality_prior_scale": "create_model.seasonality_prior_scale",
+        "config.intercept_prior": "create_model.intercept_prior",
+        "config.intercept_lower": "create_model.intercept_lower",
+        "config.intercept_upper": "create_model.intercept_upper",
         "config.likelihood": "create_model.likelihood",
         "config.saturation_type": "create_model.saturation_type",
         "config.transform_order": "create_model.transform_order",
@@ -448,6 +454,9 @@ class TestContract:
 
     def test_public_claims_in_tool_docstrings_and_auth_help(self):
         doc = inspect.getdoc(server.create_model) or ""
+        assert "daily data only" in doc
+        assert "Omit intercept settings and seasonality_prior_scale" in doc
+        assert "automatic seasonality detection" not in doc
         for likelihood in (
             '"normal"',
             '"lognormal"',
@@ -511,6 +520,44 @@ class TestContract:
         assert plan_err["_error_code"] == "mcp_plan_required"
         assert "Platform + AI Agent MCP" in plan_err["_next_action"]
         assert "mcp_plan_required" in ERROR_CODES
+
+        throttled = api_error(
+            429,
+            {
+                "error": "Your organization has limited compute capacity. Retry in a minute.",
+                "code": "compute_throttled",
+                "retry_after_seconds": 60,
+            },
+        )
+        assert throttled["_error_code"] == "compute_throttled"
+        assert "retry_after_seconds" in throttled["_next_action"]
+        assert "compute_throttled" in ERROR_CODES
+
+        queue_err = api_error(
+            400,
+            {"error": "Training queue full.", "error_type": "queue_limit"},
+        )
+        assert queue_err["_error_code"] == "queue_limit"
+        assert "concurrency slot" in queue_err["_next_action"]
+        assert "queue_limit" in ERROR_CODES
+
+        sub_err = api_error(
+            402,
+            {"error": "Trial limit reached.", "error_type": "subscription_limit"},
+        )
+        assert sub_err["_error_code"] == "subscription_limit"
+        assert "Stop retrying" in sub_err["_next_action"]
+        assert "subscription_limit" in ERROR_CODES
+
+        rate_err = api_error(429, {"status": "error", "message": "Too many requests."})
+        assert rate_err["_error_code"] == "rate_limited"
+        assert "Retry-After" in rate_err["_next_action"]
+
+        # Existing error_type values outside NEXT_ACTIONS keep their released status-derived code.
+        saved_err = api_error(
+            400, {"error": "Project saved model cap reached.", "error_type": "project_model_limit"}
+        )
+        assert saved_err["_error_code"] == "invalid_request"
 
     def test_security_md_supported_version_matches_pyproject(self):
         import tomllib

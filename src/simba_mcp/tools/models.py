@@ -4,6 +4,7 @@ from typing import Any
 
 from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import StrictFloat, StrictInt
 
 from ..auth import _client
 from ..errors import api_error
@@ -68,6 +69,13 @@ async def create_model(
     trademark_channels: list[str] | None = None,
     variable_group_scopes: dict | None = None,
     ctx: Context[AppContext, Any] = None,
+    *,
+    intercept_prior: StrictFloat | None = None,
+    intercept_lower: StrictFloat | None = None,
+    intercept_upper: StrictFloat | None = None,
+    seasonality_n: StrictInt | None = None,
+    weekly_seasonality_n: StrictInt | None = None,
+    seasonality_prior_scale: StrictFloat | None = None,
 ) -> APIResult:
     """Create and start fitting a new Bayesian Marketing Mix Model.
 
@@ -100,7 +108,9 @@ async def create_model(
         priors: Optional per-channel prior overrides. Each dict should have "channel" matching
                 a channels[].name, plus any fields to override: distribution, mean, sd, lower,
                 upper, transform, adstock_type, effect_period.
-                Only specified fields are overridden; the rest use smart defaults.
+                For single-series distribution="halfnormal", supply a positive sd
+                as the underlying Normal scale and omit mean. Hierarchical media
+                use both mean and sd. Omitted fields keep their smart defaults.
                 Adstock-kernel fields: half_life_lower/half_life_upper (carryover half-life
                 bounds in periods — preferred over the legacy decay_lower/decay_upper),
                 theta_mean/theta_sd (peak-lag prior, adstock_type="delayed" only),
@@ -151,11 +161,23 @@ async def create_model(
                 sat_shape_mean. "name" and "parameter" are rejected too — they
                 identify the smart-prior row the override merges onto.
         trend: Enable dynamic baseline trend component.
-        seasonality: Enable automatic seasonality detection. The prior sigma on
-                     the Fourier coefficients is chosen for the link (#534):
-                     0.5 under link="log", 10 under "identity". The coefficients
-                     live on the link's scale, so the additive default would
-                     admit e^10x seasonal amplitude on a multiplicative model.
+        seasonality: Enable seasonal effects (default false). Simba detects the
+                     observation frequency from date_column independently.
+        seasonality_n: Annual Fourier pairs (default 2, range 0 to 25, up to 5
+                       for monthly data). Use 0 to omit annual patterns in a single
+                       series. Hierarchical seasonal models require at least 1.
+        weekly_seasonality_n: Day-of-week Fourier pairs for daily data only.
+                       Set seasonality=true and choose 1 to 7. Omit or set 0 to disable.
+        seasonality_prior_scale: Positive Fourier coefficient scale. Defaults to
+                       0.5 for link="log" and 10 for "identity".
+        intercept_prior: Positive multiplier (default 1). With trend it sets the
+                       baseline ceiling relative to the scaled KPI mean. Otherwise
+                       it sets the intercept prior location and scale before truncation.
+        intercept_lower: Lower bound on the scaled intercept (default 0).
+                       Use a nonnegative value for link="log".
+        intercept_upper: Upper bound (default 2). Keep it above intercept_lower.
+                       Omit intercept settings and seasonality_prior_scale for
+                       hierarchical models, which use fixed priors.
         likelihood: Likelihood function: "normal" (default), "lognormal", "logit",
                     "studentt", "poisson", or "negativebinomial". ("quantile"
                     is unavailable and rejected with HTTP 400.)
@@ -342,6 +364,17 @@ async def create_model(
     }
     if hierarchy_column.strip():
         payload["hierarchy_column"] = hierarchy_column.strip()
+    # An omitted option leaves the API default in place. Zero is an explicit choice.
+    for key, value in (
+        ("intercept_prior", intercept_prior),
+        ("intercept_lower", intercept_lower),
+        ("intercept_upper", intercept_upper),
+        ("seasonality_n", seasonality_n),
+        ("weekly_seasonality_n", weekly_seasonality_n),
+        ("seasonality_prior_scale", seasonality_prior_scale),
+    ):
+        if value is not None:
+            payload["config"][key] = value
     # Non-default architecture options only (keeps default payloads
     # byte-identical to pre-0.2 versions).
     if saturation_type != "tanh":

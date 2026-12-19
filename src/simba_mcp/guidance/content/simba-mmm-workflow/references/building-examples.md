@@ -21,9 +21,8 @@ Step 1:
   "name": "create_model",
   "arguments": {
     "uploaded_file_id": 1,
-    "date_column": "week",
+    "date_column": "date",
     "kpi_column": "units",
-    "hierarchy_column": "brand",
     "channels": [
       {
         "name": "Search",
@@ -36,7 +35,20 @@ Step 1:
       "chains": 2,
       "tune": 100,
       "n_samples": 100
-    }
+    },
+    "priors": [
+      {
+        "channel": "Search",
+        "distribution": "halfnormal",
+        "sd": 0.32
+      }
+    ],
+    "seasonality_n": 0,
+    "weekly_seasonality_n": 3,
+    "seasonality_prior_scale": 0.5,
+    "intercept_prior": 1.25,
+    "intercept_lower": 0,
+    "intercept_upper": 1.75
   }
 }
 ```

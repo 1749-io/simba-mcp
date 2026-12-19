@@ -60,6 +60,10 @@
   column. Retain controls; signed effects do not reveal
   raw inputs or unique causes. Do not favor a raw-input direction from the sign
   without the necessary coefficient/reference evidence.
+- Read recorded intercept settings and Fourier orders in `model_config.config`.
+  Preserve explicit zeros. Older models can omit these keys. Hierarchical fits
+  use fixed intercept and seasonal priors even if a saved form includes values.
+  For single-series Half-Normal rows, `sd` is the scale and `mean` is null.
 - In model_config.priors_resolved, overridden_fields lists fields that took
   effect; accepted_not_used lists accepted but inert fields and reasons. Honor
   these contract meanings instead of guessing or treating them as unknown.

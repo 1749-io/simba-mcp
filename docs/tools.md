@@ -402,7 +402,9 @@ Args:
     priors: Optional per-channel prior overrides. Each dict should have "channel" matching
             a channels[].name, plus any fields to override: distribution, mean, sd, lower,
             upper, transform, adstock_type, effect_period.
-            Only specified fields are overridden; the rest use smart defaults.
+            For single-series distribution="halfnormal", supply a positive sd
+            as the underlying Normal scale and omit mean. Hierarchical media
+            use both mean and sd. Omitted fields keep their smart defaults.
             Adstock-kernel fields: half_life_lower/half_life_upper (carryover half-life
             bounds in periods — preferred over the legacy decay_lower/decay_upper),
             theta_mean/theta_sd (peak-lag prior, adstock_type="delayed" only),
@@ -453,11 +455,23 @@ Args:
             sat_shape_mean. "name" and "parameter" are rejected too — they
             identify the smart-prior row the override merges onto.
     trend: Enable dynamic baseline trend component.
-    seasonality: Enable automatic seasonality detection. The prior sigma on
-                 the Fourier coefficients is chosen for the link (#534):
-                 0.5 under link="log", 10 under "identity". The coefficients
-                 live on the link's scale, so the additive default would
-                 admit e^10x seasonal amplitude on a multiplicative model.
+    seasonality: Enable seasonal effects (default false). Simba detects the
+                 observation frequency from date_column independently.
+    seasonality_n: Annual Fourier pairs (default 2, range 0 to 25, up to 5
+                   for monthly data). Use 0 to omit annual patterns in a single
+                   series. Hierarchical seasonal models require at least 1.
+    weekly_seasonality_n: Day-of-week Fourier pairs for daily data only.
+                   Set seasonality=true and choose 1 to 7. Omit or set 0 to disable.
+    seasonality_prior_scale: Positive Fourier coefficient scale. Defaults to
+                   0.5 for link="log" and 10 for "identity".
+    intercept_prior: Positive multiplier (default 1). With trend it sets the
+                   baseline ceiling relative to the scaled KPI mean. Otherwise
+                   it sets the intercept prior location and scale before truncation.
+    intercept_lower: Lower bound on the scaled intercept (default 0).
+                   Use a nonnegative value for link="log".
+    intercept_upper: Upper bound (default 2). Keep it above intercept_lower.
+                   Omit intercept settings and seasonality_prior_scale for
+                   hierarchical models, which use fixed priors.
     likelihood: Likelihood function: "normal" (default), "lognormal", "logit",
                 "studentt", "poisson", or "negativebinomial". ("quantile"
                 is unavailable and rejected with HTTP 400.)
@@ -652,6 +666,12 @@ Returns the model_hash for status polling.
 | `pooling` | string |  | `""` |
 | `trademark_channels` | list of string (optional) |  | `null` |
 | `variable_group_scopes` | object (optional) |  | `null` |
+| `intercept_prior` | number (optional) |  | `null` |
+| `intercept_lower` | number (optional) |  | `null` |
+| `intercept_upper` | number (optional) |  | `null` |
+| `seasonality_n` | integer (optional) |  | `null` |
+| `weekly_seasonality_n` | integer (optional) |  | `null` |
+| `seasonality_prior_scale` | number (optional) |  | `null` |
 
 ### `create_var_model`
 
@@ -1102,7 +1122,11 @@ Available sections:
   fit-time cohort kernels). Models fitted before the artifact existed
   return {available: false, reason: ...} — feature-detect on `available`.
 - model_config: the resolved model specification (inputs, not posteriors)
-  to audit or reconstruct the create_model call — includes config flags
+  to audit the create_model call. Look in config for intercept_prior,
+  intercept_lower, intercept_upper and weekly_seasonality_n when recorded.
+  Keep explicit zeros. A stored value can be inactive, for example a bound
+  when trend is enabled. For single-series Half-Normal priors, sd is the
+  scale and mean is null. Other config flags include settings
   such as saturation_type, transform_order, and link ("log" =
   multiplicative). Multiplicative models with controls also report
   control_references (#452): per control, the requested and resolved
