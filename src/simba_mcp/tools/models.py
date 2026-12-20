@@ -61,7 +61,6 @@ async def create_model(
     attribution: str = "",
     annual_discount_rate: float | None = None,
     sampler: dict | None = None,
-    reporting_kernel: dict | None = None,
     control_priors: list[ControlPrior] | None = None,
     calibration: ModelCalibration | None = None,
     hierarchical: bool = False,
@@ -267,24 +266,13 @@ async def create_model(
               across all non-base components (media, controls, seasonality, and
               events) and close exactly WITHOUT an Overlap column.
         annual_discount_rate: Annual discount rate (decimal >= 0, e.g. 0.08)
-              used by the display-time financial bridge and cohort ledger PV
-              discounting. Display-time only — does not change the fit.
+              used for display-time PV discounting. Display-time only; does not
+              change the fit.
         sampler: MCMC sampler overrides, e.g. {"n_samples": 2000,
               "tune": 1500, "chains": 4, "cores": 2, "target_accept": 0.95}.
               STRICTLY validated: unknown keys inside sampler are rejected
               with a 400 naming the field; cores must be 1-8. Only the keys
               you send are overridden.
-        reporting_kernel: Reporting-kernel class override (#450) for
-              the cohort_ledger section's forward allocation. Shape:
-              {"classes": {...}, "channel_classes": {...}} — ONLY those two
-              top-level keys are accepted (anything else, e.g. "mode", 400s
-              with the unknown key named). channel_classes names channels by
-              channels[].name or activity_column, validated at request time.
-              Affects only how the cohort_ledger allocates effects over the
-              horizon — not the fit, and not the contributions /
-              channel_summary decompositions. (The related "complete" /
-              "in_window" choice is a separate cohort_horizon QUERY parameter
-              on the results endpoint, not part of this config.)
 
     control_priors: Optional root-level control slope overrides. Each entry names
         a selected control_columns column with "control", plus transform
@@ -393,8 +381,6 @@ async def create_model(
         payload["config"]["annual_discount_rate"] = annual_discount_rate
     if sampler:
         payload["config"]["sampler"] = sampler
-    if reporting_kernel:
-        payload["config"]["reporting_kernel"] = reporting_kernel
     if currency:
         payload["config"]["currency"] = currency
     norm_pooling = pooling.strip().lower() if pooling else ""
@@ -492,7 +478,8 @@ async def create_var_model(
         equity_variables: Endogenous columns (excluding the base) whose
             long-run IRF multipliers are estimated. Required for long-run
             effects.
-        lre_horizon: Long-run effects horizon in periods (default 156).
+        lre_horizon: Long-run effects horizon in weeks (default 156;
+            converted to dataset cadence for daily and monthly models).
         lre_ci: Credible-interval mass for the effects table, in (0, 1).
         var_priors: Advanced prior overrides (lag_coefs / alpha / coefs /
             noise_chol); unknown keys are rejected.
@@ -724,7 +711,7 @@ async def get_model(
     columns, channels, priors as resolved, and the config flags).
 
     NOTE: the echo omits a few accepted create_model inputs
-    (operating_margin, annual_discount_rate, reporting_kernel) — absence
+    (operating_margin, annual_discount_rate): absence
     there does not mean they weren't applied; check the financials results
     section for the stored margin.
 

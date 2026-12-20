@@ -95,7 +95,6 @@ CONTRACT = {
         "config.attribution": "create_model.attribution",
         "config.annual_discount_rate": "create_model.annual_discount_rate",
         "config.sampler": "create_model.sampler",
-        "config.reporting_kernel": "create_model.reporting_kernel",
         "config.currency": "create_model.currency",
         "config.hierarchical": "create_model.hierarchical",
         "config.pooling": "create_model.pooling",
@@ -482,10 +481,16 @@ class TestContract:
         assert '"aumann_shapley"' in doc
         assert "removal_lift (the API" not in doc and '"removal_lift" (the API' not in doc
         assert 'require attribution="removal_lift"' not in doc
+        assert "reporting_kernel" not in doc
+        assert "cohort_ledger" not in doc
+
+        var_doc = inspect.getdoc(server.create_var_model) or ""
+        assert "lre_horizon: Long-run effects horizon in weeks" in var_doc
 
         results_doc = inspect.getdoc(server.get_model_results) or ""
         assert "aumann_shapley" in results_doc
         assert 'attribution="removal_lift" (the API' not in results_doc
+        assert "cohort_ledger" not in results_doc
 
         for help_text in (api_client.AUTH_HELP, api_client.HTTP_AUTH_HELP):
             assert "require team approval" in help_text

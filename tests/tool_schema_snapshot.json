@@ -731,19 +731,6 @@
         "default": null,
         "title": "Priors"
       },
-      "reporting_kernel": {
-        "anyOf": [
-          {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          {
-            "type": "null"
-          }
-        ],
-        "default": null,
-        "title": "Reporting Kernel"
-      },
       "sampler": {
         "anyOf": [
           {
