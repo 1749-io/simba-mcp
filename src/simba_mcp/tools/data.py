@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from mcp.server.mcpserver import Context
+from pydantic import StrictInt
 
 from ..auth import _client, _local_files_denial_reason, _page
 from ..errors import api_error
@@ -29,13 +30,15 @@ async def upload_data(
     name: str = "",
     filename: str = "",
     roles: dict[str, Any] | None = None,
+    storage_project_id: StrictInt | None = None,
+    idempotency_key: str | None = None,
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
     """Upload a CSV dataset to the platform for use in model building.
 
     Provide EXACTLY ONE of csv_content (raw CSV text) or csv_path (a file path
     on the machine running this MCP server). Prefer csv_path for anything
-    beyond trivial size — it avoids passing megabytes of CSV through the
+    beyond trivial size to avoid passing megabytes of CSV through the
     conversation.
 
     The CSV should follow the canonical schema: one row per time period
@@ -63,6 +66,11 @@ async def upload_data(
                {column: role} or {column: {"role": role, "channel": name}}. Roles
                are declared, never guessed; see get_data_report for the vocabulary.
                An unknown role or a column the CSV lacks is refused.
+        storage_project_id: For company storage, use the confirmed ID of a project
+            you own and can edit. Never infer it from a name or shared access.
+        idempotency_key: Required with a storage project. Choose a unique key before
+            uploading. Retry the same upload with the same key and project. Use a
+            new key for a deliberate copy. Personal uploads can also use a key.
 
     Returns the uploaded file ID (needed for create_model), row/column counts,
     and any validation warnings.
@@ -108,7 +116,14 @@ async def upload_data(
             name = path.stem
         if not filename:
             filename = path.name
-    return await _client(ctx).upload_csv(csv_content, name, filename=filename, roles=roles)
+    return await _client(ctx).upload_csv(
+        csv_content,
+        name,
+        filename=filename,
+        roles=roles,
+        storage_project_id=storage_project_id,
+        idempotency_key=idempotency_key,
+    )
 
 
 async def list_uploads(

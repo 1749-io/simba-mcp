@@ -537,9 +537,37 @@ class SimbaAPIClient:
         return await self._request("GET", "/api/v1/ingest/schema")
 
     async def upload_csv(
-        self, csv_content: str, name: str = "", filename: str = "", roles: dict | None = None
+        self,
+        csv_content: str,
+        name: str = "",
+        filename: str = "",
+        roles: dict | None = None,
+        *,
+        storage_project_id: int | None = None,
+        idempotency_key: str | None = None,
     ) -> dict:
         """Upload CSV text content. For MCP, CSV arrives as a string."""
+        headers = {"Content-Type": "text/csv"}
+        if storage_project_id is not None:
+            if type(storage_project_id) is not int or not 1 <= storage_project_id <= 2147483647:
+                return api_error(400, {"error": "Choose a valid project ID and try again."})
+            if idempotency_key is None:
+                return api_error(400, {"error": "Provide a unique retry key for this upload."})
+            headers["X-Simba-Storage-Project"] = str(storage_project_id)
+        if idempotency_key is not None:
+            if not (
+                1 <= len(idempotency_key) <= 128
+                and idempotency_key.isascii()
+                and idempotency_key.isprintable()
+                and idempotency_key.strip() == idempotency_key
+            ):
+                return api_error(
+                    400,
+                    {
+                        "error": "Use a retry key of 1 to 128 printable ASCII characters without surrounding spaces."
+                    },
+                )
+            headers["Idempotency-Key"] = idempotency_key
         params = {}
         if name:
             params["name"] = name
@@ -551,7 +579,7 @@ class SimbaAPIClient:
             "POST",
             "/api/v1/ingest",
             content=csv_content.encode("utf-8"),
-            headers={"Content-Type": "text/csv"},
+            headers=headers,
             params=params,
         )
 

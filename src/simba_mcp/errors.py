@@ -55,6 +55,9 @@ NEXT_ACTIONS: dict[str, str] = {
         "Your plan or trial quota was reached. Stop retrying and review Profile > Subscription "
         "or contact info@1749.io to upgrade."
     ),
+    "storage_scope": "Check your access and choose a project you own and can edit.",
+    "storage_limit": "Review storage usage or contact your administrator before uploading.",
+    "storage_unresolved": "Contact support to review storage ownership before uploading.",
     "company_usage_limit": (
         "Your organization's 30-day usage allowance was reached. Stop retrying and check with "
         "your organization administrator."

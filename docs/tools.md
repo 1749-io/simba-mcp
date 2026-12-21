@@ -240,7 +240,7 @@ Upload a CSV dataset to the platform for use in model building.
 
 Provide EXACTLY ONE of csv_content (raw CSV text) or csv_path (a file path
 on the machine running this MCP server). Prefer csv_path for anything
-beyond trivial size — it avoids passing megabytes of CSV through the
+beyond trivial size to avoid passing megabytes of CSV through the
 conversation.
 
 The CSV should follow the canonical schema: one row per time period
@@ -268,6 +268,11 @@ Args:
            {column: role} or {column: {"role": role, "channel": name}}. Roles
            are declared, never guessed; see get_data_report for the vocabulary.
            An unknown role or a column the CSV lacks is refused.
+    storage_project_id: For company storage, use the confirmed ID of a project
+        you own and can edit. Never infer it from a name or shared access.
+    idempotency_key: Required with a storage project. Choose a unique key before
+        uploading. Retry the same upload with the same key and project. Use a
+        new key for a deliberate copy. Personal uploads can also use a key.
 
 Returns the uploaded file ID (needed for create_model), row/column counts,
 and any validation warnings.
@@ -279,6 +284,8 @@ and any validation warnings.
 | `name` | string |  | `""` |
 | `filename` | string |  | `""` |
 | `roles` | object (optional) |  | `null` |
+| `storage_project_id` | integer (optional) |  | `null` |
+| `idempotency_key` | string (optional) |  | `null` |
 
 ### `validate_dataset`
 

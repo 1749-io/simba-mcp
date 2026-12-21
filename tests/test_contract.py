@@ -41,6 +41,8 @@ CONTRACT = {
         "name": "upload_data.name",
         "filename": "upload_data.filename",
         "roles": "upload_data.roles",
+        "X-Simba-Storage-Project": "upload_data.storage_project_id",
+        "Idempotency-Key": "upload_data.idempotency_key",
     },
     "GET /api/v1/datasets/{id}/report": {
         "dataset_id": "get_data_report.dataset_id",
