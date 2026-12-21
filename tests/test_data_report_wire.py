@@ -8,6 +8,7 @@ from starlette.testclient import TestClient
 
 from simba_mcp import runtime, server
 from simba_mcp.api_client import SimbaAPIClient
+from tests.hosted_backend import hosted_transport
 
 REPORT = {
     "dataset": {
@@ -42,7 +43,7 @@ def _call(monkeypatch, handle, tool, arguments):
     async def get_client(self):
         if self._client is None:
             self._client = httpx.AsyncClient(
-                base_url="http://test", transport=httpx.MockTransport(handle)
+                base_url="http://test", transport=hosted_transport(handle)
             )
         return self._client
 
