@@ -4,11 +4,21 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.23.0 (2026-12-21)
 
 ### Added
 
-- `create_model` accepts optional intercept settings, annual and day-of-week Fourier orders and the seasonal prior scale. Explicit zeros are preserved. Omitting these options keeps existing requests unchanged.
+- `create_model` accepts optional intercept settings (`intercept_prior`, `intercept_lower`, `intercept_upper`), annual and day-of-week Fourier orders (`seasonality_n`, `weekly_seasonality_n`), and `seasonality_prior_scale`. Explicit zeros are preserved. Omitting these options keeps existing requests unchanged (#165).
+- Surface plain-word reasonable-use, compute-throttling (`compute_throttled`), queue-limit, and rate-limit recovery guidance plus safe REST/MCP polling backoff (#163).
+
+### Changed
+
+- Clarify that `create_var_model.lre_horizon` is specified in weeks and converted to dataset cadence for daily and monthly models (#167).
+- Update `SECURITY.md` supported version line and pin it in contract tests (#164); link 1749 Ltd. directly to `1749.io` in `README.md` (#166).
+
+### Removed
+
+- Retire `create_model.reporting_kernel` and the `cohort_ledger` results section documentation from `get_model_results`, tool catalogue, generated references, packaged skills, and `tests/tool_schema_snapshot.json` (#167).
 
 ## 0.22.3 (2026-12-15)
 

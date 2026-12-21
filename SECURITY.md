@@ -14,5 +14,5 @@ For the Simba security policy, see [1749-io/simba-mmm SECURITY.md](https://githu
 
 | Version | Supported |
 |---------|-----------|
-| 0.22.x  | Yes       |
-| < 0.22  | No        |
+| 0.23.x  | Yes       |
+| < 0.23  | No        |
