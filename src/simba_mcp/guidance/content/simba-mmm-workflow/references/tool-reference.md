@@ -192,24 +192,13 @@ Args:
           across all non-base components (media, controls, seasonality, and
           events) and close exactly WITHOUT an Overlap column.
     annual_discount_rate: Annual discount rate (decimal >= 0, e.g. 0.08)
-          used by the display-time financial bridge and cohort ledger PV
-          discounting. Display-time only — does not change the fit.
+          used for display-time PV discounting. Display-time only; does not
+          change the fit.
     sampler: MCMC sampler overrides, e.g. {"n_samples": 2000,
           "tune": 1500, "chains": 4, "cores": 2, "target_accept": 0.95}.
           STRICTLY validated: unknown keys inside sampler are rejected
           with a 400 naming the field; cores must be 1-8. Only the keys
           you send are overridden.
-    reporting_kernel: Reporting-kernel class override (#450) for
-          the cohort_ledger section's forward allocation. Shape:
-          {"classes": {...}, "channel_classes": {...}} — ONLY those two
-          top-level keys are accepted (anything else, e.g. "mode", 400s
-          with the unknown key named). channel_classes names channels by
-          channels[].name or activity_column, validated at request time.
-          Affects only how the cohort_ledger allocates effects over the
-          horizon — not the fit, and not the contributions /
-          channel_summary decompositions. (The related "complete" /
-          "in_window" choice is a separate cohort_horizon QUERY parameter
-          on the results endpoint, not part of this config.)
 
 control_priors: Optional root-level control slope overrides. Each entry names
     a selected control_columns column with "control", plus transform

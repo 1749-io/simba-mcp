@@ -561,24 +561,13 @@ Args:
           across all non-base components (media, controls, seasonality, and
           events) and close exactly WITHOUT an Overlap column.
     annual_discount_rate: Annual discount rate (decimal >= 0, e.g. 0.08)
-          used by the display-time financial bridge and cohort ledger PV
-          discounting. Display-time only — does not change the fit.
+          used for display-time PV discounting. Display-time only; does not
+          change the fit.
     sampler: MCMC sampler overrides, e.g. {"n_samples": 2000,
           "tune": 1500, "chains": 4, "cores": 2, "target_accept": 0.95}.
           STRICTLY validated: unknown keys inside sampler are rejected
           with a 400 naming the field; cores must be 1-8. Only the keys
           you send are overridden.
-    reporting_kernel: Reporting-kernel class override (#450) for
-          the cohort_ledger section's forward allocation. Shape:
-          {"classes": {...}, "channel_classes": {...}} — ONLY those two
-          top-level keys are accepted (anything else, e.g. "mode", 400s
-          with the unknown key named). channel_classes names channels by
-          channels[].name or activity_column, validated at request time.
-          Affects only how the cohort_ledger allocates effects over the
-          horizon — not the fit, and not the contributions /
-          channel_summary decompositions. (The related "complete" /
-          "in_window" choice is a separate cohort_horizon QUERY parameter
-          on the results endpoint, not part of this config.)
 
 control_priors: Optional root-level control slope overrides. Each entry names
     a selected control_columns column with "control", plus transform
@@ -659,7 +648,6 @@ Returns the model_hash for status polling.
 | `attribution` | string |  | `""` |
 | `annual_discount_rate` | number (optional) |  | `null` |
 | `sampler` | object (optional) |  | `null` |
-| `reporting_kernel` | object (optional) |  | `null` |
 | `control_priors` | list of object (optional) |  | `null` |
 | `calibration` | object (optional) |  | `null` |
 | `hierarchical` | boolean |  | `false` |
@@ -700,7 +688,8 @@ Args:
     equity_variables: Endogenous columns (excluding the base) whose
         long-run IRF multipliers are estimated. Required for long-run
         effects.
-    lre_horizon: Long-run effects horizon in periods (default 156).
+    lre_horizon: Long-run effects horizon in weeks (default 156;
+        converted to dataset cadence for daily and monthly models).
     lre_ci: Credible-interval mass for the effects table, in (0, 1).
     var_priors: Advanced prior overrides (lag_coefs / alpha / coefs /
         noise_chol); unknown keys are rejected.
@@ -775,7 +764,7 @@ failed), and model_config (the create-time configuration echo: data_source,
 columns, channels, priors as resolved, and the config flags).
 
 NOTE: the echo omits a few accepted create_model inputs
-(operating_margin, annual_discount_rate, reporting_kernel) — absence
+(operating_margin, annual_discount_rate): absence
 there does not mean they weren't applied; check the financials results
 section for the stored margin.
 
@@ -1116,11 +1105,6 @@ Available sections:
   operating_margin_series}); omitted entirely for marginless models.
   operating_margin_series is a DATE-STRING-KEYED DICT
   ({"2024-01-01": 0.18, ...}), not a list of records.
-- cohort_ledger: per-(channel, source-period) forward-allocation ledger —
-  each period's spend is credited with the future effects its adstock
-  carryover earns (horizon slices plus PV-discounted financials from the
-  fit-time cohort kernels). Models fitted before the artifact existed
-  return {available: false, reason: ...} — feature-detect on `available`.
 - model_config: the resolved model specification (inputs, not posteriors)
   to audit the create_model call. Look in config for intercept_prior,
   intercept_lower, intercept_upper and weekly_seasonality_n when recorded.

@@ -108,11 +108,6 @@ Available sections:
   operating_margin_series}); omitted entirely for marginless models.
   operating_margin_series is a DATE-STRING-KEYED DICT
   ({"2024-01-01": 0.18, ...}), not a list of records.
-- cohort_ledger: per-(channel, source-period) forward-allocation ledger —
-  each period's spend is credited with the future effects its adstock
-  carryover earns (horizon slices plus PV-discounted financials from the
-  fit-time cohort kernels). Models fitted before the artifact existed
-  return {available: false, reason: ...} — feature-detect on `available`.
 - model_config: the resolved model specification (inputs, not posteriors)
   to audit the create_model call. Look in config for intercept_prior,
   intercept_lower, intercept_upper and weekly_seasonality_n when recorded.

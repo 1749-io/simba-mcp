@@ -182,7 +182,6 @@ class TestResultsSectionsDoc:
         "posterior_transforms",
         "r_hat",
         "financials",
-        "cohort_ledger",
         "model_config",
         "channel_map",
         "hierarchical",
@@ -791,26 +790,22 @@ class TestCreateModelPayload:
 
     @pytest.mark.anyio
     async def test_config_extras_passthrough(self):
-        """#26: attribution / annual_discount_rate / sampler / reporting_kernel
-        land under config."""
+        """#26: attribution / annual_discount_rate / sampler land under config."""
         from simba_mcp.server import create_model
 
         ctx, client = self._ctx_capturing()
-        kernel = {"classes": {"short": {"horizon": 8}}, "channel_classes": {"TV": "short"}}
         await create_model(
             **self.BASE_ARGS,
             link="log",
             attribution="aumann_shapley",
             annual_discount_rate=0.08,
             sampler={"cores": 2, "n_samples": 2000},
-            reporting_kernel=kernel,
             ctx=ctx,
         )
         (payload,) = client.create_model.call_args.args
         assert payload["config"]["attribution"] == "aumann_shapley"
         assert payload["config"]["annual_discount_rate"] == 0.08
         assert payload["config"]["sampler"] == {"cores": 2, "n_samples": 2000}
-        assert payload["config"]["reporting_kernel"] == kernel
 
     @pytest.mark.anyio
     async def test_absent_margin_and_extras_omitted(self):
@@ -823,7 +818,7 @@ class TestCreateModelPayload:
         (payload,) = client.create_model.call_args.args
         assert "operating_margin" not in payload
         assert "operating_margin_column" not in payload
-        for key in ("attribution", "annual_discount_rate", "sampler", "reporting_kernel"):
+        for key in ("attribution", "annual_discount_rate", "sampler"):
             assert key not in payload["config"], key
 
     @pytest.mark.anyio

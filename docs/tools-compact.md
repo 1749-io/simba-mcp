@@ -485,7 +485,6 @@ Full guidance: get_workflow_guidance(topic=mmm, section=tool-reference).
 | `attribution` | string |  | `""` |
 | `annual_discount_rate` | number (optional) |  | `null` |
 | `sampler` | object (optional) |  | `null` |
-| `reporting_kernel` | object (optional) |  | `null` |
 | `control_priors` | list of object (optional) |  | `null` |
 | `calibration` | object (optional) |  | `null` |
 | `hierarchical` | boolean |  | `false` |
@@ -528,7 +527,8 @@ Args:
     equity_variables: Endogenous columns (excluding the base) whose
         long-run IRF multipliers are estimated. Required for long-run
         effects.
-    lre_horizon: Long-run effects horizon in periods (default 156).
+    lre_horizon: Long-run effects horizon in weeks (default 156;
+        converted to dataset cadence for daily and monthly models).
     lre_ci: Credible-interval mass for the effects table, in (0, 1).
     var_priors: Advanced prior overrides (lag_coefs / alpha / coefs /
         noise_chol); unknown keys are rejected.
@@ -609,7 +609,7 @@ failed), and model_config (the create-time configuration echo: data_source,
 columns, channels, priors as resolved, and the config flags).
 
 NOTE: the echo omits a few accepted create_model inputs
-(operating_margin, annual_discount_rate, reporting_kernel) — absence
+(operating_margin, annual_discount_rate): absence
 there does not mean they weren't applied; check the financials results
 section for the stored margin.
 
@@ -898,7 +898,7 @@ optional means/conventions. mroi_periods and prediction_window are opt-in sectio
 Serving prediction_window for a study-linked model appends an access-audit event;
 it does not certify an untouched holdout. Channel/grid filters do not alter it.
 financials is absent for marginless models; operating_margin_series is a date-keyed
-dict. cohort_ledger and long_run_rollup require available saved artifacts. A missing
+dict. long_run_rollup requires an available saved artifact. A missing
 VAR link is not a zero long-term effect; check rollup coverage and channel mapping.
 model_config reports effective inputs and priors_resolved, including accepted_not_used.
 For hierarchical models, read the hierarchical section for group names and pooling

@@ -108,7 +108,7 @@ optional means/conventions. mroi_periods and prediction_window are opt-in sectio
 Serving prediction_window for a study-linked model appends an access-audit event;
 it does not certify an untouched holdout. Channel/grid filters do not alter it.
 financials is absent for marginless models; operating_margin_series is a date-keyed
-dict. cohort_ledger and long_run_rollup require available saved artifacts. A missing
+dict. long_run_rollup requires an available saved artifact. A missing
 VAR link is not a zero long-term effect; check rollup coverage and channel mapping.
 model_config reports effective inputs and priors_resolved, including accepted_not_used.
 For hierarchical models, read the hierarchical section for group names and pooling
