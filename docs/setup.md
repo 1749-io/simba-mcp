@@ -58,7 +58,7 @@ import anthropic
 client = anthropic.Anthropic()
 
 response = client.beta.messages.create(
-    model="claude-sonnet-4-6",
+    model="claude-sonnet-5-6",
     max_tokens=4096,
     messages=[{"role": "user", "content": "List my models"}],
     mcp_servers=[
