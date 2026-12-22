@@ -7,7 +7,10 @@
 2. `upload_data` with `csv_path` when the server runs locally (stdio) ,
    large files must not transit the conversation. On hosted servers pass
    `csv_content`. The response's `warnings` field is authoritative on row
-   sufficiency.
+   sufficiency. For company storage, confirm the owned project ID and pass
+   `storage_project_id` with a unique `idempotency_key`. Reuse both for a retry
+   of that upload. Only change the key to create a separate copy. Shared read
+   access does not authorize an upload.
 3. `list_uploads` / `get_upload` recover past uploads; `get_upload`'s
    `columns` ([{name, dtype}]) is enough to build `create_model` arguments
    without re-reading the CSV.

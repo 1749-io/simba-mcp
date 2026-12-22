@@ -4922,6 +4922,18 @@
         "title": "Filename",
         "type": "string"
       },
+      "idempotency_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Idempotency Key"
+      },
       "name": {
         "default": "",
         "title": "Name",
@@ -4939,6 +4951,18 @@
         ],
         "default": null,
         "title": "Roles"
+      },
+      "storage_project_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Storage Project Id"
       }
     },
     "title": "upload_dataArguments",

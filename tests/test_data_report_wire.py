@@ -190,6 +190,8 @@ def test_upload_roles_travel_as_json(monkeypatch):
     seen = {}
 
     def handle(request):
+        assert "X-Simba-Storage-Project" not in request.headers
+        assert "Idempotency-Key" not in request.headers
         seen["params"] = dict(request.url.params)
         return httpx.Response(201, json={"id": 9})
 
@@ -200,6 +202,44 @@ def test_upload_roles_travel_as_json(monkeypatch):
         {"csv_content": "date,revenue\n2024-01-01,1\n", "roles": {"revenue": "kpi"}},
     )
     assert json.loads(seen["params"]["roles"]) == {"revenue": "kpi"}
+
+
+def test_upload_retries_preserve_destination_and_authorization(monkeypatch):
+    calls = []
+    csv = "date,revenue\n2024-01-01,1\n"
+
+    def handle(request):
+        assert request.method == "POST" and request.url.path == "/api/v1/ingest"
+        assert request.headers["X-Simba-Storage-Project"] == "17"
+        assert request.headers["Authorization"] == "Bearer synthetic-test-key"
+        assert request.content == csv.encode()
+        assert not request.url.params
+        calls.append(request.headers["Idempotency-Key"])
+        if len(calls) == 3:
+            return httpx.Response(403, json={"error": "Access changed", "code": "storage_scope"})
+        return httpx.Response(201, json={"id": 9})
+
+    args = {"csv_content": csv, "storage_project_id": 17, "idempotency_key": "one"}
+    for key in ("one", "copy"):
+        result = _call(monkeypatch, handle, "upload_data", {**args, "idempotency_key": key})
+        assert result["structuredContent"]["id"] == 9
+    refused = _call(monkeypatch, handle, "upload_data", args)
+    assert refused["isError"] and refused["structuredContent"]["_status_code"] == 403
+    assert "own" in refused["structuredContent"]["_next_action"]
+    assert calls == ["one", "copy", "one"]
+
+
+@pytest.mark.parametrize(
+    "project,key", [(0, "key"), (2147483648, "key"), (7, None), (7, "a\nb"), (7, "x" * 129)]
+)
+def test_invalid_upload_headers_never_reach_api(monkeypatch, project, key):
+    result = _call(
+        monkeypatch,
+        lambda _: pytest.fail("Unexpected API request"),
+        "upload_data",
+        {"csv_content": "date,revenue\n", "storage_project_id": project, "idempotency_key": key},
+    )
+    assert result["isError"] and result["structuredContent"]["_status_code"] == 400
 
 
 @pytest.mark.parametrize(
