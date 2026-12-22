@@ -8,7 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
-- `upload_data` accepts an optional `storage_project_id` and `idempotency_key`. Supply a key when selecting a company project. If the response is lost, repeat the same upload with the same key to recover the original file. Use a new key for a deliberate copy. Omitting both arguments preserves the existing request (#169).
+- `upload_data` accepts an optional `storage_project_id` and `idempotency_key`. Supply a key when selecting a company project. Use a new key for a deliberate copy. Omitting both arguments preserves the existing request (#169).
+
+Project selection and safe retries require a Simba server that honours both `X-Simba-Storage-Project` and `Idempotency-Key`. Confirm support before uploading company data. On a supported server, repeat the same upload with the same key to recover the original file after a lost response. Older servers may ignore the headers. Check your uploaded files before repeating an uncertain request.
 
 ### Changed
 
