@@ -4,6 +4,16 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.24.0 (2026-12-22)
+
+### Added
+
+- `upload_data` accepts an optional `storage_project_id` and `idempotency_key`. Supply a key when selecting a company project. If the response is lost, repeat the same upload with the same key to recover the original file. Use a new key for a deliberate copy. Omitting both arguments preserves the existing request (#169).
+
+### Changed
+
+- Updated the Claude API connector example to use `claude-sonnet-5-6` (#170).
+
 ## 0.23.0 (2026-12-21)
 
 ### Added
