@@ -4,6 +4,12 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.24.1 (2026-12-23)
+
+### Changed
+
+- Model tool help and workflow guidance now explain the standard limit of 300 distinct groups per hierarchical model. An Enterprise Order Form can specify a different limit. If the server returns `hierarchical_group_limit`, filter or combine groups before retrying (#173).
+
 ## 0.24.0 (2026-12-22)
 
 ### Added
