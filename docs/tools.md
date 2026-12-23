@@ -398,6 +398,9 @@ Args:
     hierarchy_column: Optional name of the brand/segment column. Omit for single-series datasets;
                       standard single-brand models require 1 unique value when supplied, and
                       hierarchical=True requires at least 2 unique values.
+                      The standard maximum is 300 distinct groups per model.
+                      Enterprise may agree a different limit for the selected project.
+                      Filter or combine groups if the server returns hierarchical_group_limit.
     multiplier_column: Optional column to convert a volume KPI into revenue (for example unit
                        price; may reuse a column from control_columns). Omit when the KPI is
                        already revenue (defaults to unit multiplier 1.0).

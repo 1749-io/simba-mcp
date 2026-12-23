@@ -432,6 +432,15 @@ class TestContract:
             ):
                 assert term in words
 
+    def test_group_limit_is_disclosed_in_both_model_catalogues(self):
+        from simba_mcp.catalogue import COMPACT
+
+        for description in (inspect.getdoc(server.create_model), COMPACT["create_model"].text):
+            words = " ".join(description.split())
+            assert "300 distinct groups per model" in words
+            assert "Enterprise may agree a different limit" in words
+            assert "Filter or combine groups" in words
+
     def test_every_contract_param_reachable(self):
         missing = []
         for endpoint, mapping in CONTRACT.items():
