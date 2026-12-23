@@ -5,6 +5,9 @@ from typing import Any
 # Backend workflow codes (jellyfish #824) and the recovery each one calls for. The backend
 # sends `code` beside its unchanged human message; it wins over the status-derived guess.
 NEXT_ACTIONS: dict[str, str] = {
+    "hierarchical_group_limit": (
+        "Check the project's group limit. Filter or combine groups in the input before resubmitting."
+    ),
     "engine_changed": "Validate and save a new recipe revision, then launch that revision.",
     "snapshot_not_executable": "Author a validated API recipe from the snapshot before launching.",
     "study_inactive": "The study is paused or archived; ask the owner to reactivate or pick another study.",

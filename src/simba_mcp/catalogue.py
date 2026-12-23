@@ -23,7 +23,9 @@ Required: uploaded_file_id, date_column, kpi_column,
 channels=[{name, activity_column, spend_column?}]. Use exact dataset columns.
 Omit spend_column (or match activity_column) for spend-based media. Optional
 hierarchy_column (omit for single-series datasets; >= 2 unique values required
-when hierarchical=true). For hierarchical panels set hierarchical=true, optional
+when hierarchical=true). The standard maximum is 300 distinct groups per model.
+Enterprise may agree a different limit. Filter or combine groups if over the limit.
+For hierarchical panels set hierarchical=true, optional
 pooling (hierarchical, tied, or none), and optional trademark_channels for shared
 corporate spend.
 For new data validate get_data_schema first. Supply requested settings explicitly;

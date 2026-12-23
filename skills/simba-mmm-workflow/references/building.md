@@ -28,6 +28,9 @@
   equal to `activity_column` for spend-based media). `hierarchy_column` is
   optional for single-series datasets (1 unique value when supplied for
   standard models; at least 2 unique values required when `hierarchical=true`).
+  Check the [per-model group limit](https://docs.simba-mmm.com/docs/pricing/#groups-per-hierarchical-model).
+  Count distinct values across dates. If the server returns `hierarchical_group_limit`,
+  explain the project limit and ask which groups to filter or combine before resubmitting.
   `multiplier_column` is optional for direct-revenue KPIs (defaults to 1.0) and
   may reuse a price column from `control_columns`. For multi-group panels, set
   `hierarchical=true`, optional `pooling` (`"hierarchical"`, `"tied"`, or
