@@ -441,6 +441,27 @@ class TestContract:
             assert "Enterprise may agree a different limit" in words
             assert "Filter or combine groups" in words
 
+        assert "hierarchical_group_limit" in inspect.getdoc(server.create_model)
+        guide = (
+            Path(__file__).resolve().parents[1]
+            / "src/simba_mcp/guidance/content/simba-mmm-workflow/references/building.md"
+        ).read_text(encoding="utf-8")
+        assert "hierarchical_group_limit" in guide
+        assert "filter or combine" in guide
+
+    def test_group_limit_recovery_uses_server_code_and_keeps_the_count(self):
+        from simba_mcp.errors import api_error
+        from simba_mcp.outcomes import ERROR_CODES
+
+        message = "This model has 301 distinct groups. Your plan allows up to 300 groups."
+        for key in ("code", "error_type"):
+            result = api_error(400, {key: "hierarchical_group_limit", "error": message})
+            assert result["_status_code"] == 400
+            assert result["error"] == message
+            assert result["_error_code"] == "hierarchical_group_limit"
+            assert result["_error_code"] in ERROR_CODES
+            assert "Filter or combine groups" in result["_next_action"]
+
     def test_every_contract_param_reachable(self):
         missing = []
         for endpoint, mapping in CONTRACT.items():
