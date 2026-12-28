@@ -57,6 +57,28 @@ def test_demo_server_exposes_only_read_only_tools_and_zero_write_tools():
     assert any(str(r.uri) == RESOURCE_URI for r in resources)
 
 
+def test_demo_curve_interpretation_exposes_illustrative_bounds_and_omits_missing_sections():
+    with TestClient(demo.create_demo_app()) as client:
+        call = _rpc(
+            client,
+            "tools/call",
+            {
+                "name": "get_model_results",
+                "arguments": {
+                    "model_hash": DEMO_MODEL_HASH,
+                    "sections": "mroi_summary,saturation,decay_summary",
+                },
+            },
+        )
+    payload = call["result"]["structuredContent"]
+    assert payload["synthetic_demo"] is True
+    assert set(payload["results"]) == {"mroi_summary"}
+    rows = payload["results"]["mroi_summary"]["channels"]
+    assert rows
+    for row in rows:
+        assert row["hdi_3%"] <= row["mroi_mean"] <= row["hdi_97%"]
+
+
 def test_demo_asgi_app_works_without_auth_headers_end_to_end():
     with TestClient(demo.create_demo_app()) as client:
         init = _rpc(

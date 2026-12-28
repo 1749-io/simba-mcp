@@ -432,6 +432,10 @@ class TestContract:
                 "inconclusive",
                 "missing bounds",
                 "marginal_curves",
+                "log link",
+                "A curve crossing need not be a headline crossing",
+                "synthetic_demo only",
+                "hdi_3% and hdi_97%",
             ):
                 assert rule in results, (mode, rule)
 

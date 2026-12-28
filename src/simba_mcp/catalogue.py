@@ -94,6 +94,10 @@ carryover_basis before interpreting lags. summed_adstock_lags includes carryover
 already. Do not add a carryover premium or infer profitable headroom from saturation.
 If too large, split by section. Use show_response_curves only to display a chart.
 Use marginal_curves for specific points or target crossings. Avoid extrapolation.
+For a log link the curve excludes the channel from its reference level and
+the headline does not. A curve crossing need not be a headline crossing.
+For synthetic_demo only, compare illustrative hdi_3% and hdi_97% bounds to 1.
+Do not claim posterior certainty or infer missing saturation or decay.
 
 For channel identity use channel_summary or channel_map: result keys are exact, case-sensitive
 ACTIVITY-COLUMN names, not channels[].name. Use these keys in optimiser/scenario

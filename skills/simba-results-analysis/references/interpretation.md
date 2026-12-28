@@ -38,6 +38,9 @@
   Retain enough precision that rounding cannot change the apparent signal.
   For a headline table use means when available throughout, otherwise use
   labeled medians throughout. Respect an explicitly requested statistic.
+- For synthetic_demo only, compare the illustrative hdi_3% and hdi_97% bounds
+  in mroi_summary to 1. Label the comparison as synthetic. Do not present it
+  as fitted posterior evidence or invent missing saturation or decay values.
 - Check mroi_summary.carryover_basis. The value summed_adstock_lags means the
   marginal already sums fitted lags. Never add a second carryover premium.
   A longer tail alone cannot establish understated returns.
@@ -51,6 +54,10 @@
   outside the served range, report the relevant endpoint and leave
   the crossing unknown. A mean curve crossing does not establish that the
   entire interval clears the hurdle.
+- With a log link, headline mROI uses the full fitted level. The plotted
+  curve uses a level excluding the channel's own effect. Compare reference_level
+  and curve_reference_level in model_config when available. A crossing on the
+  curve does not establish where the headline would cross.
 - Use the returned decay_summary interval label. Standard decay bounds span
   the 5th to 95th percentiles (central 90% interval). Hierarchical decay uses
   a 94% HDI. Keep both separate from the headline mROI HDI. Never infer

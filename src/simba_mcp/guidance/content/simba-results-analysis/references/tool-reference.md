@@ -71,9 +71,13 @@ Available sections:
   Post-#629 fits also carry a *_mean beside every *_median (mroi_mean,
   mroi_profit_mean, pv_kernel_mass_mean, and the convention variants).
   Preserve the requested mean or median explicitly; they are not interchangeable.
-  The mean reconciles with the marginal-revenue curve, since derivative and
-  mean commute and median does not. Absent on anything fitted before #629 —
-  there is no backfill, so feature-detect rather than assume.
+  For an identity link the mean should track the marginal curve up to
+  numerical approximation. For a log link the headline uses the full fitted
+  level and the curve excludes the channel's own effect. Check reference_level
+  and curve_reference_level in model_config. A curve crossing need not be a
+  headline crossing. Older fits may lack means. Check before reporting.
+  For synthetic_demo only, compare the illustrative hdi_3% and hdi_97% bounds
+  to 1. Do not claim posterior certainty or infer missing saturation or decay.
 - mroi_periods: OPT-IN ONLY (#591) — never in the default payload;
   request it by name in `sections`. Per-period marginal ROI series:
   {available, hdi_prob, evaluation_point: "historical_period_spend",
