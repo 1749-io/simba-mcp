@@ -4,6 +4,13 @@ This changelog records notable changes to the MCP server.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.24.2 (2026-12-28)
+
+### Changed
+
+- Response Curves guidance now recommends one compact results request for interpretation. Use the chart tool to display curves and the full grid for specific spend levels or target crossings (#175).
+- For fitted revenue models, compare the unrounded marginal ROI interval with 1. An interval that touches or crosses 1 is inconclusive. The guidance also explains how to interpret log-link curves and synthetic demo results (#175).
+
 ## 0.24.1 (2026-12-23)
 
 ### Changed
