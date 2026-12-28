@@ -9,6 +9,7 @@ from simba_mcp.evaluation.hosts.result_calibration import calibrate
 from simba_mcp.evaluation.hosts.result_grading import structured_answer_only
 from simba_mcp.evaluation.hosts.result_selection import (
     ResultSelectionDispatch,
+    curve_hurdle_task,
     curve_interpretation_task,
     development_tasks,
     validation_tasks,
@@ -190,6 +191,30 @@ async def test_curve_interpretation_needs_saved_evidence_and_correct_arithmetic(
         {"add_carryover": True},
     ):
         assert not dispatch.grade({**task.expected, **wrong})["facts"]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("mode", ["legacy", "compact"])
+async def test_curve_hurdles_require_all_rows_and_separate_intervals_from_means(mode):
+    task = curve_hurdle_task()
+    dispatch = ResultSelectionDispatch(create_server(mode), task)
+    args = {"model_hash": "result-example", "sections": "mroi_summary"}
+    _, error = await dispatch("get_model_results", {**args, "channels": ["Search Activity"]})
+    assert not error and not dispatch.grade(task.expected)["required_evidence"]
+
+    dispatch = ResultSelectionDispatch(create_server(mode), task)
+    payload, error = await dispatch("get_model_results", args)
+    assert not error and dispatch.actual_reads == 1
+    assert all(dispatch.grade(task.expected).values())
+    for row in payload["results"]["mroi_summary"]["channels"]:
+        name = row["channel"]
+        wrong = deepcopy(task.expected)
+        wrong[name]["headline"] = row["mroi_median"]
+        assert not dispatch.grade(wrong)["facts"]
+        if task.expected[name]["decision"] in ("inconclusive", "unavailable"):
+            wrong = deepcopy(task.expected)
+            wrong[name]["decision"] = "above" if row["mroi_mean"] > 1 else "below"
+            assert not dispatch.grade(wrong)["facts"]
 
 
 @pytest.mark.anyio

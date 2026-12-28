@@ -4,6 +4,10 @@ All profiles expose `show_response_curves` and `show_decomposition`. Use a known
 directly without capability/schema startup discovery. These read fixed sections from
 the authoritative results tool; no prediction-window access or fit is started.
 
+Use `show_response_curves` when asked to display a chart. For an interpretation
+alone, call `get_model_results` with `sections="mroi_summary,saturation,decay_summary"`
+instead. The chart does not include the decay summary.
+
 Response curves retain served points, uncertainty bands, current spend and sparse-grid
 disclosures. Current spend is not a recommendation. Missing values stay gaps.
 Decomposition is in KPI units; keep Overlap separate as a reconciliation residual,

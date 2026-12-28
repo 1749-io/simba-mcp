@@ -30,7 +30,11 @@
   equal-tailed quantiles, even when field names contain percentile numbers.
   Do not invent missing bands. Differences between summary statistics alone do
   not establish distribution shape, tail behavior or causes.
-- Compare unrounded headline mROI HDI limits to the revenue hurdle of 1.
+- For a fitted revenue model, compare unrounded headline mROI HDI limits to 1.
+  Only a lower bound above 1 clears the hurdle. Only an upper bound below 1
+  places the whole interval below it. Crossing or touching 1 is inconclusive,
+  even with a high mean. Report the decision as unavailable for missing bounds
+  or a prior preview. Keep the point estimate in a separate column.
   Retain enough precision that rounding cannot change the apparent signal.
   For a headline table use means when available throughout, otherwise use
   labeled medians throughout. Respect an explicitly requested statistic.
@@ -42,6 +46,11 @@
   spend per channel. Never use current spend as a substitute. If the basis is
   absent, verify the plotted spend values or leave the range unspecified.
   Saturation alone cannot establish profitable budget headroom.
+- For a requested spend at a target mROI, use saved marginal_curves. Label
+  interpolation between adjacent points as an estimate. If the target is
+  outside the served range, report the relevant endpoint and leave
+  the crossing unknown. A mean curve crossing does not establish that the
+  entire interval clears the hurdle.
 - Use the returned decay_summary interval label. Standard decay bounds span
   the 5th to 95th percentiles (central 90% interval). Hierarchical decay uses
   a 94% HDI. Keep both separate from the headline mROI HDI. Never infer

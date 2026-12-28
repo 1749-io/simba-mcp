@@ -10,7 +10,7 @@
       "marketer",
       "reviewer"
     ],
-    "reason": "Both roles inspect authoritative result JSON; charts preserve gaps and have JSON/text fallback. No prediction access or new calculation.",
+    "reason": "Both roles can request charts with JSON and text fallback. For interpretation alone, both can read compact results. No prediction access or new calculation.",
     "guidance": [
       "results",
       "optimiser"

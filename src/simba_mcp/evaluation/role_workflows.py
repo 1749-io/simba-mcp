@@ -457,9 +457,11 @@ def role_workflows() -> list[RoleWorkflow]:
             both,
             "results",
             "visuals",
-            "Read response curves and decomposition in a visual or JSON-only client.",
+            "Display response curves and decomposition in a visual or JSON-only client.",
             "Saved model is known. No capability/schema discovery is needed.",
-            "JSON remains authoritative. Missing points stay gaps; Overlap is a separate reconciliation term in KPI units.",
+            "JSON remains authoritative. Missing points stay gaps. Overlap is a separate "
+            "reconciliation term in KPI units. For interpretation alone, use get_model_results "
+            "with mroi_summary,saturation,decay_summary instead of the chart.",
             [
                 step(
                     "show_response_curves",

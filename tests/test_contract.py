@@ -413,6 +413,28 @@ def _tool_params(tool_name: str) -> set[str]:
 
 
 class TestContract:
+    def test_chart_and_results_steer_interpretation_to_the_same_read(self):
+        import anyio
+
+        sections = 'sections="mroi_summary,saturation,decay_summary"'
+        for mode in ("legacy", "compact"):
+            tools = anyio.run(server.create_server(mode).list_tools)
+            descriptions = {t.name: " ".join(t.description.split()) for t in tools}
+            chart = descriptions["show_response_curves"]
+            results = descriptions["get_model_results"]
+            assert "get_model_results" in chart and sections in chart
+            assert "display" in chart and "interpret" in chart
+            assert sections in results
+            for rule in (
+                "mroi_mean",
+                "mroi_hdi_3 > 1",
+                "mroi_hdi_97 < 1",
+                "inconclusive",
+                "missing bounds",
+                "marginal_curves",
+            ):
+                assert rule in results, (mode, rule)
+
     def test_curve_interpretation_is_discoverable_in_both_catalogues(self):
         from simba_mcp.catalogue import COMPACT
 

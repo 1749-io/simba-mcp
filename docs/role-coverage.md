@@ -6,7 +6,7 @@ Every registered tool has an explicit decision below. Full/data_scientist includ
 
 | Family and exact tools | Marketer | Reviewer | Decision and guidance |
 | --- | --- | --- | --- |
-| visuals_marketer_reviewer: `show_response_curves`, `show_decomposition`, `show_optimizer_allocation` | included | included | Both roles inspect authoritative result JSON; charts preserve gaps and have JSON/text fallback. No prediction access or new calculation. Guidance: results, optimiser. |
+| visuals_marketer_reviewer: `show_response_curves`, `show_decomposition`, `show_optimizer_allocation` | included | included | Both roles can request charts with JSON and text fallback. For interpretation alone, both can read compact results. No prediction access or new calculation. Guidance: results, optimiser. |
 | drafts_full_only: `create_recipe_draft`, `get_recipe_draft`, `get_recipe_draft_template`, `publish_recipe_draft`, `list_recipe_drafts`, `update_recipe_draft` | excluded | excluded | Recipe authoring and draft lifecycle belong to full. Reviewer additionally reads published authoring provenance; marketer inspects published evidence instead. Guidance: studies. |
 | drafts_reviewer: `get_recipe_revision_authoring` | excluded | included | Recipe authoring and draft lifecycle belong to full. Reviewer additionally reads published authoring provenance; marketer inspects published evidence instead. Guidance: studies. |
 | capability_discovery_marketer_reviewer: `get_backend_capabilities` | included | included | Expose operation-specific capability inspection for safe cross-domain planning; absent advertisements stay unknown and confer no permission. Guidance: mmm, studies. |

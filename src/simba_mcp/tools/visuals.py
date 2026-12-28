@@ -14,7 +14,12 @@ async def show_response_curves(
     model_hash: str,
     ctx: Context[AppContext, Any] = None,
 ) -> APIResult:
-    """Show served response curves, bands and current spend in a native chart.
+    """Use only for requests to display a native chart of response curves, bands and current spend.
+
+    To interpret Response Curves without drawing a chart, use get_model_results
+    once with sections="mroi_summary,saturation,decay_summary". This chart
+    loads full grids and omits the decay summary. For a specific marginal
+    return crossing, request marginal_curves from get_model_results.
 
     Read-only. Returns the existing JSON unchanged on every client. Missing points
     are gaps; sparse legacy grids are disclosed. Current spend is not a recommended
