@@ -6,13 +6,13 @@ These examples execute through registered selected profiles with HTTPX MockTrans
 
 ## role_native_results
 
-Read response curves and decomposition in a visual or JSON-only client.
+Display response curves and decomposition in a visual or JSON-only client.
 
 Profiles: marketer, reviewer, data_scientist, full.
 
 Prerequisites: Saved model is known. No capability/schema discovery is needed.
 
-Interpretation and recovery: JSON remains authoritative. Missing points stay gaps; Overlap is a separate reconciliation term in KPI units.
+Interpretation and recovery: JSON remains authoritative. Missing points stay gaps. Overlap is a separate reconciliation term in KPI units. For interpretation alone, use get_model_results with mroi_summary,saturation,decay_summary instead of the chart.
 
 Step 1:
 

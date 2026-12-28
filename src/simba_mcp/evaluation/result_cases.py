@@ -167,6 +167,35 @@ def curve_results():
     }
 
 
+def hurdle_results():
+    """Public synthetic fit. Point estimates alone cannot resolve these intervals."""
+    payload = curve_results()
+    summary = payload["results"]["mroi_summary"]
+    summary["parameter_group"] = "posterior"
+    summary["channels"] = [
+        {
+            "channel": name,
+            "activity_column": f"{name} Activity",
+            "current_spend": 100,
+            "mroi_mean": mean,
+            "mroi_median": median,
+            "mroi_hdi_3": lo,
+            "mroi_hdi_97": hi,
+        }
+        for name, mean, median, lo, hi in (
+            ("Search", 1.22, 1.16, 1.001, 1.44),
+            ("Video", 1.74, 1.41, 0.45, 3.80),
+            ("Audio", 0.81, 0.77, 0.22, 1.22),
+            ("Print", 1.29, 1.21, 1.00, 1.77),
+            ("Display", 0.62, 0.55, 0.16, 0.98),
+            ("Social", 1.44, 1.35, None, 2.10),
+        )
+    ]
+    payload["results"] = {"mroi_summary": summary}
+    payload["sections_available"] = ["mroi_summary"]
+    return payload
+
+
 def selected_payload(sections, *, fixture=None, start="", end="", granularity=""):
     """Synthetic native windows and calendar-bucket totals; no fits or audit writes.
 

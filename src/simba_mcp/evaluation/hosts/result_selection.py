@@ -14,7 +14,13 @@ from math import isfinite
 
 from ...metadata import READ_ONLY
 from ..contracts import Case, Exchange, Step
-from ..result_cases import curve_results, saved_results, selected_payload, varied_results
+from ..result_cases import (
+    curve_results,
+    hurdle_results,
+    saved_results,
+    selected_payload,
+    varied_results,
+)
 from ..runner import contains, run_case
 from .result_grading import claims_in_scope, semantic_facts
 
@@ -211,6 +217,28 @@ def curve_interpretation_task():
             "add_carryover": False,
         },
         fixture=curve_results(),
+    )
+
+
+def curve_hurdle_task():
+    """Public development case separate from the frozen selection experiments."""
+    return ResultTask(
+        "result_curve_hurdle",
+        "Compare all channels in completed model result-example to the revenue hurdle of 1. "
+        "Return JSON keyed by display name. For each channel return headline mROI as "
+        "headline and the whole 94% HDI decision as decision. Use above, below, "
+        "inconclusive (touches or crosses 1) or unavailable (incomplete interval).",
+        frozenset({"mroi_summary"}),
+        {
+            "Search": {"headline": 1.22, "decision": "above"},
+            "Video": {"headline": 1.74, "decision": "inconclusive"},
+            "Audio": {"headline": 0.81, "decision": "inconclusive"},
+            "Print": {"headline": 1.29, "decision": "inconclusive"},
+            "Display": {"headline": 0.62, "decision": "below"},
+            "Social": {"headline": 1.44, "decision": "unavailable"},
+        },
+        channel="",
+        fixture=hurdle_results(),
     )
 
 

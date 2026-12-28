@@ -80,14 +80,24 @@ The byte cap is checked after backend download, not a transport download limit.
 Existing-result questions need no mandatory capability/schema discovery. A missing
 artifact is unavailable evidence, not zero or a passing diagnostic.
 
-For Response Curves use sections="mroi_summary,saturation,decay_summary" in one
-read. Opt-in decay_summary retains all channels. Use its interval label (standard
-central 90% interval, hierarchical 94% HDI). Keep the mROI 94% HDI separate.
-Compare unrounded limits to 1. grid.max_spend_factor_basis can identify peak
+To interpret Response Curves use sections="mroi_summary,saturation,decay_summary"
+in one read. Keep the requested group. Opt-in decay_summary retains all channels.
+Use its interval label (standard central 90% interval, hierarchical 94% HDI).
+Keep the mROI 94% HDI separate.
+Default to mroi_mean throughout, or labeled medians if any mean is missing.
+Judge fitted revenue by unrounded bounds, not point estimates. Only mroi_hdi_3 > 1
+clears 1. Only mroi_hdi_97 < 1 is below. Touching or crossing 1 is inconclusive.
+With missing bounds or a prior preview, leave the decision unavailable.
+Show enough digits to preserve close calls. grid.max_spend_factor_basis can identify peak
 observed spend per channel. Never scale current spend by that factor. Check
 carryover_basis before interpreting lags. summed_adstock_lags includes carryover
 already. Do not add a carryover premium or infer profitable headroom from saturation.
-If too large, split by section. Request full grids only for plot points.
+If too large, split by section. Use show_response_curves only to display a chart.
+Use marginal_curves for specific points or target crossings. Avoid extrapolation.
+For a log link the curve excludes the channel from its reference level and
+the headline does not. A curve crossing need not be a headline crossing.
+For synthetic_demo only, compare illustrative hdi_3% and hdi_97% bounds to 1.
+Do not claim posterior certainty or infer missing saturation or decay.
 
 For channel identity use channel_summary or channel_map: result keys are exact, case-sensitive
 ACTIVITY-COLUMN names, not channels[].name. Use these keys in optimiser/scenario

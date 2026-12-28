@@ -1011,9 +1011,11 @@ Get Model Results · **writes**
 
 Get results from a completed model.
 
-For Response Curves use sections="mroi_summary,saturation,decay_summary"
-in one read, without a channels filter. Request plot grids only for specific
-points. If the response is too large, split by section before narrowing channels.
+To interpret Response Curves use sections="mroi_summary,saturation,decay_summary"
+in one read, without a channels filter. Keep the requested group on every read.
+If too large, split by section. Use show_response_curves only to display a chart.
+Request marginal_curves for specific points or spend at a target mROI.
+Label interpolated crossings as estimates. Never extrapolate beyond the grid.
 Check returned fields for availability on older servers and saved fits.
 
 Available sections:
@@ -1060,10 +1062,14 @@ Available sections:
 - mroi_summary: headline marginal ROI at current spend per channel with a
   94% HDI (channel, current_spend, mroi_median, mroi_hdi_3, mroi_hdi_97).
   Check carryover_basis. summed_adstock_lags already includes the fitted
-  lag response. Do not add a carryover premium. For headline means use
-  mroi_mean across the table, falling back to labeled medians throughout
-  for older fits without means. Compare unrounded bounds with the revenue
-  hurdle of 1. Keep enough precision to show which side of 1 they fall on.
+  lag response. Do not add a carryover premium. Default to mroi_mean for
+  every channel. If any mean is unavailable, use labeled medians throughout.
+  Keep point estimates separate from revenue hurdle decisions. For a fitted
+  revenue model compare both unrounded 94% HDI bounds to 1. Only
+  mroi_hdi_3 > 1 clears the hurdle. Only mroi_hdi_97 < 1 is below it.
+  Crossing or touching 1 is inconclusive. With missing bounds or a prior
+  preview, leave the decision unavailable. Show enough digits to preserve
+  close calls. A revenue hurdle does not establish profitability.
   Post-#591 posterior fits add two averaging-convention scalars per
   channel — mroi_allperiods_unweighted_median (+_hdi_3/_hdi_97) and
   mroi_spendweighted_active_median (+_hdi_3/_hdi_97), with *_profit_*
@@ -1072,9 +1078,13 @@ Available sections:
   Post-#629 fits also carry a *_mean beside every *_median (mroi_mean,
   mroi_profit_mean, pv_kernel_mass_mean, and the convention variants).
   Preserve the requested mean or median explicitly; they are not interchangeable.
-  The mean reconciles with the marginal-revenue curve, since derivative and
-  mean commute and median does not. Absent on anything fitted before #629 —
-  there is no backfill, so feature-detect rather than assume.
+  For an identity link the mean should track the marginal curve up to
+  numerical approximation. For a log link the headline uses the full fitted
+  level and the curve excludes the channel's own effect. Check reference_level
+  and curve_reference_level in model_config. A curve crossing need not be a
+  headline crossing. Older fits may lack means. Check before reporting.
+  For synthetic_demo only, compare the illustrative hdi_3% and hdi_97% bounds
+  to 1. Do not claim posterior certainty or infer missing saturation or decay.
 - mroi_periods: OPT-IN ONLY (#591) — never in the default payload;
   request it by name in `sections`. Per-period marginal ROI series:
   {available, hdi_prob, evaluation_point: "historical_period_spend",
@@ -2572,7 +2582,12 @@ occur in the view. Returns existing JSON unchanged without visual support.
 
 Show Response Curves · **reads**
 
-Show served response curves, bands and current spend in a native chart.
+Use only for requests to display a native chart of response curves, bands and current spend.
+
+To interpret Response Curves without drawing a chart, use get_model_results
+once with sections="mroi_summary,saturation,decay_summary". This chart
+loads full grids and omits the decay summary. For a specific marginal
+return crossing, request marginal_curves from get_model_results.
 
 Read-only. Returns the existing JSON unchanged on every client. Missing points
 are gaps; sparse legacy grids are disclosed. Current spend is not a recommended
