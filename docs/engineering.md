@@ -92,3 +92,31 @@ two historical synthetic evidence files. Keep exceptions narrow and justified;
 never exclude an entire test or documentation directory. If a real credential is
 found, revoke or rotate it, then remove it from the source. Deleting a committed
 credential does not undo its exposure.
+
+## Development tooling
+
+The required Python 3.12 job measures statement coverage across src/simba_mcp
+with a 92% floor. Use the development dependencies and run
+`python -m coverage run --source=src/simba_mcp -m pytest tests/ -q`.
+The tooling in scripts reads source without importing the package. Keep the
+architecture locks and wheel checks alongside these measurements. Preserve
+SDK compatibility and use only public examples and synthetic test data.
+
+## Python checks
+
+Run `python scripts/engineering.py --base origin/main` from the repository root.
+Run `python -m unittest discover -s scripts -p test_engineering.py` for the boundary cases.
+The required job also passes the coverage JSON report to the checker.
+
+Keep modules within 800 physical lines excluding the leading module docstring.
+Keep classes within 600 lines and functions, including nested and async functions,
+within 150. Ruff checks cyclomatic complexity (10) and statement count (50)
+independently of inline suppressions. Keep responsibilities together when splitting code.
+Add a regression test for the original behavior and exercise the refusal path.
+
+The named exceptions in `.github/ratchets/python.json` can only shrink.
+Run `python scripts/engineering.py --measure` to see current measurements.
+Update a reduced entry in the same PR and remove it when it reaches the normal limit.
+A different name cannot inherit an allowance. Never lower the statement coverage
+floor or round a failing result up. Fix warnings on changed lines. Review the
+complete change against the base, including tests, dependency changes and limits.
